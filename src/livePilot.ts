@@ -72,6 +72,10 @@ export class LivePilotLedger {
     return this.positions.filter((p) => p.status !== "CLOSED");
   }
 
+  allPositions(): LivePilotPosition[] {
+    return structuredClone(this.positions);
+  }
+
   get state(): LivePilotState {
     const closed = this.positions.filter((p) => p.status === "CLOSED" && Number.isFinite(p.realizedPnlUsd));
     const realized = closed.reduce((sum, p) => sum + (p.realizedPnlUsd ?? 0), 0);
