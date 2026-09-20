@@ -69,10 +69,15 @@ export function ensureSessionMetadata(trade: SessionTrackedTrade): boolean {
   return true;
 }
 
-export function updateExcursions(trade: SessionTrackedTrade, pnlUsd: number): void {
-  if (!Number.isFinite(pnlUsd)) return;
-  trade.maeUsd = Math.min(trade.maeUsd ?? 0, pnlUsd);
-  trade.mfeUsd = Math.max(trade.mfeUsd ?? 0, pnlUsd);
+export function updateExcursions(trade: SessionTrackedTrade, pnlUsd: number): boolean {
+  if (!Number.isFinite(pnlUsd)) return false;
+  const previousMae = trade.maeUsd ?? 0;
+  const previousMfe = trade.mfeUsd ?? 0;
+  const nextMae = Math.min(previousMae, pnlUsd);
+  const nextMfe = Math.max(previousMfe, pnlUsd);
+  trade.maeUsd = nextMae;
+  trade.mfeUsd = nextMfe;
+  return nextMae !== previousMae || nextMfe !== previousMfe;
 }
 
 
