@@ -65,8 +65,12 @@ export function ensureSessionMetadata(trade: SessionTrackedTrade): boolean {
     Number.isInteger(trade.entryHourEat) &&
     trade.sessionBucket
   ) return false;
-  Object.assign(trade, sessionMetadata(trade.openedAt));
-  return true;
+  try {
+    Object.assign(trade, sessionMetadata(trade.openedAt));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function updateExcursions(trade: SessionTrackedTrade, pnlUsd: number): boolean {
