@@ -30,10 +30,27 @@ function update(snapshot){
   $('liveArmBadge').textContent = lp.killSwitch?'LIVE KILLED':lp.armed?'LIVE ARMED':'LIVE DISARMED';
   $('liveArmBadge').className = `badge ${lp.armed&&!lp.killSwitch?'live-armed':'bad'}`;
 
-  $('cash').textContent=money(p.cashUsd); $('openValue').textContent=money(p.openValueUsd); $('pendingValue').textContent=money(p.pendingSettlementUsd||0); $('equity').textContent=money(p.equityUsd);
-  $('realized').textContent=money(p.realizedPnlUsd); $('realized').className=pnlClass(p.realizedPnlUsd);
-  $('wl').textContent=`${p.wins} / ${p.losses}`; $('winrate').textContent=p.trades?`${(p.wins/p.trades*100).toFixed(1)}%`:'n/a';
-  $('drawdown').textContent=money(p.maxDrawdownUsd); $('lossroom').textContent=money(p.dailyLossRemainingUsd);
+  $('cash').textContent=money(ra.cashBalanceUsd);
+  $('openValue').textContent=money(ra.portfolioValueUsd);
+  $('equity').textContent=money(ra.totalEquityUsd);
+  $('realized').textContent=money(lp.realizedPnlUsd||0); $('realized').className=pnlClass(lp.realizedPnlUsd||0);
+  $('todayRealized').textContent=money(lp.dailyRealizedPnlUsd||0); $('todayRealized').className=pnlClass(lp.dailyRealizedPnlUsd||0);
+
+  $('paperCash').textContent=money(p.cashUsd);
+  $('paperEquity').textContent=money(p.equityUsd);
+  $('paperRealized').textContent=money(p.realizedPnlUsd); $('paperRealized').className=pnlClass(p.realizedPnlUsd);
+  $('paperWL').textContent=`${p.wins} / ${p.losses}`;
+  $('paperWinrate').textContent=p.trades?`${(p.wins/p.trades*100).toFixed(1)}%`:'n/a';
+  $('paperDrawdown').textContent=money(p.maxDrawdownUsd);
+
+  $('topRealCash').textContent=money(ra.cashBalanceUsd);
+  $('topRealEquity').textContent=money(ra.totalEquityUsd);
+  $('topRealPnl').textContent=money(lp.realizedPnlUsd||0); $('topRealPnl').className=pnlClass(lp.realizedPnlUsd||0);
+  $('topRealTrades').textContent=String(lp.completedPilotTrades||0);
+  $('topPaperCash').textContent=money(p.cashUsd);
+  $('topPaperEquity').textContent=money(p.equityUsd);
+  $('topPaperPnl').textContent=money(p.realizedPnlUsd); $('topPaperPnl').className=pnlClass(p.realizedPnlUsd);
+  $('topPaperWL').textContent=`${p.wins}/${p.losses}`;
 
   setKV($('strategy'), Object.entries(snapshot.strategy).map(([k,v])=>[k.replaceAll('_',' '),String(v)]));
   setKV($('health'), [
@@ -66,6 +83,7 @@ function update(snapshot){
   ]);
   renderLivePilot(lp);
   renderLivePosition(lp.openPosition);
+  renderSessionPerformance(snapshot.sessionPerformance);
 
   $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
   $('openTwap').textContent=num(snapshot.openTwap); $('twap').textContent=num(snapshot.currentTwap); $('raw').textContent=num(snapshot.currentRaw);
@@ -116,6 +134,21 @@ function renderLivePilot(lp){
   ]);
   const buttons=['armLiveBtn','disarmLiveBtn','flattenLiveBtn','killLiveBtn','resetKillBtn'];
   buttons.forEach(id=>{ const el=$(id); if(el) el.disabled=!lp.enabled; });
+}
+
+function renderSessionPerformance(perf){
+  const el=$('sessionPerformance'); if(!el)return;
+  const paper=perf?.paper||[]; const live=perf?.live||[];
+  const labels=[...new Set([...paper.map(x=>x.label),...live.map(x=>x.label)])];
+  const rows=labels.map(label=>{
+    const r=live.find(x=>x.label===label); const p=paper.find(x=>x.label===label);
+    const has=(r?.trades||0)+(p?.trades||0)>0;
+    if(!has)return '';
+    const realText=r?.trades?`${r.trades} · ${r.wins}/${r.losses} · ${money(r.pnlUsd)}`:'no trades';
+    const paperText=p?.trades?`${p.trades} · ${p.wins}/${p.losses} · ${money(p.pnlUsd)}`:'no trades';
+    return `<div class="session-row"><b>${label}</b><span>REAL <em class="${pnlClass(r?.pnlUsd||0)}">${realText}</em></span><span>PAPER <em class="${pnlClass(p?.pnlUsd||0)}">${paperText}</em></span></div>`;
+  }).filter(Boolean);
+  el.innerHTML=rows.length?rows.join(''):'<div class="empty small">session analytics collecting trades_</div>';
 }
 
 function renderRealPositions(xs){
