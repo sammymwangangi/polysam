@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.js";
+import { ensureSessionMetadata, updateExcursions } from "./sessionAnalytics.js";
 import type { LivePilotPosition, LivePilotState, SideName } from "./types.js";
 
 type Persisted = {
@@ -44,7 +45,12 @@ export class LivePilotLedger {
     if (!fs.existsSync(STATE_FILE)) return;
     try {
       const raw = JSON.parse(fs.readFileSync(STATE_FILE, "utf8")) as Persisted;
-      if (raw?.version === 1 && Array.isArray(raw.positions)) this.positions = raw.positions;
+      if (raw?.version === 1 && Array.isArray(raw.positions)) {
+        this.positions = raw.positions;
+        let changed = false;
+        for (const position of this.positions) changed = ensureSessionMetadata(position) || changed;
+        if (changed) this.persist();
+      }
       this.killSwitch = Boolean(raw?.killSwitch);
     } catch (err) {
       throw new Error(`Could not load ${STATE_FILE}: ${err instanceof Error ? err.message : String(err)}`);
@@ -120,6 +126,9 @@ export class LivePilotLedger {
 
   enter(position: LivePilotPosition): void {
     if (this.openPosition) throw new Error("A live pilot position is already open");
+    ensureSessionMetadata(position);
+    position.maeUsd = Number.isFinite(position.maeUsd) ? position.maeUsd : 0;
+    position.mfeUsd = Number.isFinite(position.mfeUsd) ? position.mfeUsd : 0;
     this.positions.push(structuredClone(position));
     this.markOrderActivity();
     this.persist();
@@ -131,6 +140,8 @@ export class LivePilotLedger {
     p.currentBid = bid;
     const shares = p.actualShares ?? p.estimatedShares;
     p.currentValueUsd = bid == null ? undefined : shares * bid;
+    const spend = p.actualSpendUsd ?? p.requestedStakeUsd;
+    if (p.currentValueUsd != null) updateExcursions(p, p.currentValueUsd - spend);
     this.persist();
   }
 
@@ -156,6 +167,7 @@ export class LivePilotLedger {
     p.exitProceedsEstimateUsd = details.estimatedProceedsUsd;
     p.actualExitProceedsUsd = details.actualProceedsUsd;
     p.realizedPnlUsd = roundMoney(proceeds - spend);
+    updateExcursions(p, p.realizedPnlUsd);
     this.markOrderActivity();
     this.persist();
     return structuredClone(p);
@@ -176,6 +188,7 @@ export class LivePilotLedger {
         p.actualExitProceedsUsd = payout;
         p.exitProceedsEstimateUsd = payout;
         p.realizedPnlUsd = roundMoney(payout - spend);
+        updateExcursions(p, p.realizedPnlUsd);
       }
       affected.push(structuredClone(p));
     }
