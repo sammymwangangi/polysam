@@ -1,4 +1,5 @@
 export type SideName = "Up" | "Down";
+export type SessionBucket = "04:00-07:00" | "07:00-10:00" | "10:00-13:00" | "13:00-16:00" | "16:00-19:00" | "19:00-22:00" | "22:00-04:00";
 export type TwapSide = SideName | "Flat";
 export type QuoteSource = "book" | "best_bid_ask" | "price_change";
 
@@ -171,6 +172,10 @@ export interface PaperPosition {
   conditionId: string;
   side: SideName;
   openedAt: string;
+  entryTimestampEat?: string;
+  entryDateEat?: string;
+  entryHourEat?: number;
+  sessionBucket?: SessionBucket;
   remainingAtEntry: number;
   stakeUsd: number;
   shares: number;
@@ -186,6 +191,8 @@ export interface PaperPosition {
   currentBid?: number;
   currentValueUsd?: number;
   unrealizedPnlUsd?: number;
+  maeUsd?: number;
+  mfeUsd?: number;
   exitReason?: string;
   closedAt?: string;
   exitPrice?: number;
@@ -290,17 +297,26 @@ export interface LivePilotPosition {
   tokenId: string;
   side: SideName;
   openedAt: string;
+  entryTimestampEat?: string;
+  entryDateEat?: string;
+  entryHourEat?: number;
+  sessionBucket?: SessionBucket;
   remainingAtEntry: number;
   requestedStakeUsd: number;
   estimatedShares: number;
   actualShares?: number;
   actualSpendUsd?: number;
   entryPriceEstimate: number;
+  entryScore?: number;
+  entryMode?: "normal_late" | "early_lock";
+  safetyRatio?: number;
   orderId?: string;
   orderStatus?: string;
   status: LivePositionStatus;
   currentBid?: number;
   currentValueUsd?: number;
+  maeUsd?: number;
+  mfeUsd?: number;
   exitReason?: string;
   closedAt?: string;
   exitOrderId?: string;
