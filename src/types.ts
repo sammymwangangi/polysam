@@ -206,6 +206,21 @@ export interface PaperPosition {
   exitEvaluation?: "AWAITING_OFFICIAL_OUTCOME" | "SAVED_LOSS" | "PREMATURE_EXIT" | "EXIT_BEAT_HOLD" | "EXIT_MATCHED_HOLD" | "HELD_TO_RESOLUTION";
 }
 
+export interface SessionPerformanceRow {
+  label: string;
+  trades: number;
+  wins: number;
+  losses: number;
+  winRate: number;
+  pnlUsd: number;
+  averagePnlUsd: number;
+  averageWinUsd: number;
+  averageLossUsd: number;
+  maxDrawdownUsd: number;
+  averageMaeUsd?: number;
+  averageMfeUsd?: number;
+}
+
 export interface DecisionLogRow {
   ts: string;
   market?: string;
@@ -418,4 +433,9 @@ export interface DashboardSnapshot {
   liveShadowIntents: LiveShadowIntent[];
   liveReadiness: LiveReadiness;
   livePilot: LivePilotState;
+  sessionPerformance: {
+    timeZone: string;
+    paper: SessionPerformanceRow[];
+    live: SessionPerformanceRow[];
+  };
 }
