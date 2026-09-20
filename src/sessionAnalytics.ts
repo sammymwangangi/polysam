@@ -1,4 +1,4 @@
-import type { SessionBucket } from "./types.js";
+import type { SessionBucket, SessionPerformanceRow } from "./types.js";
 
 export const SESSION_ANALYTICS_TIME_ZONE = "Africa/Nairobi";
 
@@ -73,4 +73,67 @@ export function updateExcursions(trade: SessionTrackedTrade, pnlUsd: number): vo
   if (!Number.isFinite(pnlUsd)) return;
   trade.maeUsd = Math.min(trade.maeUsd ?? 0, pnlUsd);
   trade.mfeUsd = Math.max(trade.mfeUsd ?? 0, pnlUsd);
+}
+
+
+export interface PerformanceTrade extends SessionTrackedTrade {
+  status?: string;
+  realizedPnlUsd?: number;
+}
+
+const SESSION_ORDER: SessionBucket[] = [
+  "04:00-07:00",
+  "07:00-10:00",
+  "10:00-13:00",
+  "13:00-16:00",
+  "16:00-19:00",
+  "19:00-22:00",
+  "22:00-04:00",
+];
+
+function summarize(label: string, trades: PerformanceTrade[]): SessionPerformanceRow {
+  const xs = trades
+    .filter((trade) => trade.status === "CLOSED" && Number.isFinite(trade.realizedPnlUsd))
+    .sort((a, b) => Date.parse(a.openedAt) - Date.parse(b.openedAt));
+  const pnls = xs.map((trade) => trade.realizedPnlUsd ?? 0);
+  const wins = pnls.filter((value) => value > 1e-9);
+  const losses = pnls.filter((value) => value < -1e-9);
+  let equity = 0;
+  let peak = 0;
+  let maxDrawdownUsd = 0;
+  for (const pnl of pnls) {
+    equity += pnl;
+    peak = Math.max(peak, equity);
+    maxDrawdownUsd = Math.max(maxDrawdownUsd, peak - equity);
+  }
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const mae = xs.map((trade) => trade.maeUsd).filter((value): value is number => Number.isFinite(value));
+  const mfe = xs.map((trade) => trade.mfeUsd).filter((value): value is number => Number.isFinite(value));
+  return {
+    label,
+    trades: xs.length,
+    wins: wins.length,
+    losses: losses.length,
+    winRate: xs.length ? wins.length / xs.length : 0,
+    pnlUsd: sum(pnls),
+    averagePnlUsd: xs.length ? sum(pnls) / xs.length : 0,
+    averageWinUsd: wins.length ? sum(wins) / wins.length : 0,
+    averageLossUsd: losses.length ? sum(losses) / losses.length : 0,
+    maxDrawdownUsd,
+    averageMaeUsd: mae.length ? sum(mae) / mae.length : undefined,
+    averageMfeUsd: mfe.length ? sum(mfe) / mfe.length : undefined,
+  };
+}
+
+export function sessionPerformance(trades: PerformanceTrade[]): SessionPerformanceRow[] {
+  for (const trade of trades) ensureSessionMetadata(trade);
+  return SESSION_ORDER.map((label) => summarize(label, trades.filter((trade) => trade.sessionBucket === label)));
+}
+
+export function hourlyPerformance(trades: PerformanceTrade[]): SessionPerformanceRow[] {
+  for (const trade of trades) ensureSessionMetadata(trade);
+  return Array.from({ length: 24 }, (_, hour) => {
+    const label = `${String(hour).padStart(2, "0")}:00`;
+    return summarize(label, trades.filter((trade) => trade.entryHourEat === hour));
+  });
 }
