@@ -14,6 +14,11 @@ SAMMY v0.9.1 is the first patch release on top of the v0.9 live-capable pilot. I
 - Re-checks live armed / kill-switch state, remaining market time, feed freshness, open orders, existing target-token shares, fresh REST depth, SDK-vs-REST execution price agreement, and SAMMY's 95c entry ceiling before each retry.
 - Aborts instead of chasing price outside the configured entry band.
 - Carries the refreshed execution estimate into the live position record.
+- Adds **EAT session-performance analytics** for both paper and real trades.
+- Persists each trade's EAT entry timestamp, hour and session bucket.
+- Tracks **MAE/MFE** from entry through close for new paper and real trades.
+- Adds hourly and session-bucket reporting with trades, W/L, win rate, P/L, averages and drawdown.
+- Makes the **REAL account the primary dashboard account**, with a compact REAL vs PAPER strip at the top so live balances are visible without scrolling.
 
 Recommended retry defaults:
 
@@ -203,7 +208,7 @@ npm run account:check public account/cash connectivity
 npm run live:check   authenticated live readiness check; zero market orders
 npm run live:setup   approval setup only; requires LIVE_SETUP_APPROVALS=true
 npm run reconcile    reconcile paper + live ledger with official outcomes
-npm run report       paper + real pilot report
+npm run report       paper + real pilot report with EAT hour/session analytics
 ```
 
 ## Important pilot behavior
