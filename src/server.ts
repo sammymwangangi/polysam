@@ -60,7 +60,7 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
     const snap = store.snapshot();
     return sendJson(res, 200, {
       ok: true,
-      version: "0.9.0",
+      version: "0.9.1",
       mode: "paper+twin",
       realAccountMode: config.realAccountMode,
       liveOrdersEnabled: config.realAccountMode === "live" && config.liveTradingEnabled,
