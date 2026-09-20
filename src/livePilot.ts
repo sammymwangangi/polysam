@@ -45,13 +45,13 @@ export class LivePilotLedger {
     if (!fs.existsSync(STATE_FILE)) return;
     try {
       const raw = JSON.parse(fs.readFileSync(STATE_FILE, "utf8")) as Persisted;
+      this.killSwitch = Boolean(raw?.killSwitch);
       if (raw?.version === 1 && Array.isArray(raw.positions)) {
         this.positions = raw.positions;
         let changed = false;
         for (const position of this.positions) changed = ensureSessionMetadata(position) || changed;
         if (changed) this.persist();
       }
-      this.killSwitch = Boolean(raw?.killSwitch);
     } catch (err) {
       throw new Error(`Could not load ${STATE_FILE}: ${err instanceof Error ? err.message : String(err)}`);
     }
