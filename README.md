@@ -1,8 +1,33 @@
-# Polymarket SAMMY Trader v0.9
+# Polymarket SAMMY Trader v0.9.1
 
-SAMMY v0.9 adds an explicitly armed real-money pilot beside the paper twin. It does **not intentionally tighten your SAMMY entry/exit strategy**: copy your existing v0.8 `.env` so the strategy values you have actually been testing carry forward.
+SAMMY v0.9.1 is the first patch release on top of the v0.9 live-capable pilot. It keeps the same strategy and live-risk firewall, while making explicit Polymarket FOK not-filled BUY outcomes safer and more resilient through bounded, fail-closed retries.
 
-## What changed
+## What changed in v0.9.1
+
+- Adds configurable live FOK retry controls:
+  - `LIVE_FOK_RETRY_COUNT`
+  - `LIVE_FOK_RETRY_DELAY_MS`
+  - `LIVE_FOK_RETRY_MAX_TOTAL_MS`
+- Retries only explicit FOK not-filled BUY rejections.
+- Does **not** blindly retry timeouts, transport errors, ambiguous responses, or unrelated order failures.
+- Refreshes the execution snapshot before every retry.
+- Re-checks live armed / kill-switch state, remaining market time, feed freshness, open orders, existing target-token shares, fresh REST depth, SDK-vs-REST execution price agreement, and SAMMY's 95c entry ceiling before each retry.
+- Aborts instead of chasing price outside the configured entry band.
+- Carries the refreshed execution estimate into the live position record.
+
+Recommended retry defaults:
+
+```env
+LIVE_FOK_RETRY_COUNT=2
+LIVE_FOK_RETRY_DELAY_MS=250
+LIVE_FOK_RETRY_MAX_TOTAL_MS=1500
+```
+
+## v0.9 live pilot baseline
+
+SAMMY v0.9 added an explicitly armed real-money pilot beside the paper twin. It does **not intentionally tighten your SAMMY entry/exit strategy**: copy your existing v0.8 `.env` so the strategy values you have actually been testing carry forward.
+
+### What changed in v0.9
 
 - **Actual Polymarket order capability** through the official `@polymarket/client` SDK.
 - **Process always starts DISARMED.** A real order cannot be submitted until the operator presses **ARM LIVE** in the localhost dashboard.
@@ -183,4 +208,4 @@ npm run report       paper + real pilot report
 
 ## Important pilot behavior
 
-v0.9 is live-capable software. Keep the first pilot deliberately small. The live ledger uses the configured `LIVE_STAKE_USD` as a conservative entry debit for SAMMY's pilot P/L. The **REAL ACCOUNT cash/equity panel is authoritative for account-level venue balances**, including fee/accounting differences. If an order response is accepted but returns an unexpected non-matched state, SAMMY fails closed and activates the kill switch for manual inspection rather than guessing that no exposure exists.
+v0.9.1 is live-capable software. Keep the first pilot deliberately small. The live ledger uses the configured `LIVE_STAKE_USD` as a conservative entry debit for SAMMY's pilot P/L. The **REAL ACCOUNT cash/equity panel is authoritative for account-level venue balances**, including fee/accounting differences. If an order response is accepted but returns an unexpected non-matched state, SAMMY fails closed and activates the kill switch for manual inspection rather than guessing that no exposure exists.
