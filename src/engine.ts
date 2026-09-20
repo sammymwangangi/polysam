@@ -13,6 +13,7 @@ import { RuntimeStore } from "./runtimeStore.js";
 import { officialOutcome } from "./resolution.js";
 import { LivePilotLedger } from "./livePilot.js";
 import { LiveTrader } from "./liveTrader.js";
+import { SESSION_ANALYTICS_TIME_ZONE, sessionPerformance } from "./sessionAnalytics.js";
 import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName } from "./types.js";
 
 function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
@@ -84,7 +85,7 @@ export class SammyEngine {
   }
 
   async start(): Promise<void> {
-    console.log("Polymarket SAMMY Trader v0.9.0 — PAPER TWIN + ARMED REAL-MONEY PILOT");
+    console.log("Polymarket SAMMY Trader v0.9.1 — PAPER TWIN + ARMED REAL-MONEY PILOT");
     console.log(`Dashboard: http://${config.dashboardHost}:${config.dashboardPort}`);
     console.log(`Paper stake $${config.stakeUsd.toFixed(2)} | LIVE stake $${config.liveStakeUsd.toFixed(2)} | entry band ${(config.entryMinPrice * 100).toFixed(0)}-${(config.entryMaxPrice * 100).toFixed(0)}c`);
     console.log(`Real account mode: ${config.realAccountMode}${config.polymarketWalletAddress ? ` | ${config.polymarketWalletAddress.slice(0, 6)}…${config.polymarketWalletAddress.slice(-4)}` : ""}`);
@@ -237,6 +238,11 @@ export class SammyEngine {
           : (ready ? "Paper readiness checkpoint passed." : "Operator override active for the deliberately small real-money pilot; operational safeguards remain enforced."),
       },
       livePilot: this.livePilot.state,
+      sessionPerformance: {
+        timeZone: SESSION_ANALYTICS_TIME_ZONE,
+        paper: sessionPerformance(this.portfolio.positions),
+        live: sessionPerformance(this.livePilot.allPositions()),
+      },
     });
   }
 
@@ -628,7 +634,11 @@ export class SammyEngine {
         market: market.slug, conditionId: market.conditionId, marketEndSec: market.endSec, tokenId, side,
         openedAt: new Date().toISOString(), remainingAtEntry: remaining, requestedStakeUsd: config.liveStakeUsd,
         estimatedShares: liveExec.netShares, actualShares, actualSpendUsd: actualSpend,
-        entryPriceEstimate: entryPrice, orderId: result.orderId, orderStatus: result.status, status: "OPEN",
+        entryPriceEstimate: entryPrice,
+        entryScore: decision.score ?? 0,
+        entryMode: decision.gate === "early_lock_candidate" ? "early_lock" : "normal_late",
+        safetyRatio: this.store.snapshot().chartBrain?.safetyRatio,
+        orderId: result.orderId, orderStatus: result.status, status: "OPEN",
         currentBid: book.quotes[side].bid,
       });
       this.journal.write("live_entry", { version: 9, market: market.slug, conditionId: market.conditionId, side, remaining, tokenId, requestedStakeUsd: config.liveStakeUsd, actualSpendUsd: actualSpend, clobMakingAmountUsd, actualShares, entryPrice, orderId: result.orderId, orderStatus: result.status, risk: this.livePilot.state.lastRiskCheck });
