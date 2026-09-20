@@ -21,6 +21,11 @@ function mask(addr?: string): string | undefined {
 function sameAddress(a?: string, b?: string): boolean { return Boolean(a && b && a.toLowerCase() === b.toLowerCase()); }
 function num(v: string | number | undefined): number { const x = Number(v ?? 0); return Number.isFinite(x) ? x : 0; }
 
+function isExplicitFokNotFilled(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.includes("couldn't be fully filled") && message.includes("FOK");
+}
+
 export class LiveTrader {
   private client?: SecureClient;
   private signerAddress?: string;
@@ -74,36 +79,48 @@ export class LiveTrader {
 
   async placeBuy(assetId: string, stakeUsd: number, maxPrice: number): Promise<LiveOrderResult> {
     const client = this.requireClient();
-    const response = await client.placeMarketOrder({
-      assetId,
-      side: OrderSide.BUY,
-      amount: stakeUsd,
-      maxSpend: stakeUsd,
-      maxPrice,
-      orderType: OrderType.FOK,
-    });
-    if (!response.ok) return { ok: false, code: response.code, message: response.message };
-    if (response.status !== "matched") {
-      if (response.status === "live") {
-        try { await client.cancelOrder({ orderId: response.orderId }); } catch { /* fail closed in caller */ }
+    try {
+      const response = await client.placeMarketOrder({
+        assetId,
+        side: OrderSide.BUY,
+        amount: stakeUsd,
+        maxSpend: stakeUsd,
+        maxPrice,
+        orderType: OrderType.FOK,
+      });
+      if (!response.ok) return { ok: false, code: response.code, message: response.message, ambiguous: false };
+      if (response.status !== "matched") {
+        if (response.status === "live") {
+          try { await client.cancelOrder({ orderId: response.orderId }); } catch { /* fail closed in caller */ }
+        }
+        return {
+          ok: false,
+          orderId: response.orderId,
+          status: response.status,
+          makingAmount: num(response.makingAmount),
+          takingAmount: num(response.takingAmount),
+          message: `Accepted BUY returned non-matched status ${response.status}; live pilot must be disarmed and exposure checked manually`,
+          ambiguous: true,
+        };
       }
       return {
-        ok: false,
+        ok: true,
         orderId: response.orderId,
         status: response.status,
         makingAmount: num(response.makingAmount),
         takingAmount: num(response.takingAmount),
-        message: `Accepted BUY returned non-matched status ${response.status}; live pilot must be disarmed and exposure checked manually`,
-        ambiguous: true,
       };
+    } catch (error) {
+      if (isExplicitFokNotFilled(error)) {
+        return {
+          ok: false,
+          code: "fok_not_filled",
+          message: error instanceof Error ? error.message : String(error),
+          ambiguous: false,
+        };
+      }
+      throw error;
     }
-    return {
-      ok: true,
-      orderId: response.orderId,
-      status: response.status,
-      makingAmount: num(response.makingAmount),
-      takingAmount: num(response.takingAmount),
-    };
   }
 
   async placeSell(assetId: string, shares: number, minPrice: number): Promise<LiveOrderResult> {
