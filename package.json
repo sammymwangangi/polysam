@@ -12,7 +12,8 @@
     "report": "tsx src/report.ts",
     "account:check": "tsx src/accountCheck.ts",
     "live:check": "tsx src/liveCheck.ts",
-    "live:setup": "tsx src/liveSetup.ts"
+    "live:setup": "tsx src/liveSetup.ts",
+    "session:report": "tsx src/sessionReport.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
