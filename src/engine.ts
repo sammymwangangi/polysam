@@ -509,9 +509,98 @@ export class SammyEngine {
       const maxPrice = Math.min(config.entryMaxPrice, Math.max(exec.highestAskUsed, sdkPrice) + slippage);
       this.setLiveRisk(true, [`fresh depth OK`, `cash OK`, `geo clear`, `no open order/position`, `maxPrice ${(maxPrice * 100).toFixed(1)}c`]);
 
-      const result = await this.liveTrader.placeBuy(tokenId, config.liveStakeUsd, maxPrice);
+      let liveExec = exec;
+      let result = await this.liveTrader.placeBuy(tokenId, config.liveStakeUsd, maxPrice);
+      const retryStartedAt = Date.now();
+      let retryAttempts = 0;
+
+      while (
+        !result.ok &&
+        result.code === "fok_not_filled" &&
+        retryAttempts < config.liveFokRetryCount
+      ) {
+        const elapsed = Date.now() - retryStartedAt;
+        if (elapsed + config.liveFokRetryDelayMs > config.liveFokRetryMaxTotalMs) break;
+
+        await sleep(config.liveFokRetryDelayMs);
+        retryAttempts += 1;
+
+        const retryState = this.livePilot.state;
+        const retryRemaining = market.endSec - Date.now() / 1000;
+        const retryReasons: string[] = [];
+
+        if (!retryState.armed) retryReasons.push("live pilot became DISARMED");
+        if (retryState.killSwitch) retryReasons.push("kill switch became active");
+        if (retryState.openPosition) retryReasons.push("a SAMMY live position appeared");
+        if (retryRemaining < config.minSecondsRemaining) retryReasons.push(`only ${retryRemaining.toFixed(1)}s remain`);
+        if (!this.ref.hasFreshTwap || !this.ref.hasFreshRawSpot || !book.isConnected) retryReasons.push("live feeds became stale/disconnected");
+
+        if (retryReasons.length) {
+          this.setLiveRisk(false, retryReasons);
+          this.store.log({ market: market.slug, remaining: retryRemaining, side, action: "LIVE_FOK_RETRY_ABORT", reason: retryReasons.join("; "), gate: "live_order" });
+          return;
+        }
+
+        const [retryExec, retrySdkPrice, retryOpenOrders, retryExistingShares] = await withTimeout(Promise.all([
+          simulateTakerBuy(market, side, config.liveStakeUsd),
+          this.liveTrader.estimateBuyPrice(tokenId, config.liveStakeUsd),
+          this.liveTrader.openOrderCount(),
+          this.liveTrader.positionShares(tokenId),
+        ]), config.executionTimeoutMs, `live FOK retry ${retryAttempts}`);
+
+        liveExec = retryExec;
+
+        if (retryOpenOrders > 0) retryReasons.push(`${retryOpenOrders} real open order(s) appeared`);
+        if (retryExistingShares > 0.0001) retryReasons.push(`account already holds ${retryExistingShares.toFixed(4)} shares of target token`);
+        if (!retryExec.executable) retryReasons.push(`fresh depth rejected: ${retryExec.reason ?? "not executable"}`);
+
+        if (
+          retryExec.executable &&
+          Math.abs(retrySdkPrice - retryExec.highestAskUsed) > slippage + 1e-9
+        ) {
+          retryReasons.push(`SDK/REST worst-fill disagreement ${(Math.abs(retrySdkPrice - retryExec.highestAskUsed) * 100).toFixed(1)}c > ${config.liveMaxSlippageCents.toFixed(1)}c`);
+        }
+        if (retrySdkPrice > config.entryMaxPrice + 1e-9) {
+          retryReasons.push(`SDK FOK estimate ${(retrySdkPrice * 100).toFixed(1)}c > SAMMY max ${(config.entryMaxPrice * 100).toFixed(0)}c`);
+        }
+
+        if (retryReasons.length || !retryExec.executable) {
+          this.setLiveRisk(false, retryReasons.length ? retryReasons : ["live FOK retry preflight rejected"]);
+          this.store.log({ market: market.slug, remaining: retryRemaining, side, action: "LIVE_FOK_RETRY_ABORT", reason: retryReasons.join("; "), gate: "live_order" });
+          return;
+        }
+
+        if (Date.now() - retryStartedAt > config.liveFokRetryMaxTotalMs) break;
+
+        const retryMaxPrice = Math.min(
+          config.entryMaxPrice,
+          Math.max(retryExec.highestAskUsed, retrySdkPrice) + slippage,
+        );
+
+        this.setLiveRisk(true, [
+          `FOK retry ${retryAttempts}/${config.liveFokRetryCount}`,
+          "fresh depth OK",
+          `retry maxPrice ${(retryMaxPrice * 100).toFixed(1)}c`,
+        ]);
+        this.store.count("live_fok_retry");
+        this.store.log({
+          market: market.slug,
+          remaining: retryRemaining,
+          side,
+          ask: retryMaxPrice,
+          action: "LIVE_FOK_RETRY",
+          reason: `explicit FOK not-filled; refreshed book and retrying ${retryAttempts}/${config.liveFokRetryCount}`,
+          gate: "live_order",
+        });
+        console.log(`[live] FOK retry ${retryAttempts}/${config.liveFokRetryCount} ${side} @ max ${(retryMaxPrice * 100).toFixed(1)}c`);
+
+        result = await this.liveTrader.placeBuy(tokenId, config.liveStakeUsd, retryMaxPrice);
+      }
+
       if (!result.ok) {
-        const msg = result.message ?? result.code ?? "live buy rejected";
+        const msg = result.code === "fok_not_filled"
+          ? `FOK not filled after initial attempt + ${retryAttempts} retr${retryAttempts === 1 ? "y" : "ies"}`
+          : result.message ?? result.code ?? "live buy rejected";
         this.livePilot.setOrderError(msg);
         if (result.ambiguous) this.livePilot.kill();
         this.publishPortfolio();
@@ -538,7 +627,7 @@ export class SammyEngine {
         id: `live:${market.slug}:${side}:${Date.now()}`,
         market: market.slug, conditionId: market.conditionId, marketEndSec: market.endSec, tokenId, side,
         openedAt: new Date().toISOString(), remainingAtEntry: remaining, requestedStakeUsd: config.liveStakeUsd,
-        estimatedShares: exec.netShares, actualShares, actualSpendUsd: actualSpend,
+        estimatedShares: liveExec.netShares, actualShares, actualSpendUsd: actualSpend,
         entryPriceEstimate: entryPrice, orderId: result.orderId, orderStatus: result.status, status: "OPEN",
         currentBid: book.quotes[side].bid,
       });
