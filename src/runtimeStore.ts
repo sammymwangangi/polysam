@@ -73,6 +73,11 @@ export class RuntimeStore {
         sdkConnected: false,
         note: "LIVE PILOT DISARMED. No new real order can be submitted until the operator arms it.",
       },
+      sessionPerformance: {
+        timeZone: "Africa/Nairobi",
+        paper: [],
+        live: [],
+      },
     };
   }
 
