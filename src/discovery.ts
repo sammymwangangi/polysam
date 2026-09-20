@@ -1,0 +1,63 @@
+import { config } from "./config.js";
+import type { MarketInfo } from "./types.js";
+
+function parseMaybeJson<T>(value: unknown): T | undefined {
+  if (value == null) return undefined;
+  if (typeof value === "string") {
+    try { return JSON.parse(value) as T; } catch { return undefined; }
+  }
+  return value as T;
+}
+
+function suffixTs(slug: string): number | undefined {
+  const m = slug.match(/-(\d{10})$/);
+  return m ? Number(m[1]) : undefined;
+}
+
+function marketFromEvent(event: any): MarketInfo | undefined {
+  const markets = Array.isArray(event?.markets) ? event.markets : [];
+  for (const m of markets) {
+    const outcomes = parseMaybeJson<string[]>(m.outcomes) ?? [];
+    const tokens = parseMaybeJson<string[]>(m.clobTokenIds ?? m.clob_token_ids) ?? [];
+    const upIx = outcomes.findIndex((x) => x.toLowerCase() === "up");
+    const downIx = outcomes.findIndex((x) => x.toLowerCase() === "down");
+    if (upIx < 0 || downIx < 0 || !tokens[upIx] || !tokens[downIx]) continue;
+    const slug = event.slug ?? m.slug;
+    const startSec = suffixTs(slug);
+    if (!startSec) continue;
+    return {
+      slug,
+      conditionId: m.conditionId ?? m.condition_id,
+      startSec,
+      endSec: startSec + config.windowSeconds,
+      upTokenId: tokens[upIx],
+      downTokenId: tokens[downIx],
+      tickSize: Number(m.orderPriceMinTickSize ?? m.order_price_min_tick_size ?? 0.01),
+      negRisk: Boolean(m.negRisk ?? m.neg_risk ?? false),
+      question: m.question ?? event.title,
+    };
+  }
+  return undefined;
+}
+
+async function fetchEvent(slug: string): Promise<any | undefined> {
+  const url = `${config.gammaBase}/events/slug/${encodeURIComponent(slug)}`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  if (r.status === 404) return undefined;
+  if (!r.ok) throw new Error(`Gamma event fetch failed: HTTP ${r.status}`);
+  return r.json();
+}
+
+export async function discoverEth5m(nowSec = Math.floor(Date.now() / 1000)): Promise<MarketInfo> {
+  const base = nowSec - (nowSec % config.windowSeconds);
+  // Current first; next/previous make rollover tolerant.
+  const candidates = [base, base + config.windowSeconds, base - config.windowSeconds];
+  for (const ts of candidates) {
+    const slug = `eth-updown-5m-${ts}`;
+    const event = await fetchEvent(slug);
+    if (!event) continue;
+    const market = marketFromEvent(event);
+    if (market && market.startSec <= nowSec && nowSec < market.endSec) return market;
+  }
+  throw new Error(`Could not discover active ETH 5m market near ${base}.`);
+}

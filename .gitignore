@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+data/*.ndjson
+data/runtime-state.json
+.DS_Store
+
+data/live-pilot-state.json

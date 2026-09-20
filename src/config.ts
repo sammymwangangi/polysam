@@ -1,0 +1,137 @@
+import process from "node:process";
+import fs from "node:fs";
+
+if (fs.existsSync(".env")) process.loadEnvFile(".env");
+
+function num(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) throw new Error(`Invalid number for ${name}: ${raw}`);
+  return parsed;
+}
+function bool(name: string, fallback: boolean): boolean {
+  const raw = process.env[name];
+  if (raw == null || raw === "") return fallback;
+  return ["1", "true", "yes", "on"].includes(raw.toLowerCase());
+}
+
+export const config = {
+  mode: process.env.MODE ?? "paper",
+  realAccountMode: (process.env.REAL_ACCOUNT_MODE ?? "off").toLowerCase(),
+  polymarketWalletAddress: process.env.POLYMARKET_WALLET_ADDRESS ?? "",
+  polymarketPrivateKey: process.env.POLYMARKET_PRIVATE_KEY ?? "",
+  polymarketBuilderApiKey:process.env.POLYMARKET_BUILDER_API_KEY ?? "",
+  polymarketBuilderSecret:process.env.POLYMARKET_BUILDER_SECRET ?? "",
+  polymarketBuilderPassphrase:process.env.POLYMARKET_BUILDER_PASSPHRASE ?? "",
+  realAccountPollSeconds: num("REAL_ACCOUNT_POLL_SECONDS", 15),
+  polygonRpcUrl: process.env.POLYGON_RPC_URL ?? "https://polygon-bor.publicnode.com",
+  pusdContract: process.env.PUSD_CONTRACT ?? "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
+
+  // Real-money pilot. Arming is NEVER persisted across process restarts.
+  liveTradingEnabled: bool("LIVE_TRADING_ENABLED", false),
+  liveStakeUsd: num("LIVE_STAKE_USD", 5),
+  liveMaxDailyLossUsd: num("LIVE_MAX_DAILY_LOSS_USD", 5),
+  liveMaxOpenPositions: Math.max(1, Math.round(num("LIVE_MAX_OPEN_POSITIONS", 1))),
+  livePilotMaxTrades: Math.max(1, Math.round(num("LIVE_PILOT_MAX_TRADES", 10))),
+  liveMinCashBufferUsd: num("LIVE_MIN_CASH_BUFFER_USD", 0.25),
+  liveMaxSlippageCents: num("LIVE_MAX_SLIPPAGE_CENTS", 2),
+  liveRequireReadinessGate: bool("LIVE_REQUIRE_READINESS_GATE", false),
+  liveDailyTimezone: process.env.LIVE_DAILY_TIMEZONE ?? "Africa/Nairobi",
+  liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
+  liveMinCompletedTrades: Math.max(1, Math.round(num("LIVE_MIN_COMPLETED_TRADES", 50))),
+  liveRequirePositivePnl: bool("LIVE_REQUIRE_POSITIVE_PNL", true),
+  asset: process.env.ASSET ?? "ETH",
+  windowSeconds: num("WINDOW_SECONDS", 300),
+
+  bankrollUsd: num("PAPER_BANKROLL_USD", 100),
+  stakeUsd: num("PAPER_STAKE_USD", 10),
+  maxDailyLossUsd: num("MAX_DAILY_LOSS_USD", 25),
+  maxOpenPositions: Math.max(1, Math.round(num("MAX_OPEN_POSITIONS", 1))),
+
+  entryMinPrice: num("SAMMY_ENTRY_MIN_PRICE", 0.85),
+  entryMaxPrice: num("SAMMY_ENTRY_MAX_PRICE", 0.95),
+  maxSecondsRemaining: num("SAMMY_MAX_SECONDS_REMAINING", 110),
+  minSecondsRemaining: num("SAMMY_MIN_SECONDS_REMAINING", 12),
+  confirmTicks: Math.max(1, Math.round(num("SAMMY_CONFIRM_TICKS", 2))),
+
+  // Optional earlier entry when one side already looks firmly dominant.
+  // This is NOT treated as a resolved market; it is a stricter momentum exception.
+  earlyLockEnabled: bool("SAMMY_EARLY_LOCK_ENABLED", true),
+  earlyLockMaxSecondsRemaining: num("SAMMY_EARLY_LOCK_MAX_SECONDS_REMAINING", 165),
+  earlyLockMinScore: num("SAMMY_EARLY_LOCK_MIN_SCORE", 7.0),
+  earlyLockMinStrikeSafety: num("SAMMY_EARLY_LOCK_MIN_STRIKE_SAFETY", 1.25),
+  earlyLockConfirmTicks: Math.max(1, Math.round(num("SAMMY_EARLY_LOCK_CONFIRM_TICKS", 3))),
+  minSammyScore: num("SAMMY_MIN_SCORE", 5.5),
+  maxSpread: num("SAMMY_MAX_SPREAD", 0.05),
+  minStrikeSafety: num("SAMMY_MIN_STRIKE_SAFETY", 0.55),
+
+  stopPositionValueRatio: num("STOP_POSITION_VALUE_RATIO", 0.70),
+  emergencyStopValueRatio: num("EMERGENCY_STOP_VALUE_RATIO", 0.40),
+  exitGraceSeconds: num("EXIT_GRACE_SECONDS", 8),
+  structureExitScore: num("STRUCTURE_EXIT_SCORE", -6.0),
+  structureExitConfirmTicks: Math.max(1, Math.round(num("STRUCTURE_EXIT_CONFIRM_TICKS", 3))),
+  twapExitMaxStructureScore: num("TWAP_EXIT_MAX_STRUCTURE_SCORE", 0.0),
+  twapExitConfirmTicks: Math.max(1, Math.round(num("TWAP_EXIT_CONFIRM_TICKS", 3))),
+  hardStopConfirmTicks: Math.max(1, Math.round(num("HARD_STOP_CONFIRM_TICKS", 2))),
+  minExitSecondsRemaining: num("MIN_EXIT_SECONDS_REMAINING", 2),
+
+  referenceToleranceMs: num("REFERENCE_TOLERANCE_MS", 4_000),
+  referenceAcquireDeadlineSeconds: num("REFERENCE_ACQUIRE_DEADLINE_SECONDS", 15),
+  rawOpenToleranceMs: num("RAW_OPEN_TOLERANCE_MS", 5_000),
+  requireRawSpot: true,
+  maxTwapAgeMs: num("MAX_TWAP_AGE_MS", 5_000),
+  maxRawSpotAgeMs: num("MAX_RAW_SPOT_AGE_MS", 3_000),
+  maxWsQuoteAgeMs: num("MAX_WS_QUOTE_AGE_MS", 2_500),
+  rtdsWatchdogIntervalMs: num("RTDS_WATCHDOG_INTERVAL_MS", 1_000),
+  rtdsStartupGraceMs: num("RTDS_STARTUP_GRACE_MS", 8_000),
+  rtdsReconnectBaseMs: num("RTDS_RECONNECT_BASE_MS", 750),
+  rtdsReconnectMaxMs: num("RTDS_RECONNECT_MAX_MS", 5_000),
+  clobReconnectBaseMs: num("CLOB_RECONNECT_BASE_MS", 750),
+  clobReconnectMaxMs: num("CLOB_RECONNECT_MAX_MS", 5_000),
+  maxBookAgeMs: num("MAX_BOOK_AGE_MS", 2_500),
+  executionTimeoutMs: num("EXECUTION_TIMEOUT_MS", 2_500),
+  maxWsRestDivergenceTicks: num("MAX_WS_REST_DIVERGENCE_TICKS", 3),
+  maxRestPriceDivergenceTicks: num("MAX_REST_PRICE_DIVERGENCE_TICKS", 3),
+  minFillRatio: num("MIN_FILL_RATIO", 0.995),
+  // retained for the CLOB feed's adverse quote-shock detector
+  adverseAskWindowMs: 5_000,
+  adverseAskDrop: 0.08,
+  quoteShockCooldownMs: 5_000,
+
+  llmEnabled: bool("LLM_ENABLED", false),
+  openAiApiKey: process.env.OPENAI_API_KEY ?? "",
+  llmModel: process.env.LLM_MODEL ?? "gpt-5.6-luna",
+  llmIntervalSeconds: num("LLM_INTERVAL_SECONDS", 12),
+  llmMaxAgeSeconds: num("LLM_MAX_AGE_SECONDS", 20),
+  llmTimeoutMs: num("LLM_TIMEOUT_MS", 4_500),
+
+  dashboardHost: process.env.DASHBOARD_HOST ?? "127.0.0.1",
+  dashboardPort: num("DASHBOARD_PORT", 8787),
+
+  gammaBase: process.env.GAMMA_BASE ?? "https://gamma-api.polymarket.com",
+  clobRest: process.env.CLOB_REST ?? "https://clob.polymarket.com",
+  clobWs: process.env.CLOB_WS ?? "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+  rtdsWs: process.env.RTDS_WS ?? "wss://ws-live-data.polymarket.com",
+  geoUrl: process.env.GEO_URL ?? "https://polymarket.com/api/geoblock",
+  dataApiBase: process.env.DATA_API_BASE ?? "https://data-api.polymarket.com",
+};
+
+if (config.mode !== "paper") throw new Error("MODE remains paper: SAMMY keeps a parallel paper ledger even when REAL_ACCOUNT_MODE=live.");
+if (!["off", "readonly", "shadow", "live"].includes(config.realAccountMode)) throw new Error("REAL_ACCOUNT_MODE must be off, readonly, shadow, or live");
+if (config.realAccountMode === "live" && !config.liveTradingEnabled) {
+  throw new Error("REAL_ACCOUNT_MODE=live requires LIVE_TRADING_ENABLED=true. Runtime still starts DISARMED and requires operator arming in the dashboard.");
+}
+if (config.realAccountMode === "live" && !/^0x[a-fA-F0-9]{64}$/.test(config.polymarketPrivateKey)) {
+  throw new Error("POLYMARKET_PRIVATE_KEY must be a local 0x-prefixed 32-byte private key when REAL_ACCOUNT_MODE=live. Never paste it into chat or commit .env.");
+}
+if (config.realAccountMode !== "off" && !/^0x[a-fA-F0-9]{40}$/.test(config.polymarketWalletAddress)) {
+  throw new Error("POLYMARKET_WALLET_ADDRESS must be a 0x-prefixed 40-byte address when REAL_ACCOUNT_MODE is enabled");
+}
+if (config.entryMinPrice <= 0 || config.entryMaxPrice >= 1 || config.entryMinPrice >= config.entryMaxPrice) {
+  throw new Error("Invalid Sammy entry price band");
+}
+
+if (config.liveStakeUsd <= 0) throw new Error("LIVE_STAKE_USD must be > 0");
+if (config.liveMaxDailyLossUsd <= 0) throw new Error("LIVE_MAX_DAILY_LOSS_USD must be > 0");
+if (config.liveMaxSlippageCents < 0 || config.liveMaxSlippageCents > 20) throw new Error("LIVE_MAX_SLIPPAGE_CENTS must be between 0 and 20");

@@ -1,0 +1,29 @@
+{
+  "name": "polymarket-sammy-trader",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "reconcile": "tsx src/reconcile.ts",
+    "report": "tsx src/report.ts",
+    "account:check": "tsx src/accountCheck.ts",
+    "live:check": "tsx src/liveCheck.ts",
+    "live:setup": "tsx src/liveSetup.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@polymarket/client": "0.10.0",
+    "viem": "^2.46.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

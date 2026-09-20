@@ -1,0 +1,89 @@
+import { config } from "./config.js";
+import type { DashboardSnapshot, DecisionLogRow, LivePilotState, LiveShadowIntent, RealAccountSnapshot } from "./types.js";
+
+export class RuntimeStore {
+  private state: DashboardSnapshot;
+  private listeners = new Set<(snapshot: DashboardSnapshot) => void>();
+
+  constructor() {
+    this.state = {
+      version: 9,
+      mode: "paper",
+      running: true,
+      paused: false,
+      now: new Date().toISOString(),
+      feedHealth: { clobConnected: false, twapFresh: false, rawFresh: false },
+      paper: {
+        startingBankrollUsd: config.bankrollUsd,
+        cashUsd: config.bankrollUsd,
+        openValueUsd: 0,
+        pendingSettlementUsd: 0,
+        equityUsd: config.bankrollUsd,
+        realizedPnlUsd: 0,
+        wins: 0, losses: 0, trades: 0,
+        maxDrawdownUsd: 0,
+        dailyLossRemainingUsd: config.maxDailyLossUsd,
+      },
+      recentTrades: [], decisionLog: [], rawSeries: [], twapSeries: [], candles15s: [],
+      strategy: {
+        style: "SAMMY late-confirmation momentum",
+        entryBand: `${Math.round(config.entryMinPrice*100)}-${Math.round(config.entryMaxPrice*100)}c`,
+        entryWindow: `normal T-${config.maxSecondsRemaining} to T-${config.minSecondsRemaining}`,
+        earlyLock: config.earlyLockEnabled ? `T-${config.earlyLockMaxSecondsRemaining}..T-${config.maxSecondsRemaining + 1} · strict` : "off",
+        earlyLockSafety: `${config.earlyLockMinStrikeSafety.toFixed(2)}x`,
+        paperStakeUsd: config.stakeUsd,
+        liveStakeUsd: config.liveStakeUsd,
+        stopValueRatio: config.stopPositionValueRatio,
+        emergencyStopValueRatio: config.emergencyStopValueRatio,
+        exitGraceSeconds: config.exitGraceSeconds,
+        structureExitScore: config.structureExitScore,
+        minScore: config.minSammyScore,
+        llmEnabled: config.llmEnabled,
+      },
+      counters: {},
+      realAccount: {
+        mode: config.realAccountMode as "off" | "readonly" | "shadow" | "live",
+        configured: config.realAccountMode !== "off" && Boolean(config.polymarketWalletAddress),
+        connected: false,
+        wallet: config.polymarketWalletAddress || undefined,
+        maskedWallet: config.polymarketWalletAddress ? `${config.polymarketWalletAddress.slice(0, 6)}…${config.polymarketWalletAddress.slice(-4)}` : undefined,
+        positions: [], recentActivity: [],
+      },
+      liveShadowIntents: [],
+      liveReadiness: {
+        requiredTrades: config.liveMinCompletedTrades, completedTrades: 0, tradesReady: false,
+        positivePnlRequired: config.liveRequirePositivePnl, realizedPnlUsd: 0, pnlReady: !config.liveRequirePositivePnl,
+        accountConnected: false, geoblockClear: false, readyForTinyLivePilot: false,
+        note: config.liveRequireReadinessGate ? "Paper readiness gate is enforced for live arming." : "Readiness is informational; the operator explicitly chose a small live pilot before the paper threshold.",
+      },
+      livePilot: {
+        enabled: config.realAccountMode === "live" && config.liveTradingEnabled,
+        armed: false,
+        killSwitch: false,
+        stakeUsd: config.liveStakeUsd,
+        maxDailyLossUsd: config.liveMaxDailyLossUsd,
+        maxOpenPositions: config.liveMaxOpenPositions,
+        maxPilotTrades: config.livePilotMaxTrades,
+        startedPilotTrades: 0,
+        completedPilotTrades: 0,
+        realizedPnlUsd: 0,
+        dailyRealizedPnlUsd: 0,
+        dailyLossRemainingUsd: config.liveMaxDailyLossUsd,
+        recentPositions: [],
+        sdkConnected: false,
+        note: "LIVE PILOT DISARMED. No new real order can be submitted until the operator arms it.",
+      },
+    };
+  }
+
+  snapshot(): DashboardSnapshot { return structuredClone(this.state); }
+  subscribe(fn: (snapshot: DashboardSnapshot) => void): () => void { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  private publish(): void { const snapshot = this.snapshot(); for (const fn of this.listeners) fn(snapshot); }
+  patch(partial: Partial<DashboardSnapshot>): void { this.state = { ...this.state, ...partial, now: new Date().toISOString() }; this.publish(); }
+  setPaused(paused: boolean): void { this.patch({ paused }); }
+  setRealAccount(account: RealAccountSnapshot): void { this.state.realAccount = account; this.publish(); }
+  setLivePilot(livePilot: LivePilotState): void { this.state.livePilot = structuredClone(livePilot); this.publish(); }
+  addLiveShadowIntent(intent: LiveShadowIntent): void { this.state.liveShadowIntents.unshift(intent); this.state.liveShadowIntents = this.state.liveShadowIntents.slice(0, 50); this.publish(); }
+  log(row: Omit<DecisionLogRow, "ts">): void { this.state.decisionLog.unshift({ ts: new Date().toISOString(), ...row }); this.state.decisionLog = this.state.decisionLog.slice(0, 160); this.publish(); }
+  count(key: string): void { this.state.counters[key] = (this.state.counters[key] ?? 0) + 1; }
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SAMMY // Polymarket ETH 5m</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-dot"></span><strong>SAMMY</strong><span class="muted">ETH 5M OPERATOR CONSOLE</span></div>
+      <div class="status-row">
+        <span id="modeBadge" class="badge paper">PAPER</span>
+        <span id="accountModeBadge" class="badge">ACCOUNT OFF</span>
+        <span id="liveArmBadge" class="badge bad">LIVE DISARMED</span>
+        <span id="botStatus" class="badge ok">BOT RUNNING</span>
+        <span id="apiStatus" class="badge ok">FEEDS OK</span>
+        <button id="pauseBtn" class="control">PAUSE</button>
+        <span id="clock" class="clock">--:--:--</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <aside class="leftcol">
+        <section class="panel"><h2>WALLET / EQUITY</h2><div class="metric-list">
+          <div><span>Cash</span><b id="cash">$--</b></div>
+          <div><span>Open position value</span><b id="openValue">$--</b></div>
+          <div><span>Pending settlement</span><b id="pendingValue">$--</b></div>
+          <div class="hero"><span>Total equity</span><b id="equity">$--</b></div>
+          <div><span>Realized P/L</span><b id="realized">$--</b></div>
+        </div></section>
+
+        <section class="panel"><h2>PERFORMANCE</h2><div class="metric-list">
+          <div><span>Wins / losses</span><b id="wl">--</b></div>
+          <div><span>Win rate</span><b id="winrate">--</b></div>
+          <div><span>Max drawdown</span><b id="drawdown">$--</b></div>
+          <div><span>Daily loss room</span><b id="lossroom">$--</b></div>
+        </div></section>
+
+        <section class="panel"><h2>STRATEGY // SAMMY</h2><div id="strategy" class="kv"></div></section>
+        <section class="panel"><h2>HEALTH</h2><div id="health" class="kv"></div></section>
+        <section class="panel"><h2>REAL ACCOUNT</h2><div id="realAccount" class="kv"></div><div id="realPositions" class="mini-list"></div></section>
+        <section class="panel"><h2>LIVE PILOT READINESS</h2><div id="liveReadiness" class="kv"></div></section>
+        <section class="panel live-panel"><h2>REAL LIVE PILOT</h2><div id="livePilot" class="kv"></div><div class="live-controls">
+          <button id="armLiveBtn" class="control arm">ARM LIVE</button>
+          <button id="disarmLiveBtn" class="control">DISARM</button>
+          <button id="flattenLiveBtn" class="control warn">FLATTEN</button>
+          <button id="killLiveBtn" class="control danger">KILL LIVE</button>
+          <button id="resetKillBtn" class="control">RESET KILL</button>
+        </div><div id="liveControlMsg" class="control-msg"></div></section>
+      </aside>
+
+      <section class="centercol">
+        <section class="panel market-panel">
+          <div class="market-head">
+            <div><h2>LIVE MARKET</h2><div id="marketSlug" class="market-slug">waiting for market...</div></div>
+            <div class="countdown"><span>COUNTDOWN</span><b id="countdown">--:--</b></div>
+          </div>
+          <div class="market-strip">
+            <div><span>PRICE TO BEAT</span><b id="openTwap">--</b></div>
+            <div><span>TWAP 60</span><b id="twap">--</b></div>
+            <div><span>RAW ETH</span><b id="raw">--</b></div>
+            <div><span>STRIKE Δ</span><b id="strikeDelta">--</b></div>
+            <div><span>SAFETY</span><b id="safety">--</b></div>
+          </div>
+          <canvas id="chart" width="1200" height="430"></canvas>
+          <div class="quote-row">
+            <div class="quote up"><span>UP</span><b id="upAsk">--</b><small id="upBid">bid --</small></div>
+            <div class="quote down"><span>DOWN</span><b id="downAsk">--</b><small id="downBid">bid --</small></div>
+            <div class="decision-box"><span>CURRENT ACTION</span><b id="decision">WAIT</b><small id="decisionReason">Waiting for enough context.</small></div>
+          </div>
+        </section>
+
+        <section class="panel brain-panel">
+          <div class="brain-grid">
+            <div><h2>CHART BRAIN</h2><div id="brain" class="kv"></div></div>
+            <div><h2>ASYNC LLM ANALYST</h2><div id="llm" class="llm-card">Disabled by default. Deterministic execution never waits for the LLM.</div></div>
+          </div>
+        </section>
+
+        <section class="panel log-panel"><h2>DECISION LOG</h2><div id="decisionLog" class="log-table"></div></section>
+      </section>
+
+      <aside class="rightcol">
+        <section class="panel live-position-panel"><h2>REAL LIVE POSITION</h2><div id="livePosition" class="empty">no real live position_</div></section>
+        <section class="panel"><h2>PAPER POSITION</h2><div id="position" class="empty">no paper position_</div></section>
+        <section class="panel"><h2>RECENT TRADES</h2><div id="trades" class="trade-list"></div></section>
+        <section class="panel"><h2>LIVE SHADOW INTENTS</h2><div id="shadowIntents" class="trade-list"></div></section>
+        <section class="panel"><h2>REAL ACCOUNT ACTIVITY</h2><div id="realActivity" class="trade-list"></div></section>
+        <section class="panel"><h2>GATE COUNTERS</h2><div id="counters" class="counter-list"></div></section>
+      </aside>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+const $ = (id) => document.getElementById(id);
+let snap = null;
+
+function money(v){ return Number.isFinite(v) ? `$${v.toFixed(2)}` : '$--'; }
+function cents(v){ return Number.isFinite(v) ? `${(v*100).toFixed(1)}c` : '--'; }
+function num(v,d=2){ return Number.isFinite(v) ? v.toFixed(d) : '--'; }
+function pct(v){ return Number.isFinite(v) ? `${(v*100).toFixed(1)}%` : '--'; }
+function pnlClass(v){ return v>0?'positive':v<0?'negative':''; }
+function timeLeft(s){ if(!Number.isFinite(s)) return '--:--'; const n=Math.max(0,Math.floor(s)); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
+function fmtTime(ts){ try{return new Date(ts).toLocaleTimeString([], {hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});}catch{return '--';} }
+
+function setKV(el, rows){
+  el.innerHTML = rows.map(([k,v,cls='']) => `<div class="row"><span>${k}</span><b class="${cls}">${v}</b></div>`).join('');
+}
+
+function update(snapshot){
+  snap = snapshot;
+  const p=snapshot.paper;
+  $('clock').textContent = new Date(snapshot.now).toLocaleTimeString([], {hour12:false});
+  $('botStatus').textContent = snapshot.paused ? 'BOT PAUSED' : snapshot.running ? 'BOT RUNNING' : 'BOT STOPPED';
+  $('botStatus').className = `badge ${snapshot.running&&!snapshot.paused?'ok':'bad'}`;
+  $('pauseBtn').textContent = snapshot.paused ? 'RESUME' : 'PAUSE';
+  const feedsOk = snapshot.feedHealth.clobConnected && snapshot.feedHealth.twapFresh && snapshot.feedHealth.rawFresh;
+  $('apiStatus').textContent = feedsOk ? 'FEEDS OK' : 'FEED WARNING';
+  $('apiStatus').className = `badge ${feedsOk?'ok':'bad'}`;
+  const ra=snapshot.realAccount||{mode:'off',connected:false,positions:[],recentActivity:[]};
+  $('accountModeBadge').textContent = ra.mode==='live'?'REAL LIVE':ra.mode==='shadow'?'LIVE SHADOW':ra.mode==='readonly'?'LIVE READONLY':'ACCOUNT OFF';
+  $('accountModeBadge').className = `badge ${ra.mode==='off'?'':ra.connected?'ok':'bad'}`;
+  const lp=snapshot.livePilot||{};
+  $('liveArmBadge').textContent = lp.killSwitch?'LIVE KILLED':lp.armed?'LIVE ARMED':'LIVE DISARMED';
+  $('liveArmBadge').className = `badge ${lp.armed&&!lp.killSwitch?'live-armed':'bad'}`;
+
+  $('cash').textContent=money(p.cashUsd); $('openValue').textContent=money(p.openValueUsd); $('pendingValue').textContent=money(p.pendingSettlementUsd||0); $('equity').textContent=money(p.equityUsd);
+  $('realized').textContent=money(p.realizedPnlUsd); $('realized').className=pnlClass(p.realizedPnlUsd);
+  $('wl').textContent=`${p.wins} / ${p.losses}`; $('winrate').textContent=p.trades?`${(p.wins/p.trades*100).toFixed(1)}%`:'n/a';
+  $('drawdown').textContent=money(p.maxDrawdownUsd); $('lossroom').textContent=money(p.dailyLossRemainingUsd);
+
+  setKV($('strategy'), Object.entries(snapshot.strategy).map(([k,v])=>[k.replaceAll('_',' '),String(v)]));
+  setKV($('health'), [
+    ['CLOB', snapshot.feedHealth.clobConnected?'connected':'down',snapshot.feedHealth.clobConnected?'positive':'negative'],
+    ['TWAP', snapshot.feedHealth.twapFresh?`${Math.round(snapshot.feedHealth.twapAgeMs||0)}ms`:'stale',snapshot.feedHealth.twapFresh?'positive':'negative'],
+    ['RAW', snapshot.feedHealth.rawFresh?`${Math.round(snapshot.feedHealth.rawAgeMs||0)}ms`:'stale',snapshot.feedHealth.rawFresh?'positive':'negative'],
+    ['Watchdog trips', String(snapshot.feedHealth.watchdogTrips||0)],
+  ]);
+
+  setKV($('realAccount'), [
+    ['Mode', String(ra.mode||'off').toUpperCase(), ra.mode!=='off'&&ra.connected?'positive':''],
+    ['Wallet', ra.maskedWallet||'not configured'],
+    ['Sync', ra.connected?`${Math.round((ra.syncAgeMs||0)/1000)}s ago`:(ra.error||'offline'), ra.connected?'positive':'negative'],
+    ['Cash', Number.isFinite(ra.cashBalanceUsd)?money(ra.cashBalanceUsd):'n/a', Number.isFinite(ra.cashBalanceUsd)?'positive':''],
+    ['Position value', Number.isFinite(ra.portfolioValueUsd)?money(ra.portfolioValueUsd):'n/a'],
+    ['Total equity', Number.isFinite(ra.totalEquityUsd)?money(ra.totalEquityUsd):'n/a'],
+    ['Open positions', String((ra.positions||[]).length)],
+    ['Geoblock', ra.geoblock?(ra.geoblock.blocked?'BLOCKED':`${ra.geoblock.country||'?'} CLEAR`):'unknown', ra.geoblock?.blocked?'negative':ra.geoblock?'positive':''],
+  ]);
+  renderRealPositions(ra.positions||[]);
+  renderRealActivity(ra.recentActivity||[]);
+  renderShadowIntents(snapshot.liveShadowIntents||[]);
+  const lr=snapshot.liveReadiness||{};
+  setKV($('liveReadiness'), [
+    ['Paper trades', `${lr.completedTrades||0} / ${lr.requiredTrades||0}`, lr.tradesReady?'positive':''],
+    ['Paper P/L', money(lr.realizedPnlUsd||0), lr.pnlReady?'positive':'negative'],
+    ['Account', lr.accountConnected?'connected':'not ready', lr.accountConnected?'positive':'negative'],
+    ['Geo', lr.geoblockClear?'clear':'not ready', lr.geoblockClear?'positive':'negative'],
+    ['Tiny live pilot', lr.readyForTinyLivePilot?'READY':'NOT YET', lr.readyForTinyLivePilot?'positive':''],
+  ]);
+  renderLivePilot(lp);
+  renderLivePosition(lp.openPosition);
+
+  $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
+  $('openTwap').textContent=num(snapshot.openTwap); $('twap').textContent=num(snapshot.currentTwap); $('raw').textContent=num(snapshot.currentRaw);
+  const delta=(Number.isFinite(snapshot.currentTwap)&&Number.isFinite(snapshot.openTwap))?snapshot.currentTwap-snapshot.openTwap:NaN;
+  $('strikeDelta').textContent=Number.isFinite(delta)?`${delta>=0?'+':''}${delta.toFixed(2)}`:'--'; $('strikeDelta').className=pnlClass(delta);
+  $('safety').textContent=Number.isFinite(snapshot.chartBrain?.safetyRatio)?`${snapshot.chartBrain.safetyRatio.toFixed(2)}x`:'--';
+  $('upAsk').textContent=cents(snapshot.quotes?.Up?.ask); $('upBid').textContent=`bid ${cents(snapshot.quotes?.Up?.bid)}`;
+  $('downAsk').textContent=cents(snapshot.quotes?.Down?.ask); $('downBid').textContent=`bid ${cents(snapshot.quotes?.Down?.bid)}`;
+
+  const d=snapshot.decision||{}; $('decision').textContent=(d.action||'WAIT').replace('PAPER_BUY_','BUY '); $('decisionReason').textContent=d.reason||'Waiting for enough context.';
+  $('decision').className = d.action?.includes('UP')?'side-up':d.action?.includes('DOWN')?'side-down':'';
+
+  const b=snapshot.chartBrain;
+  if(b){
+    setKV($('brain'), [
+      ['TWAP side',b.side],['Preferred',b.preferredSide||'none'],['Score Up',num(b.scoreUp)],['Score Down',num(b.scoreDown)],
+      ['15s structure',b.structure15s],['30s trend',b.trend30s],['60s trend',b.trend60s],['Expected move',Number.isFinite(b.expectedMoveUsd)?`$${b.expectedMoveUsd.toFixed(2)}`:'--'],
+      ['Current candle',b.current15s?.label||'--'],['Previous candle',b.previous15s?.label||'--'],
+    ]);
+  } else $('brain').innerHTML='<div class="empty">collecting chart context_</div>';
+
+  const l=snapshot.llmOpinion;
+  $('llm').innerHTML=l?`<b>${l.bias} / ${l.quality}</b><br><span class="muted">${l.regime}</span><br><br>${l.reason||''}<br><small>${l.latencyMs}ms${l.stale?' · stale':''}${l.error?' · '+l.error:''}</small>`:'Disabled or waiting. Deterministic trading never waits for the LLM.';
+
+  renderPosition(snapshot.openPosition);
+  renderTrades(snapshot.recentTrades||[]);
+  renderCounters(snapshot.counters||{});
+  renderLog(snapshot.decisionLog||[]);
+  drawChart();
+}
+
+
+function renderLivePilot(lp){
+  const state=lp.killSwitch?'KILLED':lp.armed?'ARMED':'DISARMED';
+  const lastRisk=lp.lastRiskCheck;
+  setKV($('livePilot'), [
+    ['State',state,lp.armed&&!lp.killSwitch?'positive':lp.killSwitch?'negative':''],
+    ['SDK',lp.sdkConnected?'connected':'offline',lp.sdkConnected?'positive':'negative'],
+    ['Real stake',money(lp.stakeUsd)],
+    ['Pilot trades',`${lp.startedPilotTrades||0} / ${lp.maxPilotTrades||0}`],
+    ['Completed',String(lp.completedPilotTrades||0)],
+    ['Real P/L',money(lp.realizedPnlUsd||0),pnlClass(lp.realizedPnlUsd||0)],
+    ['Today P/L',money(lp.dailyRealizedPnlUsd||0),pnlClass(lp.dailyRealizedPnlUsd||0)],
+    ['Loss room',money(lp.dailyLossRemainingUsd||0)],
+    ['Open live',lp.openPosition?`${lp.openPosition.side} ${lp.openPosition.status}`:'none'],
+    ['Risk firewall',lastRisk?(lastRisk.ok?'PASS':'BLOCK'):'not checked',lastRisk?.ok?'positive':lastRisk?'negative':''],
+    ['Last error',lp.lastOrderError||'none',lp.lastOrderError?'negative':''],
+  ]);
+  const buttons=['armLiveBtn','disarmLiveBtn','flattenLiveBtn','killLiveBtn','resetKillBtn'];
+  buttons.forEach(id=>{ const el=$(id); if(el) el.disabled=!lp.enabled; });
+}
+
+function renderRealPositions(xs){
+  const el=$('realPositions');
+  if(!el)return;
+  el.innerHTML=xs.length?xs.slice(0,6).map(p=>`<div class="mini-item"><div><b>${p.outcome||'Position'}</b><span>${p.title||p.slug||''}</span></div><b>${Number.isFinite(p.currentValue)?money(p.currentValue):Number.isFinite(p.size)?p.size.toFixed(2)+' sh':'--'}</b></div>`).join(''):'<div class="empty small">no real positions_</div>';
+}
+function renderRealActivity(xs){
+  const el=$('realActivity'); if(!el)return;
+  el.innerHTML=xs.length?xs.slice(0,10).map(a=>`<div class="trade"><div class="trow"><b>${a.type||'ACTIVITY'}</b><b>${a.side||''}</b></div><small>${a.outcome||''} ${Number.isFinite(a.price)?'@ '+cents(a.price):''}</small><small>${a.title||a.slug||''}</small></div>`).join(''):'<div class="empty">no real account activity_</div>';
+}
+function renderShadowIntents(xs){
+  const el=$('shadowIntents'); if(!el)return;
+  el.innerHTML=xs.length?xs.slice(0,12).map(x=>`<div class="trade"><div class="trow"><b class="side-${x.side.toLowerCase()}">${x.action.replace('WOULD_','')}</b><b>${x.expectedPrice==null?'--':cents(x.expectedPrice)}</b></div><small>${x.side} · ${x.requestedUsd?money(x.requestedUsd):x.requestedShares?.toFixed(3)+' sh'}</small><small>SHADOW ONLY · no real order sent</small></div>`).join(''):'<div class="empty">no live-shadow intents yet_</div>';
+}
+
+function renderLivePosition(p){
+  const el=$('livePosition'); if(!el)return;
+  if(!p){el.className='empty';el.textContent='no real live position_';return;}
+  const spend=Number.isFinite(p.actualSpendUsd)?p.actualSpendUsd:p.requestedStakeUsd;
+  const pnl=Number.isFinite(p.currentValueUsd)?p.currentValueUsd-spend:NaN;
+  el.className='position-card';
+  el.innerHTML=`<div class="pos-head"><b class="side-${p.side.toLowerCase()}">${p.side} REAL</b><small>${p.status}</small></div>
+    <div class="big ${pnlClass(pnl)}">${Number.isFinite(pnl)?money(pnl):'--'}</div>
+    <div class="position-grid"><span>Entry<b>${cents(p.entryPriceEstimate)}</b></span><span>Bid<b>${cents(p.currentBid)}</b></span><span>Spent<b>${money(spend)}</b></span><span>Value<b>${money(p.currentValueUsd)}</b></span><span>Shares<b>${num(p.actualShares||p.estimatedShares,3)}</b></span><span>Order<b>${p.orderStatus||'--'}</b></span></div>`;
+}
+
+function renderPosition(p){
+  if(!p){$('position').className='empty';$('position').textContent='no open position_';return;}
+  $('position').className='position-card';
+  $('position').innerHTML=`<div class="pos-head"><b class="side-${p.side.toLowerCase()}">${p.side}</b><small>${p.status}</small></div>
+    <div class="big ${pnlClass(p.unrealizedPnlUsd||0)}">${money(p.unrealizedPnlUsd||0)}</div>
+    <div class="position-grid"><span>Entry<b>${cents(p.entryAveragePrice)}</b></span><span>Bid<b>${cents(p.currentBid)}</b></span><span>Stake<b>${money(p.stakeUsd)}</b></span><span>Value<b>${money(p.currentValueUsd)}</b></span><span>Score<b>${num(p.entryScore)}</b></span><span>Safety<b>${Number.isFinite(p.safetyRatio)?p.safetyRatio.toFixed(2)+'x':'--'}</b></span></div>`;
+}
+function renderTrades(xs){
+  $('trades').innerHTML = xs.length?xs.slice(0,18).map(t=>{
+    const verdict=t.exitEvaluation&&t.exitEvaluation!=='HELD_TO_RESOLUTION'&&t.exitEvaluation!=='AWAITING_OFFICIAL_OUTCOME'?`<small class="${t.exitEvaluation==='SAVED_LOSS'?'positive':t.exitEvaluation==='PREMATURE_EXIT'?'negative':''}">${t.exitEvaluation.replaceAll('_',' ')}${Number.isFinite(t.exitVsHoldUsd)?` · vs hold ${money(t.exitVsHoldUsd)}`:''}</small>`:'';
+    const pending=t.status==='PENDING_RESOLUTION'?'<small class="muted">waiting for official settlement…</small>':'';
+    return `<div class="trade"><div class="trow"><b class="side-${t.side.toLowerCase()}">${t.side}</b><b class="${pnlClass(t.realizedPnlUsd||0)}">${t.realizedPnlUsd==null?t.status:money(t.realizedPnlUsd)}</b></div><div class="trow"><small>${t.market.replace('eth-updown-5m-','')}</small><small>${cents(t.entryAveragePrice)} → ${t.exitPrice==null?'--':cents(t.exitPrice)}</small></div><small>${t.exitReason||'open/pending'}</small>${pending}${verdict}</div>`;
+  }).join(''):'<div class="empty">no trades yet_</div>';
+}
+function renderCounters(obj){
+  const rows=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,22);
+  $('counters').innerHTML=rows.length?rows.map(([k,v])=>`<div class="counter"><span>${k}</span><b>${v}</b></div>`).join(''):'<div class="empty">no counters yet_</div>';
+}
+function renderLog(xs){
+  const head='<div class="log-row head"><span>TIME</span><span>T-REM</span><span>SIDE</span><span>PX</span><span>ACTION</span><span>REASON</span></div>';
+  $('decisionLog').innerHTML=head+xs.slice(0,80).map(r=>{const cls=r.action?.includes('BUY')?'buy':r.action?.includes('EXIT')?'exit':'skip';return `<div class="log-row"><span>${fmtTime(r.ts)}</span><span>${Number.isFinite(r.remaining)?Math.round(r.remaining)+'s':'-'}</span><span>${r.side||'-'}</span><span>${cents(r.ask)}</span><span class="${cls}">${r.action}</span><span>${r.reason}</span></div>`}).join('');
+}
+
+function drawChart(){
+  if(!snap)return; const canvas=$('chart'); const rect=canvas.getBoundingClientRect(); const dpr=window.devicePixelRatio||1; canvas.width=Math.max(300,Math.floor(rect.width*dpr)); canvas.height=Math.max(220,Math.floor(rect.height*dpr)); const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr); const w=rect.width,h=rect.height;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle='#080c10'; ctx.fillRect(0,0,w,h);
+  const series=[...(snap.rawSeries||[]),...(snap.twapSeries||[])]; if(!series.length)return;
+  const minT=Math.min(...series.map(x=>x.tsMs)), maxT=Math.max(...series.map(x=>x.tsMs)); let vals=series.map(x=>x.value); if(Number.isFinite(snap.openTwap)) vals.push(snap.openTwap); let minV=Math.min(...vals),maxV=Math.max(...vals); const pad=(maxV-minV||1)*.12;minV-=pad;maxV+=pad;
+  const x=t=>35+(t-minT)/(maxT-minT||1)*(w-55); const y=v=>15+(maxV-v)/(maxV-minV)*(h-40);
+  ctx.strokeStyle='#18212a';ctx.lineWidth=1; for(let i=0;i<6;i++){const yy=15+i*(h-40)/5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+  if(Number.isFinite(snap.openTwap)){ctx.strokeStyle='#6b7480';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(0,y(snap.openTwap));ctx.lineTo(w,y(snap.openTwap));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8994a1';ctx.fillText(`strike ${snap.openTwap.toFixed(2)}`,6,y(snap.openTwap)-5)}
+  const line=(arr,color,width)=>{if(arr.length<2)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();arr.forEach((p,i)=>{const xx=x(p.tsMs),yy=y(p.value);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();};
+  line(snap.rawSeries||[],'#64a7ff',1.4);line(snap.twapSeries||[],'#e6b85c',2.1);
+  const cs=(snap.candles15s||[]).slice(-28); const cw=Math.max(4,(w-55)/Math.max(30,cs.length)*.55); for(const c of cs){const xx=x(c.startMs+7500); const yo=y(c.open),yc=y(c.close),yh=y(c.high),yl=y(c.low); const up=c.close>=c.open; ctx.strokeStyle=up?'#46d98b':'#ff6573';ctx.fillStyle=up?'#46d98b':'#ff6573';ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(yo,yc),cw,Math.max(1,Math.abs(yc-yo)));}
+  ctx.fillStyle='#64a7ff';ctx.fillText('RAW',w-120,18);ctx.fillStyle='#e6b85c';ctx.fillText('TWAP',w-68,18);
+}
+
+$('pauseBtn').addEventListener('click',async()=>{await fetch(snap?.paused?'/api/control/resume':'/api/control/pause',{method:'POST'});});
+async function liveControl(path, confirmText){
+  if(confirmText&&!confirm(confirmText)) return;
+  const box=$('liveControlMsg'); if(box) box.textContent='working...';
+  try{
+    const r=await fetch(path,{method:'POST'}); const j=await r.json();
+    if(box){box.textContent=j.message||JSON.stringify(j); box.className=`control-msg ${j.ok?'positive':'negative'}`;}
+  }catch(e){if(box){box.textContent=String(e);box.className='control-msg negative';}}
+}
+$('armLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/arm','ARM REAL TRADING? SAMMY may submit real-money orders when the next qualifying setup passes the live firewall.'));
+$('disarmLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/disarm'));
+$('killLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/kill','ACTIVATE LIVE KILL SWITCH? New real entries will be blocked until explicitly reset.'));
+$('resetKillBtn')?.addEventListener('click',()=>liveControl('/api/live/reset-kill','Reset the kill switch? Live will remain DISARMED.'));
+$('flattenLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/flatten','ATTEMPT TO FLATTEN THE CURRENT REAL POSITION NOW? This may realize a loss.'));
+window.addEventListener('resize',drawChart);
+if(new URLSearchParams(location.search).get('demo')==='1'){
+  const now=Date.now();
+  const rawSeries=Array.from({length:150},(_,i)=>({tsMs:now-(149-i)*1000,value:2441.4+i*0.025+Math.sin(i/8)*0.55+(i>115?(i-115)*0.045:0)}));
+  const twapSeries=rawSeries.map((p,i)=>({tsMs:p.tsMs,value:2441.0+i*0.014+Math.sin(i/14)*0.22}));
+  const demo={version:9,mode:'paper',running:true,paused:false,now:new Date().toISOString(),market:{slug:'eth-updown-5m-DEMO',conditionId:'demo',startSec:0,endSec:0,upTokenId:'up',downTokenId:'down',tickSize:.01,negRisk:false},remainingSeconds:67,openTwap:2441.72,currentTwap:2443.18,currentRaw:2446.11,rawOpen:2444.59,quotes:{Up:{bid:.89,ask:.90},Down:{bid:.10,ask:.11}},chartBrain:{side:'Up',scoreUp:8.7,scoreDown:-3.1,preferredSide:'Up',preferredScore:8.7,reasons:['TWAP is on the Up side','strong bullish candle','30s trend agrees','strike safety is healthy'],warnings:[],structure15s:'HH/HL bullish',trend30s:'Up',trend60s:'Up',safetyRatio:2.14,expectedMoveUsd:.68,strikeDistanceUsd:1.46,recentVolBps:.6,current15s:{label:'strong_bullish'},previous15s:{label:'bullish_rejection'},candles15s:[]},llmOpinion:{generatedAt:new Date().toISOString(),market:'demo',bias:'Up',quality:'strong',regime:'bullish continuation after rejected pullback',reason:'Large impulse held, pullback rejected, and current structure remains HH/HL.',invalidation:'lose the most recent higher low',latencyMs:740},decision:{action:'PAPER_BUY_UP',side:'Up',score:8.7,ask:.90,reason:'Up late-confirmation setup passed Sammy chart rules',gate:'candidate'},feedHealth:{clobConnected:true,twapFresh:true,rawFresh:true,twapAgeMs:210,rawAgeMs:85,watchdogTrips:1},paper:{startingBankrollUsd:100,cashUsd:95,openValueUsd:5.16,pendingSettlementUsd:0,equityUsd:100.16,realizedPnlUsd:1.35,wins:4,losses:1,trades:5,maxDrawdownUsd:1.12,dailyLossRemainingUsd:15},openPosition:{id:'demo',market:'demo',conditionId:'demo',side:'Up',openedAt:new Date().toISOString(),remainingAtEntry:74,stakeUsd:5,shares:5.49,entryAveragePrice:.90,entryEffectivePrice:.91,entryFeeUsd:.05,entryScore:8.7,safetyRatio:2.14,chartBrain:{},status:'OPEN',currentBid:.94,currentValueUsd:5.16,unrealizedPnlUsd:.16},recentTrades:[{market:'prev',side:'Down',entryAveragePrice:.89,exitPrice:1,realizedPnlUsd:.53,exitReason:'official_resolution',status:'CLOSED'},{market:'prev2',side:'Up',entryAveragePrice:.91,exitPrice:.82,realizedPnlUsd:-.49,exitReason:'position value stop',status:'CLOSED'}],decisionLog:[{ts:new Date().toISOString(),remaining:67,side:'Up',ask:.90,action:'BUY_UP',reason:'strong body + rejection support + strike safety 2.14x'},{ts:new Date(now-5000).toISOString(),remaining:72,side:'Up',ask:.89,action:'WAIT',reason:'confirming Up setup 1/2'},{ts:new Date(now-12000).toISOString(),remaining:79,side:'Up',ask:.88,action:'WAIT',reason:'chart score below threshold'}],rawSeries,twapSeries,candles15s:[],strategy:{style:'SAMMY late-confirmation momentum',entryBand:'85-95c',entryWindow:'T-110 to T-12',stakeUsd:5,stopValueRatio:.90,minScore:5.5,llmEnabled:true},realAccount:{mode:'shadow',configured:true,connected:true,wallet:'0x123',maskedWallet:'0x1234…abcd',portfolioValueUsd:12.34,positions:[],recentActivity:[],geoblock:{blocked:false,country:'KE'}},liveShadowIntents:[],liveReadiness:{requiredTrades:50,completedTrades:5,tradesReady:false,positivePnlRequired:true,realizedPnlUsd:1.35,pnlReady:true,accountConnected:true,geoblockClear:true,readyForTinyLivePilot:false,note:'demo'},livePilot:{enabled:true,armed:false,killSwitch:false,stakeUsd:5,maxDailyLossUsd:5,maxOpenPositions:1,maxPilotTrades:10,startedPilotTrades:0,completedPilotTrades:0,realizedPnlUsd:0,dailyRealizedPnlUsd:0,dailyLossRemainingUsd:5,recentPositions:[],sdkConnected:true,note:'demo'},counters:{price_band:640,too_early:410,chart_score:98,indecision:41,confirmation_reset:13,paper_entry:5}};
+  update(demo);
+}else{
+  fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>{});
+  const es=new EventSource('/api/events');es.onmessage=(ev)=>{try{update(JSON.parse(ev.data));}catch{}};es.onerror=()=>{$('apiStatus').textContent='UI STREAM DOWN';$('apiStatus').className='badge bad';};
+}
