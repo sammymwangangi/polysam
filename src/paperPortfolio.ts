@@ -82,8 +82,9 @@ export class PaperPortfolio {
     p.currentBid = bid;
     p.currentValueUsd = p.shares * bid;
     p.unrealizedPnlUsd = p.currentValueUsd - p.stakeUsd;
-    updateExcursions(p, p.unrealizedPnlUsd);
+    const excursionChanged = updateExcursions(p, p.unrealizedPnlUsd);
     this.updateDrawdown();
+    if (excursionChanged) this.save();
   }
 
   exit(positionId: string, proceedsUsd: number, exitPrice: number, reason: string): PaperPosition | undefined {
