@@ -36,6 +36,9 @@ export const config = {
   livePilotMaxTrades: Math.max(1, Math.round(num("LIVE_PILOT_MAX_TRADES", 10))),
   liveMinCashBufferUsd: num("LIVE_MIN_CASH_BUFFER_USD", 0.25),
   liveMaxSlippageCents: num("LIVE_MAX_SLIPPAGE_CENTS", 2),
+  liveFokRetryCount: Math.min(5, Math.max(0, Math.round(num("LIVE_FOK_RETRY_COUNT", 0)))),
+  liveFokRetryDelayMs: Math.max(0, Math.round(num("LIVE_FOK_RETRY_DELAY_MS", 250))),
+  liveFokRetryMaxTotalMs: Math.max(0, Math.round(num("LIVE_FOK_RETRY_MAX_TOTAL_MS", 1_500))),
   liveRequireReadinessGate: bool("LIVE_REQUIRE_READINESS_GATE", false),
   liveDailyTimezone: process.env.LIVE_DAILY_TIMEZONE ?? "Africa/Nairobi",
   liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
@@ -135,3 +138,4 @@ if (config.entryMinPrice <= 0 || config.entryMaxPrice >= 1 || config.entryMinPri
 if (config.liveStakeUsd <= 0) throw new Error("LIVE_STAKE_USD must be > 0");
 if (config.liveMaxDailyLossUsd <= 0) throw new Error("LIVE_MAX_DAILY_LOSS_USD must be > 0");
 if (config.liveMaxSlippageCents < 0 || config.liveMaxSlippageCents > 20) throw new Error("LIVE_MAX_SLIPPAGE_CENTS must be between 0 and 20");
+if (config.liveFokRetryDelayMs > config.liveFokRetryMaxTotalMs && config.liveFokRetryCount > 0) throw new Error("LIVE_FOK_RETRY_DELAY_MS cannot exceed LIVE_FOK_RETRY_MAX_TOTAL_MS when retries are enabled");
