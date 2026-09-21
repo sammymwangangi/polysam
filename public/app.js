@@ -20,7 +20,8 @@ function update(snapshot){
   $('botStatus').textContent = snapshot.paused ? 'BOT PAUSED' : snapshot.running ? 'BOT RUNNING' : 'BOT STOPPED';
   $('botStatus').className = `badge ${snapshot.running&&!snapshot.paused?'ok':'bad'}`;
   $('pauseBtn').textContent = snapshot.paused ? 'RESUME' : 'PAUSE';
-  const feedsOk = snapshot.feedHealth.clobConnected && snapshot.feedHealth.twapFresh && snapshot.feedHealth.rawFresh;
+  const timeSync=snapshot.timeSync||{synced:false,healthy:false};
+  const feedsOk = timeSync.healthy && snapshot.feedHealth.clobConnected && snapshot.feedHealth.twapFresh && snapshot.feedHealth.rawFresh;
   $('apiStatus').textContent = feedsOk ? 'FEEDS OK' : 'FEED WARNING';
   $('apiStatus').className = `badge ${feedsOk?'ok':'bad'}`;
   const ra=snapshot.realAccount||{mode:'off',connected:false,positions:[],recentActivity:[]};
@@ -54,6 +55,10 @@ function update(snapshot){
 
   setKV($('strategy'), Object.entries(snapshot.strategy).map(([k,v])=>[k.replaceAll('_',' '),String(v)]));
   setKV($('health'), [
+    ['TIME', timeSync.healthy?'synced':'unsafe',timeSync.healthy?'positive':'negative'],
+    ['Clock offset', Number.isFinite(timeSync.offsetMs)?`${timeSync.offsetMs>=0?'+':''}${Math.round(timeSync.offsetMs)}ms`:'--',timeSync.healthy?'positive':'negative'],
+    ['Sync RTT', Number.isFinite(timeSync.rttMs)?`${Math.round(timeSync.rttMs)}ms`:'--',timeSync.healthy?'positive':'negative'],
+    ['Sync age', Number.isFinite(timeSync.syncAgeMs)?`${Math.round(timeSync.syncAgeMs/1000)}s`:'--',timeSync.healthy?'positive':'negative'],
     ['CLOB', snapshot.feedHealth.clobConnected?'connected':'down',snapshot.feedHealth.clobConnected?'positive':'negative'],
     ['TWAP', snapshot.feedHealth.twapFresh?`${Math.round(snapshot.feedHealth.twapAgeMs||0)}ms`:'stale',snapshot.feedHealth.twapFresh?'positive':'negative'],
     ['RAW', snapshot.feedHealth.rawFresh?`${Math.round(snapshot.feedHealth.rawAgeMs||0)}ms`:'stale',snapshot.feedHealth.rawFresh?'positive':'negative'],
