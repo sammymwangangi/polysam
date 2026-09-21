@@ -25,6 +25,15 @@ export const config = {
   polymarketBuilderSecret:process.env.POLYMARKET_BUILDER_SECRET ?? "",
   polymarketBuilderPassphrase:process.env.POLYMARKET_BUILDER_PASSPHRASE ?? "",
   realAccountPollSeconds: num("REAL_ACCOUNT_POLL_SECONDS", 15),
+
+  // Trading time is calibrated against Polymarket CLOB server time and then
+  // advanced with a monotonic clock. Local workstation time is never trusted
+  // for market countdowns or entry/expiry gates.
+  timeSyncSamples: Math.min(9, Math.max(3, Math.round(num("TIME_SYNC_SAMPLES", 5)))),
+  timeSyncIntervalMs: Math.max(5_000, Math.round(num("TIME_SYNC_INTERVAL_MS", 30_000))),
+  timeSyncMaxAgeMs: Math.max(10_000, Math.round(num("TIME_SYNC_MAX_AGE_MS", 90_000))),
+  timeSyncMaxRttMs: Math.max(100, Math.round(num("TIME_SYNC_MAX_RTT_MS", 2_000))),
+  timeSyncRequestTimeoutMs: Math.max(500, Math.round(num("TIME_SYNC_REQUEST_TIMEOUT_MS", 3_000))),
   polygonRpcUrl: process.env.POLYGON_RPC_URL ?? "https://polygon-bor.publicnode.com",
   pusdContract: process.env.PUSD_CONTRACT ?? "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
 
