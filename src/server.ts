@@ -66,6 +66,7 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
       liveOrdersEnabled: config.realAccountMode === "live" && config.liveTradingEnabled,
       liveArmed: snap.livePilot.armed,
       liveKillSwitch: snap.livePilot.killSwitch,
+      timeSync: snap.timeSync,
     });
   }
   if (url.pathname === "/styles.css") return serveFile(res, "styles.css", "text/css; charset=utf-8");

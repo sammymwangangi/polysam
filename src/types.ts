@@ -384,6 +384,19 @@ export interface LiveReadiness {
   note: string;
 }
 
+export interface TimeSyncHealth {
+  source: "polymarket_clob";
+  synced: boolean;
+  healthy: boolean;
+  serverNowMs?: number;
+  offsetMs?: number;
+  rttMs?: number;
+  syncAgeMs?: number;
+  lastSyncAt?: string;
+  sampleCount?: number;
+  error?: string;
+}
+
 export interface DashboardSnapshot {
   version: 9;
   mode: "paper";
@@ -400,6 +413,7 @@ export interface DashboardSnapshot {
   chartBrain?: ChartBrain;
   llmOpinion?: LlmOpinion;
   decision?: SammyDecision;
+  timeSync: TimeSyncHealth;
   feedHealth: {
     clobConnected: boolean;
     twapFresh: boolean;
