@@ -524,6 +524,10 @@ export class SammyEngine {
         this.setLiveRisk(false, [`live preflight finished too late: ${remainingNow.toFixed(1)}s remaining`]);
         return;
       }
+      if (!this.clock.status.healthy) {
+        this.setLiveRisk(false, ["Polymarket clock sync became unhealthy during live preflight"]);
+        return;
+      }
       if (quoteAgeMs(book.quotes[side].receivedAtMs) > config.maxWsQuoteAgeMs || !this.ref.hasFreshTwap || !this.ref.hasFreshRawSpot) {
         this.setLiveRisk(false, ["market data became stale during live preflight"]);
         return;
@@ -552,6 +556,7 @@ export class SammyEngine {
         const retryReasons: string[] = [];
 
         if (!retryState.armed) retryReasons.push("live pilot became DISARMED");
+        if (!this.clock.status.healthy) retryReasons.push("Polymarket clock sync became unhealthy");
         if (retryState.killSwitch) retryReasons.push("kill switch became active");
         if (retryState.openPosition) retryReasons.push("a SAMMY live position appeared");
         if (retryRemaining < config.minSecondsRemaining) retryReasons.push(`only ${retryRemaining.toFixed(1)}s remain`);
