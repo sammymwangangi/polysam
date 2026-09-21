@@ -4,6 +4,7 @@ import type { DashboardSnapshot, DecisionLogRow, LivePilotState, LiveShadowInten
 export class RuntimeStore {
   private state: DashboardSnapshot;
   private listeners = new Set<(snapshot: DashboardSnapshot) => void>();
+  private nowMs: () => number = () => Date.now();
 
   constructor() {
     this.state = {
@@ -12,6 +13,7 @@ export class RuntimeStore {
       running: true,
       paused: false,
       now: new Date().toISOString(),
+      timeSync: { source: "polymarket_clob", synced: false, healthy: false },
       feedHealth: { clobConnected: false, twapFresh: false, rawFresh: false },
       paper: {
         startingBankrollUsd: config.bankrollUsd,
@@ -73,17 +75,27 @@ export class RuntimeStore {
         sdkConnected: false,
         note: "LIVE PILOT DISARMED. No new real order can be submitted until the operator arms it.",
       },
+      sessionPerformance: {
+        timeZone: "Africa/Nairobi",
+        paper: [],
+        live: [],
+      },
     };
   }
 
   snapshot(): DashboardSnapshot { return structuredClone(this.state); }
+  setNowProvider(fn: () => number): void {
+    this.nowMs = fn;
+    this.state.now = new Date(this.nowMs()).toISOString();
+    this.publish();
+  }
   subscribe(fn: (snapshot: DashboardSnapshot) => void): () => void { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   private publish(): void { const snapshot = this.snapshot(); for (const fn of this.listeners) fn(snapshot); }
-  patch(partial: Partial<DashboardSnapshot>): void { this.state = { ...this.state, ...partial, now: new Date().toISOString() }; this.publish(); }
+  patch(partial: Partial<DashboardSnapshot>): void { this.state = { ...this.state, ...partial, now: new Date(this.nowMs()).toISOString() }; this.publish(); }
   setPaused(paused: boolean): void { this.patch({ paused }); }
   setRealAccount(account: RealAccountSnapshot): void { this.state.realAccount = account; this.publish(); }
   setLivePilot(livePilot: LivePilotState): void { this.state.livePilot = structuredClone(livePilot); this.publish(); }
   addLiveShadowIntent(intent: LiveShadowIntent): void { this.state.liveShadowIntents.unshift(intent); this.state.liveShadowIntents = this.state.liveShadowIntents.slice(0, 50); this.publish(); }
-  log(row: Omit<DecisionLogRow, "ts">): void { this.state.decisionLog.unshift({ ts: new Date().toISOString(), ...row }); this.state.decisionLog = this.state.decisionLog.slice(0, 160); this.publish(); }
+  log(row: Omit<DecisionLogRow, "ts">): void { this.state.decisionLog.unshift({ ts: new Date(this.nowMs()).toISOString(), ...row }); this.state.decisionLog = this.state.decisionLog.slice(0, 160); this.publish(); }
   count(key: string): void { this.state.counters[key] = (this.state.counters[key] ?? 0) + 1; }
 }

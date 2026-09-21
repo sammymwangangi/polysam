@@ -13,6 +13,8 @@ import { RuntimeStore } from "./runtimeStore.js";
 import { officialOutcome } from "./resolution.js";
 import { LivePilotLedger } from "./livePilot.js";
 import { LiveTrader } from "./liveTrader.js";
+import { SESSION_ANALYTICS_TIME_ZONE, sessionPerformance } from "./sessionAnalytics.js";
+import { PolymarketClock } from "./marketClock.js";
 import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName } from "./types.js";
 
 function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
@@ -23,8 +25,7 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): P
 }
 function quoteAgeMs(receivedAtMs?: number): number { return receivedAtMs == null ? Infinity : Math.max(0, Date.now() - receivedAtMs); }
 
-function activeExternalPositions(account: import("./types.js").RealAccountSnapshot): number {
-  const now = Date.now();
+function activeExternalPositions(account: import("./types.js").RealAccountSnapshot, now = Date.now()): number {
   return (account.positions ?? []).filter((p) => {
     if ((p.size ?? 0) <= 0.0001 || (p.currentValue ?? 0) <= 0.01) return false;
     if (!p.endDate) return true;
@@ -39,8 +40,9 @@ function exitSignal(
   stakeUsd: number,
   value: number | undefined,
   brain: ChartBrain | undefined,
+  nowMs = Date.now(),
 ): { reason?: string; gate?: string; requiredTicks: number } {
-  const heldSeconds = Math.max(0, (Date.now() - Date.parse(openedAt)) / 1000);
+  const heldSeconds = Math.max(0, (nowMs - Date.parse(openedAt)) / 1000);
   const inGrace = heldSeconds < config.exitGraceSeconds;
   const emergencyStop = value != null && value <= stakeUsd * config.emergencyStopValueRatio;
   const softStop = value != null && value <= stakeUsd * config.stopPositionValueRatio;
@@ -71,6 +73,7 @@ export class SammyEngine {
   private liveAccount = new LiveAccountMonitor();
   private livePilot = new LivePilotLedger();
   private liveTrader = config.realAccountMode === "live" ? new LiveTrader() : undefined;
+  private clock = new PolymarketClock();
   private ref = new EthReferenceFeed((kind, payload) => {
     this.journal.write(kind, { version: 9, ...payload });
     if (kind === "rtds_watchdog") this.store.count("rtds_watchdog");
@@ -80,15 +83,23 @@ export class SammyEngine {
   private currentBook?: ClobMarketFeed;
 
   constructor(public store: RuntimeStore) {
+    this.store.setNowProvider(() => this.clock.nowMs());
     this.store.setLivePilot(this.livePilot.state);
   }
 
   async start(): Promise<void> {
-    console.log("Polymarket SAMMY Trader v0.9.0 — PAPER TWIN + ARMED REAL-MONEY PILOT");
+    console.log("Polymarket SAMMY Trader v0.9.1 — PAPER TWIN + ARMED REAL-MONEY PILOT");
     console.log(`Dashboard: http://${config.dashboardHost}:${config.dashboardPort}`);
     console.log(`Paper stake $${config.stakeUsd.toFixed(2)} | LIVE stake $${config.liveStakeUsd.toFixed(2)} | entry band ${(config.entryMinPrice * 100).toFixed(0)}-${(config.entryMaxPrice * 100).toFixed(0)}c`);
     console.log(`Real account mode: ${config.realAccountMode}${config.polymarketWalletAddress ? ` | ${config.polymarketWalletAddress.slice(0, 6)}…${config.polymarketWalletAddress.slice(-4)}` : ""}`);
     console.log("LIVE always starts DISARMED. The LLM is asynchronous and never blocks emergency exits.\n");
+
+    const timeHealth = await this.clock.sync();
+    this.store.patch({ timeSync: timeHealth });
+    console.log(`[time] Polymarket CLOB synced | offset ${timeHealth.offsetMs?.toFixed(0) ?? "?"}ms | RTT ${timeHealth.rttMs?.toFixed(0) ?? "?"}ms`);
+    if (!timeHealth.healthy) {
+      throw new Error(`Polymarket clock synchronization is unhealthy (RTT ${timeHealth.rttMs?.toFixed(0) ?? "n/a"}ms)`);
+    }
 
     await checkGeoblock();
 
@@ -111,12 +122,13 @@ export class SammyEngine {
 
     this.ref.connect();
     this.publishPortfolio();
+    void this.timeSyncLoop();
     void this.resolutionLoop();
     void this.realAccountLoop();
 
     while (!this.stopped) {
       try {
-        const market = await discoverEth5m();
+        const market = await discoverEth5m(Math.floor(this.clock.nowSec()));
         await this.runMarket(market);
         await sleep(400);
       } catch (err) {
@@ -131,6 +143,7 @@ export class SammyEngine {
   async armLive(): Promise<{ ok: boolean; message: string }> {
     try {
       if (config.realAccountMode !== "live" || !config.liveTradingEnabled || !this.liveTrader) throw new Error("LIVE mode is not enabled in .env");
+      if (!this.clock.status.healthy) throw new Error("Polymarket clock sync is unhealthy; live arming is blocked");
       const state = this.livePilot.state;
       if (state.killSwitch) throw new Error("Kill switch is active; reset it first");
       if (state.startedPilotTrades >= config.livePilotMaxTrades) throw new Error(`Pilot trade cap reached (${config.livePilotMaxTrades})`);
@@ -145,7 +158,7 @@ export class SammyEngine {
       if (account.geoblock?.blocked !== false) throw new Error("Geoblock is blocked or unknown");
       if (!approvals.isFullyApproved) throw new Error("Trading approvals are incomplete; run npm run live:setup");
       if (openOrders > 0) throw new Error(`${openOrders} existing real open order(s) found`);
-      const externalActive = activeExternalPositions(account);
+      const externalActive = activeExternalPositions(account, this.clock.nowMs());
       if (externalActive > 0) throw new Error(`${externalActive} active real position(s) already exist outside the SAMMY pilot`);
       if ((account.cashBalanceUsd ?? 0) + 1e-9 < config.liveStakeUsd + config.liveMinCashBufferUsd) {
         throw new Error(`Real cash $${(account.cashBalanceUsd ?? 0).toFixed(2)} is below stake+buffer $${(config.liveStakeUsd + config.liveMinCashBufferUsd).toFixed(2)}`);
@@ -237,6 +250,11 @@ export class SammyEngine {
           : (ready ? "Paper readiness checkpoint passed." : "Operator override active for the deliberately small real-money pilot; operational safeguards remain enforced."),
       },
       livePilot: this.livePilot.state,
+      sessionPerformance: {
+        timeZone: SESSION_ANALYTICS_TIME_ZONE,
+        paper: sessionPerformance(this.portfolio.positions),
+        live: sessionPerformance(this.livePilot.allPositions()),
+      },
     });
   }
 
@@ -258,11 +276,12 @@ export class SammyEngine {
     let lastDecisionKey = "";
 
     this.journal.write("market_start", { version: 9, ...market });
-    this.store.patch({ market, remainingSeconds: market.endSec - Date.now() / 1000 });
+    this.store.patch({ market, remainingSeconds: market.endSec - this.clock.nowSec(), timeSync: this.clock.status });
 
     while (!this.stopped) {
       const loopStart = Date.now();
-      const nowSec = loopStart / 1000;
+      const nowMs = this.clock.nowMs();
+      const nowSec = nowMs / 1000;
       const remaining = Math.max(0, market.endSec - nowSec);
       const latestTwap = this.ref.latestTwap;
       const latestRaw = this.ref.latestRawSpot;
@@ -291,7 +310,8 @@ export class SammyEngine {
         brain = buildChartBrain(rawHist, latestTwap?.value, openTick?.value, remaining, this.llm.opinion);
       }
 
-      const feedsReady = Boolean(!referenceInvalid && openTick && rawOpenTick && this.ref.hasFreshTwap && this.ref.hasFreshRawSpot && book.isConnected);
+      const timeHealthy = this.clock.status.healthy;
+      const feedsReady = Boolean(timeHealthy && !referenceInvalid && openTick && rawOpenTick && this.ref.hasFreshTwap && this.ref.hasFreshRawSpot && book.isConnected);
       let decision = decideSammy(brain, book.quotes, remaining, feedsReady);
       if (this.store.snapshot().paused) decision = { action: "WAIT", reason: "operator paused new entries", gate: "paused" };
 
@@ -301,7 +321,7 @@ export class SammyEngine {
         const liveBid = book.quotes[liveOpen.side].bid;
         this.livePilot.updateMark(liveBid);
         const marked = this.livePilot.openPosition;
-        const sig = exitSignal(liveOpen.side, liveOpen.openedAt, liveOpen.requestedStakeUsd, marked?.currentValueUsd, brain);
+        const sig = exitSignal(liveOpen.side, liveOpen.openedAt, liveOpen.requestedStakeUsd, marked?.currentValueUsd, brain, nowMs);
         if (sig.reason && sig.gate && remaining >= config.minExitSecondsRemaining) {
           if (liveExitCandidateKey === sig.gate) liveExitCount += 1;
           else { liveExitCandidateKey = sig.gate; liveExitCount = 1; }
@@ -316,7 +336,7 @@ export class SammyEngine {
       if (openPosition && openPosition.market === market.slug) {
         const bid = book.quotes[openPosition.side].bid;
         this.portfolio.markToMarket(bid);
-        const sig = exitSignal(openPosition.side, openPosition.openedAt, openPosition.stakeUsd, this.portfolio.openPosition?.currentValueUsd, brain);
+        const sig = exitSignal(openPosition.side, openPosition.openedAt, openPosition.stakeUsd, this.portfolio.openPosition?.currentValueUsd, brain, nowMs);
         if (sig.reason && sig.gate && remaining >= config.minExitSecondsRemaining) {
           if (exitCandidateKey === sig.gate) exitCount += 1;
           else { exitCandidateKey = sig.gate; exitCount = 1; }
@@ -358,7 +378,7 @@ export class SammyEngine {
           if (exec.executable) {
             const position: PaperPosition = {
               id: positionId(market.slug, side), market: market.slug, conditionId: market.conditionId,
-              side, openedAt: new Date().toISOString(), remainingAtEntry: remaining,
+              side, openedAt: new Date(this.clock.nowMs()).toISOString(), remainingAtEntry: remaining,
               stakeUsd: exec.principalUsd, shares: exec.netShares,
               entryAveragePrice: exec.averageFillPrice, entryEffectivePrice: exec.effectivePricePerNetShare,
               entryFeeUsd: exec.feeUsdEquivalent, entryScore: decision.score ?? 0, safetyRatio: brain?.safetyRatio,
@@ -407,6 +427,7 @@ export class SammyEngine {
         market, remainingSeconds: remaining, openTwap: openTick?.value, currentTwap: latestTwap?.value,
         currentRaw: latestRaw?.value, rawOpen: rawOpenTick?.value, quotes: structuredClone(book.quotes),
         chartBrain: brain, llmOpinion: this.llm.opinion, decision,
+        timeSync: this.clock.status,
         feedHealth: {
           clobConnected: book.isConnected, twapFresh: this.ref.hasFreshTwap, rawFresh: this.ref.hasFreshRawSpot,
           twapAgeMs: diag.twapAgeMs, rawAgeMs: diag.rawSpotAgeMs, watchdogTrips: diag.watchdogTripCount,
@@ -456,6 +477,7 @@ export class SammyEngine {
     if (state.startedPilotTrades >= config.livePilotMaxTrades) reasons.push(`pilot cap ${config.livePilotMaxTrades} reached`);
     if (state.dailyRealizedPnlUsd <= -config.liveMaxDailyLossUsd) reasons.push("daily live loss cap reached");
     if (state.openPosition) reasons.push("SAMMY already has a live open position");
+    if (!this.clock.status.healthy) reasons.push("Polymarket clock sync unhealthy");
     if (!this.ref.hasFreshTwap || !this.ref.hasFreshRawSpot || !book.isConnected) reasons.push("live feeds not fresh/connected");
     if (quoteAgeMs(book.quotes[side].receivedAtMs) > config.maxWsQuoteAgeMs) reasons.push(`WS quote stale (${quoteAgeMs(book.quotes[side].receivedAtMs).toFixed(0)}ms)`);
     if (config.liveRequireReadinessGate && !this.store.snapshot().liveReadiness.readyForTinyLivePilot) reasons.push("paper readiness gate not passed");
@@ -483,7 +505,7 @@ export class SammyEngine {
       if (account.geoblock?.blocked !== false) reasons.push("geoblock is blocked or unknown");
       if ((account.cashBalanceUsd ?? 0) + 1e-9 < config.liveStakeUsd + config.liveMinCashBufferUsd) reasons.push(`cash $${(account.cashBalanceUsd ?? 0).toFixed(2)} < stake+buffer $${(config.liveStakeUsd + config.liveMinCashBufferUsd).toFixed(2)}`);
       if (openOrders > 0) reasons.push(`${openOrders} real open order(s) already exist`);
-      const externalActive = activeExternalPositions(account);
+      const externalActive = activeExternalPositions(account, this.clock.nowMs());
       if (externalActive > 0) reasons.push(`${externalActive} active real position(s) already exist outside the SAMMY pilot`);
       if (existingShares > 0.0001) reasons.push(`account already holds ${existingShares.toFixed(4)} shares of target token`);
       if (!exec.executable) reasons.push(`live depth validation: ${exec.reason ?? "rejected"}`);
@@ -497,9 +519,13 @@ export class SammyEngine {
         return;
       }
 
-      const remainingNow = market.endSec - Date.now() / 1000;
+      const remainingNow = market.endSec - this.clock.nowSec();
       if (remainingNow < config.minSecondsRemaining) {
         this.setLiveRisk(false, [`live preflight finished too late: ${remainingNow.toFixed(1)}s remaining`]);
+        return;
+      }
+      if (!this.clock.status.healthy) {
+        this.setLiveRisk(false, ["Polymarket clock sync became unhealthy during live preflight"]);
         return;
       }
       if (quoteAgeMs(book.quotes[side].receivedAtMs) > config.maxWsQuoteAgeMs || !this.ref.hasFreshTwap || !this.ref.hasFreshRawSpot) {
@@ -526,10 +552,11 @@ export class SammyEngine {
         retryAttempts += 1;
 
         const retryState = this.livePilot.state;
-        const retryRemaining = market.endSec - Date.now() / 1000;
+        const retryRemaining = market.endSec - this.clock.nowSec();
         const retryReasons: string[] = [];
 
         if (!retryState.armed) retryReasons.push("live pilot became DISARMED");
+        if (!this.clock.status.healthy) retryReasons.push("Polymarket clock sync became unhealthy");
         if (retryState.killSwitch) retryReasons.push("kill switch became active");
         if (retryState.openPosition) retryReasons.push("a SAMMY live position appeared");
         if (retryRemaining < config.minSecondsRemaining) retryReasons.push(`only ${retryRemaining.toFixed(1)}s remain`);
@@ -626,9 +653,13 @@ export class SammyEngine {
       this.livePilot.enter({
         id: `live:${market.slug}:${side}:${Date.now()}`,
         market: market.slug, conditionId: market.conditionId, marketEndSec: market.endSec, tokenId, side,
-        openedAt: new Date().toISOString(), remainingAtEntry: remaining, requestedStakeUsd: config.liveStakeUsd,
+        openedAt: new Date(this.clock.nowMs()).toISOString(), remainingAtEntry: remaining, requestedStakeUsd: config.liveStakeUsd,
         estimatedShares: liveExec.netShares, actualShares, actualSpendUsd: actualSpend,
-        entryPriceEstimate: entryPrice, orderId: result.orderId, orderStatus: result.status, status: "OPEN",
+        entryPriceEstimate: entryPrice,
+        entryScore: decision.score ?? 0,
+        entryMode: decision.gate === "early_lock_candidate" ? "early_lock" : "normal_late",
+        safetyRatio: this.store.snapshot().chartBrain?.safetyRatio,
+        orderId: result.orderId, orderStatus: result.status, status: "OPEN",
         currentBid: book.quotes[side].bid,
       });
       this.journal.write("live_entry", { version: 9, market: market.slug, conditionId: market.conditionId, side, remaining, tokenId, requestedStakeUsd: config.liveStakeUsd, actualSpendUsd: actualSpend, clobMakingAmountUsd, actualShares, entryPrice, orderId: result.orderId, orderStatus: result.status, risk: this.livePilot.state.lastRiskCheck });
@@ -696,6 +727,26 @@ export class SammyEngine {
     this.store.log({ market: intent.market, remaining: intent.remainingSeconds, side: intent.side, ask: intent.expectedPrice, action: intent.action, reason: `${intent.reason}; SHADOW ONLY — no real order sent`, gate: "live_shadow" });
   }
 
+  private async timeSyncLoop(): Promise<void> {
+    while (!this.stopped) {
+      await sleep(config.timeSyncIntervalMs);
+      if (this.stopped) return;
+      try {
+        const health = await this.clock.sync();
+        this.store.patch({ timeSync: health });
+        if (!health.healthy) {
+          this.store.count("time_sync_unhealthy");
+          this.store.log({ action: "TIME_SYNC_WARN", reason: `CLOB clock RTT ${health.rttMs?.toFixed(0) ?? "n/a"}ms exceeds safety limit`, gate: "time_sync" });
+        }
+      } catch (err) {
+        const health = this.clock.status;
+        this.store.patch({ timeSync: health });
+        this.store.count("time_sync_error");
+        this.store.log({ action: "TIME_SYNC_WARN", reason: err instanceof Error ? err.message : String(err), gate: "time_sync" });
+      }
+    }
+  }
+
   private async realAccountLoop(): Promise<void> {
     if (config.realAccountMode === "off") return;
     while (!this.stopped) {
@@ -713,7 +764,7 @@ export class SammyEngine {
       try {
         // Recover an OPEN live position after a process restart if its market already expired.
         const liveOpen = this.livePilot.openPosition;
-        if (liveOpen && Date.now() / 1000 > liveOpen.marketEndSec + 2) this.livePilot.markPending(liveOpen.id);
+        if (liveOpen && this.clock.nowSec() > liveOpen.marketEndSec + 2) this.livePilot.markPending(liveOpen.id);
 
         const paperUnresolved = this.portfolio.unresolvedPositions();
         const liveUnresolved = this.livePilot.unresolvedPositions();

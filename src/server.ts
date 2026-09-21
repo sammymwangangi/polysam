@@ -60,12 +60,13 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
     const snap = store.snapshot();
     return sendJson(res, 200, {
       ok: true,
-      version: "0.9.0",
+      version: "0.9.1",
       mode: "paper+twin",
       realAccountMode: config.realAccountMode,
       liveOrdersEnabled: config.realAccountMode === "live" && config.liveTradingEnabled,
       liveArmed: snap.livePilot.armed,
       liveKillSwitch: snap.livePilot.killSwitch,
+      timeSync: snap.timeSync,
     });
   }
   if (url.pathname === "/styles.css") return serveFile(res, "styles.css", "text/css; charset=utf-8");

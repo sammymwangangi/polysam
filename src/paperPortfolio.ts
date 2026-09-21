@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.js";
+import { ensureSessionMetadata, updateExcursions } from "./sessionAnalytics.js";
 import type { PaperPosition, SideName } from "./types.js";
 
 interface PersistedState {
@@ -37,7 +38,12 @@ export class PaperPortfolio {
       if (Number.isFinite(p.cashUsd)) this.cashUsd = p.cashUsd;
       if (Number.isFinite(p.peakEquityUsd)) this.peakEquityUsd = p.peakEquityUsd;
       if (Number.isFinite(p.maxDrawdownUsd)) this.maxDrawdownUsd = p.maxDrawdownUsd;
-      if (Array.isArray(p.positions)) this.positions = p.positions;
+      if (Array.isArray(p.positions)) {
+        this.positions = p.positions;
+        let changed = false;
+        for (const position of this.positions) changed = ensureSessionMetadata(position) || changed;
+        if (changed) this.save();
+      }
     } catch {
       // keep clean defaults if a previous state file is corrupt
     }
@@ -62,6 +68,9 @@ export class PaperPortfolio {
 
   enter(position: PaperPosition): void {
     if (!this.canEnter()) throw new Error("paper portfolio entry blocked");
+    ensureSessionMetadata(position);
+    position.maeUsd = Number.isFinite(position.maeUsd) ? position.maeUsd : 0;
+    position.mfeUsd = Number.isFinite(position.mfeUsd) ? position.mfeUsd : 0;
     this.cashUsd -= position.stakeUsd;
     this.positions.push(position);
     this.save();
@@ -73,7 +82,9 @@ export class PaperPortfolio {
     p.currentBid = bid;
     p.currentValueUsd = p.shares * bid;
     p.unrealizedPnlUsd = p.currentValueUsd - p.stakeUsd;
+    const excursionChanged = updateExcursions(p, p.unrealizedPnlUsd);
     this.updateDrawdown();
+    if (excursionChanged) this.save();
   }
 
   exit(positionId: string, proceedsUsd: number, exitPrice: number, reason: string): PaperPosition | undefined {
@@ -85,6 +96,7 @@ export class PaperPortfolio {
     p.exitProceedsUsd = proceedsUsd;
     p.exitReason = reason;
     p.realizedPnlUsd = proceedsUsd - p.stakeUsd;
+    updateExcursions(p, p.realizedPnlUsd);
     p.currentValueUsd = proceedsUsd;
     p.unrealizedPnlUsd = 0;
     p.exitEvaluation = "AWAITING_OFFICIAL_OUTCOME";
@@ -115,6 +127,7 @@ export class PaperPortfolio {
     p.exitProceedsUsd = payout;
     p.exitPrice = p.side === outcome ? 1 : 0;
     p.realizedPnlUsd = payout - p.stakeUsd;
+    updateExcursions(p, p.realizedPnlUsd);
     p.officialOutcome = outcome;
     p.officialResolvedAt = new Date().toISOString();
     p.holdPayoutUsd = payout;
