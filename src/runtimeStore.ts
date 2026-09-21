@@ -12,6 +12,7 @@ export class RuntimeStore {
       running: true,
       paused: false,
       now: new Date().toISOString(),
+      timeSync: { source: "polymarket_clob", synced: false, healthy: false },
       feedHealth: { clobConnected: false, twapFresh: false, rawFresh: false },
       paper: {
         startingBankrollUsd: config.bankrollUsd,
