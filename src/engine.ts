@@ -15,6 +15,7 @@ import { LivePilotLedger } from "./livePilot.js";
 import { LiveTrader, type LiveOrderResult } from "./liveTrader.js";
 import { SESSION_ANALYTICS_TIME_ZONE, sessionMetadata, sessionPerformance } from "./sessionAnalytics.js";
 import { PolymarketClock } from "./marketClock.js";
+import { projectSettlement } from "./settlementProjection.js";
 import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName } from "./types.js";
 
 function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
@@ -507,8 +508,13 @@ export class SammyEngine {
         candles15s: brain?.candles15s ?? [], livePilot: this.livePilot.state,
       });
 
+      // Observation only: logged so it can be validated against outcomes before any gate uses it.
+      const settlement = openTick ? projectSettlement({
+        chainlinkTicks: this.ref.history(5 * 60_000, "chainlink_spot"),
+        strike: openTick.value, endMs: market.endSec * 1000, nowMs, latestTwap,
+      }) : undefined;
       this.journal.write("sammy_tick", {
-        version: 9, market: market.slug, remaining, openTick, rawOpenTick, latestTwap, latestRaw,
+        version: 9, market: market.slug, remaining, openTick, rawOpenTick, latestTwap, latestRaw, settlement,
         quotes: book.quotes, brain, llmOpinion: this.llm.opinion, decision,
         openPosition: this.portfolio.openPosition, livePosition: this.livePilot.openPosition,
       });
