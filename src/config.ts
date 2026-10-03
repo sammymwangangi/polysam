@@ -15,6 +15,15 @@ function bool(name: string, fallback: boolean): boolean {
   if (raw == null || raw === "") return fallback;
   return ["1", "true", "yes", "on"].includes(raw.toLowerCase());
 }
+/** "START-END" whole hours (start inclusive, end exclusive; may wrap midnight). Empty or "off" disables. */
+function hourWindow(name: string, fallback: string): { startHour: number; endHour: number } | undefined {
+  const raw = (process.env[name] ?? fallback).trim();
+  if (raw === "" || raw.toLowerCase() === "off") return undefined;
+  const m = /^(\d{1,2})\s*-\s*(\d{1,2})$/.exec(raw);
+  const startHour = Number(m?.[1]), endHour = Number(m?.[2]);
+  if (!m || startHour > 23 || endHour > 24 || startHour === endHour) throw new Error(`Invalid hour window for ${name}: ${raw} (expected e.g. 15-19)`);
+  return { startHour, endHour };
+}
 
 export const config = {
   mode: process.env.MODE ?? "paper",
@@ -55,6 +64,8 @@ export const config = {
   liveFokRetryMaxTotalMs: Math.max(0, Math.round(num("LIVE_FOK_RETRY_MAX_TOTAL_MS", 1_500))),
   liveRequireReadinessGate: bool("LIVE_REQUIRE_READINESS_GATE", false),
   liveDailyTimezone: process.env.LIVE_DAILY_TIMEZONE ?? "Africa/Nairobi",
+  // No new live entries in this EAT window (US-session volatility); paper keeps trading to gather evidence.
+  livePauseHoursEat: hourWindow("LIVE_PAUSE_HOURS_EAT", "15-19"),
   liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
   liveMinCompletedTrades: Math.max(1, Math.round(num("LIVE_MIN_COMPLETED_TRADES", 50))),
   liveRequirePositivePnl: bool("LIVE_REQUIRE_POSITIVE_PNL", true),
@@ -150,7 +161,6 @@ export const config = {
   clobWs: process.env.CLOB_WS ?? "wss://ws-subscriptions-clob.polymarket.com/ws/market",
   rtdsWs: process.env.RTDS_WS ?? "wss://ws-live-data.polymarket.com",
   geoUrl: process.env.GEO_URL ?? "https://polymarket.com/api/geoblock",
-  dataApiBase: process.env.DATA_API_BASE ?? "https://data-api.polymarket.com",
 };
 
 if (config.mode !== "paper") throw new Error("MODE remains paper: SAMMY keeps a parallel paper ledger even when REAL_ACCOUNT_MODE=live.");

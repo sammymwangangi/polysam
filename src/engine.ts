@@ -13,7 +13,7 @@ import { RuntimeStore } from "./runtimeStore.js";
 import { officialOutcome } from "./resolution.js";
 import { LivePilotLedger } from "./livePilot.js";
 import { LiveTrader, type LiveOrderResult } from "./liveTrader.js";
-import { SESSION_ANALYTICS_TIME_ZONE, sessionPerformance } from "./sessionAnalytics.js";
+import { SESSION_ANALYTICS_TIME_ZONE, sessionMetadata, sessionPerformance } from "./sessionAnalytics.js";
 import { PolymarketClock } from "./marketClock.js";
 import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName } from "./types.js";
 
@@ -24,12 +24,23 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): P
   return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms))]);
 }
 function quoteAgeMs(receivedAtMs?: number): number { return receivedAtMs == null ? Infinity : Math.max(0, Date.now() - receivedAtMs); }
+/** Reason to skip a live entry when `nowMs` falls inside LIVE_PAUSE_HOURS_EAT, else undefined. */
+function livePauseReason(nowMs: number): string | undefined {
+  const w = config.livePauseHoursEat;
+  if (!w) return undefined;
+  const hour = sessionMetadata(new Date(nowMs).toISOString()).entryHourEat;
+  const inside = w.startHour < w.endHour ? hour >= w.startHour && hour < w.endHour : hour >= w.startHour || hour < w.endHour;
+  const hh = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
+  return inside ? `live paused ${hh(w.startHour)}-${hh(w.endHour)} EAT (LIVE_PAUSE_HOURS_EAT)` : undefined;
+}
 
 function activeExternalPositions(account: import("./types.js").RealAccountSnapshot, now = Date.now()): number {
   return (account.positions ?? []).filter((p) => {
     if ((p.size ?? 0) <= 0.0001 || (p.currentValue ?? 0) <= 0.01) return false;
+    if (p.redeemable) return false;
     if (!p.endDate) return true;
-    const end = Date.parse(p.endDate);
+    // A bare calendar date means "ends some time that day": treat it as end of day UTC.
+    const end = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(p.endDate) ? `${p.endDate}T23:59:59.999Z` : p.endDate);
     return !Number.isFinite(end) || end > now;
   }).length;
 }
@@ -575,6 +586,8 @@ export class SammyEngine {
     if (state.dailyRealizedPnlUsd <= -config.liveMaxDailyLossUsd) reasons.push("daily live loss cap reached");
     if (state.openPosition) reasons.push("SAMMY already has a live open position");
     if (!this.clock.status.healthy) reasons.push("Polymarket clock sync unhealthy");
+    const pause = livePauseReason(this.clock.nowMs());
+    if (pause) reasons.push(pause);
     if (!this.ref.hasFreshTwap || !this.ref.hasFreshRawSpot || !book.isConnected) reasons.push("live feeds not fresh/connected");
     if (quoteAgeMs(book.quotes[side].receivedAtMs) > config.maxWsQuoteAgeMs) reasons.push(`WS quote stale (${quoteAgeMs(book.quotes[side].receivedAtMs).toFixed(0)}ms)`);
     if (config.liveRequireReadinessGate && !this.store.snapshot().liveReadiness.readyForTinyLivePilot) reasons.push("paper readiness gate not passed");

@@ -247,7 +247,10 @@ export interface RealAccountPosition {
   title?: string;
   slug?: string;
   outcome?: string;
+  /** Data API v2 returns a calendar date (YYYY-MM-DD), not a timestamp. */
   endDate?: string;
+  /** Market settled and this position can be redeemed; no longer at risk. */
+  redeemable?: boolean;
   raw?: unknown;
 }
 

@@ -1,3 +1,4 @@
+import { createPublicClient, type Activity, type Position } from "@polymarket/client";
 import { config } from "./config.js";
 import { fetchGeoblock } from "./geoblock.js";
 import type { RealAccountActivity, RealAccountPosition, RealAccountSnapshot } from "./types.js";
@@ -13,29 +14,33 @@ function n(v: unknown): number | undefined {
 function s(v: unknown): string | undefined { return typeof v === "string" ? v : undefined; }
 function mask(addr: string): string { return addr.length > 12 ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : addr; }
 
-async function getJson(path: string, params: Record<string, string | number | boolean | undefined>): Promise<unknown> {
-  const u = new URL(path, config.dataApiBase);
-  for (const [k, v] of Object.entries(params)) if (v !== undefined) u.searchParams.set(k, String(v));
-  const r = await fetch(u, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(7000) });
-  if (!r.ok) throw new Error(`${u.pathname} HTTP ${r.status}`);
-  return r.json();
+// Data API v2 via the official SDK: it validates the v2 envelope and throws on an
+// unexpected shape, so a contract change fails the sync instead of reading as "no positions".
+let dataClient: ReturnType<typeof createPublicClient> | undefined;
+function client() { return (dataClient ??= createPublicClient()); }
+
+function withTimeout<T>(p: Promise<T>, label: string, ms = 7000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms); });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
 }
 
-function normalizePosition(x: unknown): RealAccountPosition {
-  const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+function normalizePosition(p: Position): RealAccountPosition {
   return {
-    proxyWallet: s(o.proxyWallet), asset: s(o.asset), conditionId: s(o.conditionId),
-    size: n(o.size) ?? n(o.positionSize), avgPrice: n(o.avgPrice), currentValue: n(o.currentValue),
-    cashPnl: n(o.cashPnl), percentPnl: n(o.percentPnl), title: s(o.title), slug: s(o.slug),
-    outcome: s(o.outcome), endDate: s(o.endDate), raw: x,
+    proxyWallet: p.wallet, asset: p.assetId, conditionId: p.conditionId,
+    size: n(p.currentSize), avgPrice: n(p.avgPrice), currentValue: n(p.currentValue),
+    cashPnl: n(p.unrealizedPnl), percentPnl: n(p.percentPnl), title: p.title, slug: p.slug,
+    outcome: p.outcome, endDate: p.endDate, redeemable: p.redeemable, raw: p,
   };
 }
-function normalizeActivity(x: unknown): RealAccountActivity {
-  const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+function normalizeActivity(a: Activity): RealAccountActivity {
+  // Fields vary by activity type (TRADE carries side/price/outcome; REDEEM carries amount/title; ...).
+  const o = a as unknown as Record<string, unknown>;
+  const ts = n(o.timestamp);
   return {
-    proxyWallet: s(o.proxyWallet), timestamp: n(o.timestamp), conditionId: s(o.conditionId), type: s(o.type),
-    size: n(o.size), usdcSize: n(o.usdcSize), price: n(o.price), asset: s(o.asset), side: s(o.side),
-    outcome: s(o.outcome), title: s(o.title), slug: s(o.slug), transactionHash: s(o.transactionHash), raw: x,
+    proxyWallet: s(o.wallet), timestamp: ts == null ? undefined : Math.floor(ts / 1000), conditionId: s(o.conditionId), type: s(o.type),
+    size: n(o.shares), usdcSize: n(o.amount), price: n(o.price), asset: s(o.assetId), side: s(o.side),
+    outcome: s(o.outcome), title: s(o.title), slug: s(o.slug), transactionHash: s(o.transactionHash), raw: a,
   };
 }
 
@@ -104,22 +109,18 @@ export class LiveAccountMonitor {
     if (config.realAccountMode === "off") return this.snapshot;
     const wallet = config.polymarketWalletAddress;
     try {
-      const [positionsRaw, valueRaw, activityRaw, geo, cashBalanceUsd] = await Promise.all([
-        getJson("/positions", { user: wallet, limit: 100, offset: 0, sizeThreshold: 0.001 }),
-        getJson("/value", { user: wallet }),
-        getJson("/activity", { user: wallet, limit: 30, offset: 0 }),
+      const c = client();
+      // status OPEN (the v2 default) also includes settled-but-unredeemed winners, matching v1 /positions.
+      const [positionsPage, value, activityPage, geo, cashBalanceUsd] = await Promise.all([
+        withTimeout(c.listPositions({ user: wallet, pageSize: 100 }).firstPage(), "positions"),
+        withTimeout(c.fetchPortfolioValue({ user: wallet }), "portfolio value"),
+        withTimeout(c.listActivity({ user: wallet, pageSize: 30 }).firstPage(), "activity"),
         fetchGeoblock(),
         readPusdBalance(wallet),
       ]);
-      const positions = Array.isArray(positionsRaw) ? positionsRaw.map(normalizePosition) : [];
-      const activity = Array.isArray(activityRaw) ? activityRaw.map(normalizeActivity) : [];
-      let portfolioValueUsd: number | undefined;
-      if (Array.isArray(valueRaw)) {
-        const row = valueRaw[0] as Record<string, unknown> | undefined;
-        portfolioValueUsd = n(row?.value);
-      } else if (valueRaw && typeof valueRaw === "object") {
-        portfolioValueUsd = n((valueRaw as Record<string, unknown>).value);
-      }
+      const positions = positionsPage.items.map(normalizePosition);
+      const activity = activityPage.items.map(normalizeActivity);
+      const portfolioValueUsd = n(value.value);
       const totalEquityUsd = cashBalanceUsd + (portfolioValueUsd ?? 0);
       const syncedAt = new Date().toISOString();
       this.lastSyncMs = Date.now();
