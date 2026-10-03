@@ -11,6 +11,7 @@
     "reconcile": "tsx src/reconcile.ts",
     "report": "tsx src/report.ts",
     "report:latefav": "tsx src/lateFavReport.ts",
+    "report:settlement": "tsx src/settlementReport.ts",
     "account:check": "tsx src/accountCheck.ts",
     "live:check": "tsx src/liveCheck.ts",
     "live:setup": "tsx src/liveSetup.ts",
