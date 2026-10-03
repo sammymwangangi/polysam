@@ -35,6 +35,9 @@ export const config = {
   timeSyncMaxRttMs: Math.max(100, Math.round(num("TIME_SYNC_MAX_RTT_MS", 2_000))),
   timeSyncRequestTimeoutMs: Math.max(500, Math.round(num("TIME_SYNC_REQUEST_TIMEOUT_MS", 3_000))),
   polygonRpcUrl: process.env.POLYGON_RPC_URL ?? "https://polygon-bor.publicnode.com",
+  // Read-only fallbacks for balance queries when the primary RPC is overloaded (HTTP 429/5xx/529).
+  polygonRpcFallbackUrls: (process.env.POLYGON_RPC_FALLBACK_URLS ?? "https://polygon.drpc.org,https://polygon.gateway.tenderly.co,https://1rpc.io/matic")
+    .split(",").map((u) => u.trim()).filter(Boolean),
   pusdContract: process.env.PUSD_CONTRACT ?? "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB",
 
   // Real-money pilot. Arming is NEVER persisted across process restarts.
@@ -45,6 +48,8 @@ export const config = {
   livePilotMaxTrades: Math.max(1, Math.round(num("LIVE_PILOT_MAX_TRADES", 10))),
   liveMinCashBufferUsd: num("LIVE_MIN_CASH_BUFFER_USD", 0.25),
   liveMaxSlippageCents: num("LIVE_MAX_SLIPPAGE_CENTS", 2),
+  // Abort a live BUY when the ask has fallen more than this since the signal: a falling price is not a bargain.
+  liveMaxEntryDropCents: num("LIVE_MAX_ENTRY_DROP_CENTS", 3),
   liveFokRetryCount: Math.min(5, Math.max(0, Math.round(num("LIVE_FOK_RETRY_COUNT", 0)))),
   liveFokRetryDelayMs: Math.max(0, Math.round(num("LIVE_FOK_RETRY_DELAY_MS", 250))),
   liveFokRetryMaxTotalMs: Math.max(0, Math.round(num("LIVE_FOK_RETRY_MAX_TOTAL_MS", 1_500))),
@@ -66,20 +71,39 @@ export const config = {
   maxSecondsRemaining: num("SAMMY_MAX_SECONDS_REMAINING", 110),
   minSecondsRemaining: num("SAMMY_MIN_SECONDS_REMAINING", 12),
   confirmTicks: Math.max(1, Math.round(num("SAMMY_CONFIRM_TICKS", 2))),
+  // Once SAMMY has exited a position in a market, take no new entry in that same market.
+  noReentryAfterExit: bool("SAMMY_NO_REENTRY_AFTER_EXIT", true),
 
   // Optional earlier entry when one side already looks firmly dominant.
   // This is NOT treated as a resolved market; it is a stricter momentum exception.
   earlyLockEnabled: bool("SAMMY_EARLY_LOCK_ENABLED", true),
   earlyLockMaxSecondsRemaining: num("SAMMY_EARLY_LOCK_MAX_SECONDS_REMAINING", 165),
   earlyLockMinScore: num("SAMMY_EARLY_LOCK_MIN_SCORE", 7.0),
-  earlyLockMinStrikeSafety: num("SAMMY_EARLY_LOCK_MIN_STRIKE_SAFETY", 1.25),
+  earlyLockMinStrikeSafety: num("SAMMY_EARLY_LOCK_MIN_STRIKE_SAFETY", 1.5),
   earlyLockConfirmTicks: Math.max(1, Math.round(num("SAMMY_EARLY_LOCK_CONFIRM_TICKS", 3))),
+  // LATE FAVOURITE: a second, PAPER-ONLY strategy with its own ledger. Buys the 85-95c favourite in the
+  // last 90-30s when the TWAP and raw spot both sit on its side of the strike, then holds to settlement
+  // (no stops, no early exits). It never sends a real order.
+  lateFavEnabled: bool("LATE_FAV_ENABLED", true),
+  lateFavStakeUsd: num("LATE_FAV_STAKE_USD", 10),
+  lateFavMinPrice: num("LATE_FAV_MIN_PRICE", 0.85),
+  lateFavMaxPrice: num("LATE_FAV_MAX_PRICE", 0.95),
+  lateFavMaxSecondsRemaining: num("LATE_FAV_MAX_SECONDS_REMAINING", 90),
+  lateFavMinSecondsRemaining: num("LATE_FAV_MIN_SECONDS_REMAINING", 30),
   minSammyScore: num("SAMMY_MIN_SCORE", 5.5),
   maxSpread: num("SAMMY_MAX_SPREAD", 0.05),
   minStrikeSafety: num("SAMMY_MIN_STRIKE_SAFETY", 0.55),
 
   stopPositionValueRatio: num("STOP_POSITION_VALUE_RATIO", 0.70),
   emergencyStopValueRatio: num("EMERGENCY_STOP_VALUE_RATIO", 0.40),
+  // Fixed-dollar stop, 0 = off. Fires on the first tick below (stake - N), ignoring grace/confirm ticks.
+  liveStopLossUsd: num("LIVE_STOP_LOSS_USD", 0),
+  paperStopLossUsd: num("PAPER_STOP_LOSS_USD", 0),
+  // Check the dollar/emergency stops on every websocket bid update, not only once per loop tick.
+  fastStopCheck: bool("FAST_STOP_CHECK", true),
+  // LIVE only: on a dollar/emergency stop, send the FOK sell straight away (no REST pre-checks).
+  liveFastStopExit: bool("LIVE_FAST_STOP_EXIT", false),
+  liveStopMaxSlippageCents: num("LIVE_STOP_MAX_SLIPPAGE_CENTS", 5),
   exitGraceSeconds: num("EXIT_GRACE_SECONDS", 8),
   structureExitScore: num("STRUCTURE_EXIT_SCORE", -6.0),
   structureExitConfirmTicks: Math.max(1, Math.round(num("STRUCTURE_EXIT_CONFIRM_TICKS", 3))),
@@ -146,5 +170,8 @@ if (config.entryMinPrice <= 0 || config.entryMaxPrice >= 1 || config.entryMinPri
 
 if (config.liveStakeUsd <= 0) throw new Error("LIVE_STAKE_USD must be > 0");
 if (config.liveMaxDailyLossUsd <= 0) throw new Error("LIVE_MAX_DAILY_LOSS_USD must be > 0");
+if (config.liveStopLossUsd < 0 || config.liveStopLossUsd >= config.liveStakeUsd) throw new Error("LIVE_STOP_LOSS_USD must be >= 0 and below LIVE_STAKE_USD");
+if (config.paperStopLossUsd < 0 || config.paperStopLossUsd >= config.stakeUsd) throw new Error("PAPER_STOP_LOSS_USD must be >= 0 and below PAPER_STAKE_USD");
+if (config.liveStopMaxSlippageCents < 0 || config.liveStopMaxSlippageCents > 50) throw new Error("LIVE_STOP_MAX_SLIPPAGE_CENTS must be between 0 and 50");
 if (config.liveMaxSlippageCents < 0 || config.liveMaxSlippageCents > 20) throw new Error("LIVE_MAX_SLIPPAGE_CENTS must be between 0 and 20");
 if (config.liveFokRetryDelayMs > config.liveFokRetryMaxTotalMs && config.liveFokRetryCount > 0) throw new Error("LIVE_FOK_RETRY_DELAY_MS cannot exceed LIVE_FOK_RETRY_MAX_TOTAL_MS when retries are enabled");

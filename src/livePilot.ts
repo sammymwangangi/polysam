@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.js";
-import { ensureSessionMetadata, updateExcursions } from "./sessionAnalytics.js";
+import { dateKey, ensureSessionMetadata, updateExcursions } from "./sessionAnalytics.js";
 import type { LivePilotPosition, LivePilotState, SideName } from "./types.js";
 
 type Persisted = {
@@ -12,15 +12,6 @@ type Persisted = {
 
 const DATA_DIR = path.resolve("data");
 const STATE_FILE = path.join(DATA_DIR, "live-pilot-state.json");
-
-function dateKey(value: string | Date, timeZone: string): string {
-  const d = value instanceof Date ? value : new Date(value);
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(d);
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
 
 function roundMoney(v: number): number { return Math.round(v * 1e6) / 1e6; }
 

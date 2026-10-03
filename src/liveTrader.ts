@@ -125,13 +125,21 @@ export class LiveTrader {
 
   async placeSell(assetId: string, shares: number, minPrice: number): Promise<LiveOrderResult> {
     const client = this.requireClient();
-    const response = await client.placeMarketOrder({
-      assetId,
-      side: OrderSide.SELL,
-      shares,
-      minPrice,
-      orderType: OrderType.FOK,
-    });
+    let response: Awaited<ReturnType<SecureClient["placeMarketOrder"]>>;
+    try {
+      response = await client.placeMarketOrder({
+        assetId,
+        side: OrderSide.SELL,
+        shares,
+        minPrice,
+        orderType: OrderType.FOK,
+      });
+    } catch (error) {
+      if (isExplicitFokNotFilled(error)) {
+        return { ok: false, code: "fok_not_filled", message: error instanceof Error ? error.message : String(error), ambiguous: false };
+      }
+      throw error;
+    }
     if (!response.ok) return { ok: false, code: response.code, message: response.message };
     if (response.status !== "matched") {
       if (response.status === "live") {

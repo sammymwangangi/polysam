@@ -279,6 +279,9 @@ export async function simulateTakerSell(
   side: SideName,
   shares: number,
   wsBid?: number,
+  // Stop-loss exits must not be blocked because prices moved between feeds mid-crash;
+  // book freshness and depth are still enforced.
+  opts: { skipPriceAgreement?: boolean } = {},
 ): Promise<import("./types.js").SellSimulation> {
   const tokenId = tokenForSide(market, side);
   const base = {
@@ -332,12 +335,12 @@ export async function simulateTakerSell(
     if (!Number.isFinite(feeRate) || feeRate < 0 || feeRate > 1) return fail("invalid_fee", `invalid fee rate ${feeRate}`);
 
     const topBid = bids[0].price;
-    if (restBidPrice != null) {
+    if (restBidPrice != null && !opts.skipPriceAgreement) {
       const d = Math.abs(restBidPrice - topBid);
       const tolerance = Math.max(tickSize, 0.001) * config.maxRestPriceDivergenceTicks + 1e-9;
       if (d > tolerance) return fail("rest_price_mismatch", `REST /book bid ${(topBid*100).toFixed(1)}c vs /price BUY ${(restBidPrice*100).toFixed(1)}c diverge by ${(d*100).toFixed(1)}c`, { topBid, restBidPrice, restBookPriceDivergence: d, bookAgeMs: age, tickSize, feeRate, snapshotTimestampMs: snapTs });
     }
-    if (wsBid != null && Number.isFinite(wsBid)) {
+    if (wsBid != null && Number.isFinite(wsBid) && !opts.skipPriceAgreement) {
       const d = Math.abs(wsBid - topBid);
       const tolerance = Math.max(tickSize, 0.001) * config.maxWsRestDivergenceTicks + 1e-9;
       if (d > tolerance) return fail("ws_rest_divergence", `WS bid ${(wsBid*100).toFixed(1)}c vs REST bid ${(topBid*100).toFixed(1)}c diverge by ${(d*100).toFixed(1)}c`, { topBid, restBidPrice, wsRestDivergence: d, bookAgeMs: age, tickSize, feeRate, snapshotTimestampMs: snapTs });

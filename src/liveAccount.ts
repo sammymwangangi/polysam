@@ -44,9 +44,10 @@ function balanceOfCalldata(address: string): string {
   return `0x70a08231${clean.padStart(64, "0")}`;
 }
 
-export async function readPusdBalance(wallet = config.polymarketWalletAddress): Promise<number> {
-  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) throw new Error("invalid wallet for pUSD balance query");
-  const r = await fetch(config.polygonRpcUrl, {
+function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
+
+async function readPusdBalanceFrom(rpcUrl: string, wallet: string): Promise<number> {
+  const r = await fetch(rpcUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -61,6 +62,25 @@ export async function readPusdBalance(wallet = config.polymarketWalletAddress): 
   if (!body.result || !/^0x[0-9a-fA-F]+$/.test(body.result)) throw new Error("Polygon RPC returned invalid pUSD balance");
   const raw = BigInt(body.result);
   return Number(raw) / 1_000_000;
+}
+
+// Public RPCs regularly shed load (429/5xx/529). Walk the primary + fallbacks,
+// with a short backoff between full passes, before reporting a failure.
+export async function readPusdBalance(wallet = config.polymarketWalletAddress): Promise<number> {
+  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) throw new Error("invalid wallet for pUSD balance query");
+  const urls = [...new Set([config.polygonRpcUrl, ...config.polygonRpcFallbackUrls])];
+  const errors: string[] = [];
+  for (let pass = 0; pass < 2; pass++) {
+    if (pass > 0) await sleep(1_000);
+    for (const url of urls) {
+      try {
+        return await readPusdBalanceFrom(url, wallet);
+      } catch (err) {
+        errors.push(`${new URL(url).host}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+  throw new Error(`Polygon RPC unavailable (${errors.slice(-urls.length).join("; ")})`);
 }
 
 export class LiveAccountMonitor {

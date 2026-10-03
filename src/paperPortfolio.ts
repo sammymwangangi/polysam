@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.js";
-import { ensureSessionMetadata, updateExcursions } from "./sessionAnalytics.js";
+import { dateKey, ensureSessionMetadata, updateExcursions } from "./sessionAnalytics.js";
 import type { PaperPosition, SideName } from "./types.js";
 
 interface PersistedState {
@@ -11,21 +11,45 @@ interface PersistedState {
   positions: PaperPosition[];
 }
 
+/** Ledger file (inside data/) for the paper-only LATE FAVOURITE experiment. */
+export const LATE_FAV_STATE_FILE = "late-fav-state.json";
+
+export interface PaperPortfolioOptions {
+  /** State file name inside data/. */
+  fileName?: string;
+  stakeUsd?: number;
+  bankrollUsd?: number;
+  maxDailyLossUsd?: number;
+  /** Positions kept in the state file; older ones are dropped. */
+  maxSavedPositions?: number;
+}
+
 export class PaperPortfolio {
-  private file = path.join("data", "runtime-state.json");
-  cashUsd = config.bankrollUsd;
-  peakEquityUsd = config.bankrollUsd;
+  private file: string;
+  private readonly stakeUsd: number;
+  private readonly bankrollUsd: number;
+  private readonly maxDailyLossUsd: number;
+  private readonly maxSavedPositions: number;
+  cashUsd: number;
+  peakEquityUsd: number;
   maxDrawdownUsd = 0;
   positions: PaperPosition[] = [];
 
-  constructor() {
+  constructor(options: PaperPortfolioOptions = {}) {
+    this.file = path.join("data", options.fileName ?? "runtime-state.json");
+    this.stakeUsd = options.stakeUsd ?? config.stakeUsd;
+    this.bankrollUsd = options.bankrollUsd ?? config.bankrollUsd;
+    this.maxDailyLossUsd = options.maxDailyLossUsd ?? config.maxDailyLossUsd;
+    this.maxSavedPositions = options.maxSavedPositions ?? 250;
+    this.cashUsd = this.bankrollUsd;
+    this.peakEquityUsd = this.bankrollUsd;
     fs.mkdirSync("data", { recursive: true });
     this.load();
   }
 
   reset(): void {
-    this.cashUsd = config.bankrollUsd;
-    this.peakEquityUsd = config.bankrollUsd;
+    this.cashUsd = this.bankrollUsd;
+    this.peakEquityUsd = this.bankrollUsd;
     this.maxDrawdownUsd = 0;
     this.positions = [];
     this.save();
@@ -54,7 +78,7 @@ export class PaperPortfolio {
       cashUsd: this.cashUsd,
       peakEquityUsd: this.peakEquityUsd,
       maxDrawdownUsd: this.maxDrawdownUsd,
-      positions: this.positions.slice(-250),
+      positions: this.positions.slice(-this.maxSavedPositions),
     }, null, 2));
   }
 
@@ -62,8 +86,17 @@ export class PaperPortfolio {
     return this.positions.find((p) => p.status === "OPEN");
   }
 
+  /** Why a new paper entry is blocked, or undefined when entry is allowed. */
+  entryBlockReason(): string | undefined {
+    if (this.openPosition) return "a paper position is already open";
+    if (this.cashUsd + 1e-9 < this.stakeUsd) return `paper cash $${this.cashUsd.toFixed(2)} is below the $${this.stakeUsd.toFixed(2)} stake`;
+    const daily = this.dailyRealizedPnlUsd;
+    if (daily <= -this.maxDailyLossUsd) return `paper daily loss limit hit ($${daily.toFixed(2)} today, limit -$${this.maxDailyLossUsd.toFixed(2)})`;
+    return undefined;
+  }
+
   canEnter(): boolean {
-    return !this.openPosition && this.cashUsd + 1e-9 >= config.stakeUsd && this.realizedPnlUsd > -config.maxDailyLossUsd;
+    return this.entryBlockReason() === undefined;
   }
 
   enter(position: PaperPosition): void {
@@ -73,6 +106,13 @@ export class PaperPortfolio {
     position.mfeUsd = Number.isFinite(position.mfeUsd) ? position.mfeUsd : 0;
     this.cashUsd -= position.stakeUsd;
     this.positions.push(position);
+    this.save();
+  }
+
+  setLiveSkipReason(positionId: string, reason: string): void {
+    const p = this.positions.find((x) => x.id === positionId);
+    if (!p) return;
+    p.liveSkipReason = reason;
     this.save();
   }
 
@@ -181,6 +221,14 @@ export class PaperPortfolio {
 
   get realizedPnlUsd(): number {
     return this.positions.reduce((s, p) => s + (p.realizedPnlUsd ?? 0), 0);
+  }
+
+  /** Realized P&L of positions closed today, using the same day boundary as the live pilot. */
+  get dailyRealizedPnlUsd(): number {
+    const today = dateKey(new Date(), config.liveDailyTimezone);
+    return this.positions
+      .filter((p) => p.status === "CLOSED" && Number.isFinite(p.realizedPnlUsd) && dateKey(p.closedAt ?? p.openedAt, config.liveDailyTimezone) === today)
+      .reduce((s, p) => s + (p.realizedPnlUsd ?? 0), 0);
   }
 
   get openValueUsd(): number {

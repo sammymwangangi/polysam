@@ -23,6 +23,8 @@ export class ClobMarketFeed {
   private reconnectAttempt = 0;
   private stopped = false;
   private connected = false;
+  /** Called synchronously on every bid update so stops can react between engine loop ticks. */
+  onQuote?: (side: SideName) => void;
 
   constructor(private market: MarketInfo) {
     this.tokenSide.set(market.upTokenId, "Up");
@@ -158,6 +160,10 @@ export class ClobMarketFeed {
         const change = this.askChange(side, config.adverseAskWindowMs);
         if (change != null && change <= -config.adverseAskDrop) this.lastShockAt[side] = now;
       }
+    }
+
+    if (q.bid != null && this.onQuote) {
+      try { this.onQuote(side); } catch (err) { console.error("[clob] onQuote handler failed", err); }
     }
   }
 

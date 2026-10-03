@@ -19,6 +19,16 @@ export interface SessionTrackedTrade {
   mfeUsd?: number;
 }
 
+/** Calendar date (YYYY-MM-DD) of `value` in `timeZone`; used for daily loss windows. */
+export function dateKey(value: string | Date, timeZone: string): string {
+  const d = value instanceof Date ? value : new Date(value);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
 function partsFor(value: string): Record<string, string> {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) throw new Error(`Invalid trade timestamp: ${value}`);

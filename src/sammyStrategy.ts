@@ -223,6 +223,40 @@ export function decideSammy(
   };
 }
 
+export interface LateFavouriteDecision {
+  side?: SideName;
+  ask?: number;
+  reason: string;
+  gate: string;
+}
+
+/**
+ * LATE FAVOURITE (paper-only): buy the side priced inside [min, max) in the last
+ * lateFavMaxSecondsRemaining..lateFavMinSecondsRemaining seconds, but only when both the
+ * TWAP and raw spot are on that side of the strike. Distances are (price - TWAP open) in USD.
+ */
+export function decideLateFavourite(
+  quotes: MarketQuotes,
+  secondsRemaining: number,
+  twapDistanceUsd: number | undefined,
+  rawDistanceUsd: number | undefined,
+  feedsReady: boolean,
+): LateFavouriteDecision {
+  if (!feedsReady || twapDistanceUsd == null || rawDistanceUsd == null) return { reason: "market data not ready", gate: "data_not_ready" };
+  if (secondsRemaining > config.lateFavMaxSecondsRemaining) return { reason: `waits until T-${config.lateFavMaxSecondsRemaining}s`, gate: "too_early" };
+  if (secondsRemaining < config.lateFavMinSecondsRemaining) return { reason: `entry window closes at T-${config.lateFavMinSecondsRemaining}s`, gate: "too_late" };
+  const side = (["Up", "Down"] as const).find((s) => {
+    const ask = quotes[s].ask;
+    return ask != null && ask >= config.lateFavMinPrice && ask < config.lateFavMaxPrice;
+  });
+  if (!side) return { reason: `no side priced ${(config.lateFavMinPrice * 100).toFixed(0)}-${(config.lateFavMaxPrice * 100).toFixed(0)}c`, gate: "price_band" };
+  const ask = quotes[side].ask!;
+  const sign = sideSign(side);
+  if (twapDistanceUsd * sign <= 0.01) return { side, ask, reason: `TWAP is not on the ${side} side of the strike`, gate: "twap_side" };
+  if (rawDistanceUsd * sign <= 0.01) return { side, ask, reason: `raw spot is not on the ${side} side of the strike`, gate: "raw_side" };
+  return { side, ask, reason: `${side} favourite at ${(ask * 100).toFixed(0)}c with TWAP and raw spot both on its side at T-${secondsRemaining.toFixed(0)}s`, gate: "late_fav_entry" };
+}
+
 export function exitStructureScore(side: SideName, brain?: ChartBrain): number {
   if (!brain) return 0;
   const own = side === "Up" ? brain.scoreUp : brain.scoreDown;

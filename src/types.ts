@@ -183,7 +183,7 @@ export interface PaperPosition {
   entryEffectivePrice: number;
   entryFeeUsd: number;
   entryScore: number;
-  entryMode?: "normal_late" | "early_lock";
+  entryMode?: "normal_late" | "early_lock" | "late_favourite";
   safetyRatio?: number;
   chartBrain: ChartBrain;
   llmOpinion?: LlmOpinion;
@@ -204,6 +204,8 @@ export interface PaperPosition {
   holdPnlUsd?: number;
   exitVsHoldUsd?: number;
   exitEvaluation?: "AWAITING_OFFICIAL_OUTCOME" | "SAVED_LOSS" | "PREMATURE_EXIT" | "EXIT_BEAT_HOLD" | "EXIT_MATCHED_HOLD" | "HELD_TO_RESOLUTION";
+  /** Why the live pilot did not mirror this paper entry (live mode only). */
+  liveSkipReason?: string;
 }
 
 export interface SessionPerformanceRow {

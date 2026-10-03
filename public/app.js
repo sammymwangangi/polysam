@@ -188,11 +188,17 @@ function renderPosition(p){
     <div class="big ${pnlClass(p.unrealizedPnlUsd||0)}">${money(p.unrealizedPnlUsd||0)}</div>
     <div class="position-grid"><span>Entry<b>${cents(p.entryAveragePrice)}</b></span><span>Bid<b>${cents(p.currentBid)}</b></span><span>Stake<b>${money(p.stakeUsd)}</b></span><span>Value<b>${money(p.currentValueUsd)}</b></span><span>Score<b>${num(p.entryScore)}</b></span><span>Safety<b>${Number.isFinite(p.safetyRatio)?p.safetyRatio.toFixed(2)+'x':'--'}</b></span></div>`;
 }
+function liveTag(t){
+  const lp=(snap?.livePilot?.recentPositions||[]).find(p=>p.market===t.market&&p.side===t.side);
+  if(lp) return `<small class="${pnlClass(lp.realizedPnlUsd||0)}">LIVE ${lp.realizedPnlUsd==null?lp.status:money(lp.realizedPnlUsd)}</small>`;
+  if(t.liveSkipReason) return `<small class="muted">LIVE SKIPPED · ${t.liveSkipReason}</small>`;
+  return '';
+}
 function renderTrades(xs){
   $('trades').innerHTML = xs.length?xs.slice(0,18).map(t=>{
     const verdict=t.exitEvaluation&&t.exitEvaluation!=='HELD_TO_RESOLUTION'&&t.exitEvaluation!=='AWAITING_OFFICIAL_OUTCOME'?`<small class="${t.exitEvaluation==='SAVED_LOSS'?'positive':t.exitEvaluation==='PREMATURE_EXIT'?'negative':''}">${t.exitEvaluation.replaceAll('_',' ')}${Number.isFinite(t.exitVsHoldUsd)?` · vs hold ${money(t.exitVsHoldUsd)}`:''}</small>`:'';
     const pending=t.status==='PENDING_RESOLUTION'?'<small class="muted">waiting for official settlement…</small>':'';
-    return `<div class="trade"><div class="trow"><b class="side-${t.side.toLowerCase()}">${t.side}</b><b class="${pnlClass(t.realizedPnlUsd||0)}">${t.realizedPnlUsd==null?t.status:money(t.realizedPnlUsd)}</b></div><div class="trow"><small>${t.market.replace('eth-updown-5m-','')}</small><small>${cents(t.entryAveragePrice)} → ${t.exitPrice==null?'--':cents(t.exitPrice)}</small></div><small>${t.exitReason||'open/pending'}</small>${pending}${verdict}</div>`;
+    return `<div class="trade"><div class="trow"><b class="side-${t.side.toLowerCase()}">${t.side}</b><b class="${pnlClass(t.realizedPnlUsd||0)}">${t.realizedPnlUsd==null?t.status:money(t.realizedPnlUsd)}</b></div><div class="trow"><small>${t.market.replace('eth-updown-5m-','')}</small><small>${cents(t.entryAveragePrice)} → ${t.exitPrice==null?'--':cents(t.exitPrice)}</small></div><small>${t.exitReason||'open/pending'}</small>${pending}${verdict}${liveTag(t)}</div>`;
   }).join(''):'<div class="empty">no trades yet_</div>';
 }
 function renderCounters(obj){
