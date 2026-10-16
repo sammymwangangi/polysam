@@ -17,6 +17,8 @@ import { SESSION_ANALYTICS_TIME_ZONE, sessionMetadata, sessionPerformance } from
 import { PolymarketClock } from "./marketClock.js";
 import { projectSettlement } from "./settlementProjection.js";
 import { liveWindowStatus } from "./liveWindows.js";
+import { applySettings, currentSettings } from "./settings.js";
+import { strategySummary } from "./runtimeStore.js";
 import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName, VolGuardTag } from "./types.js";
 
 function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
@@ -141,7 +143,7 @@ export class SammyEngine {
     console.log(config.holdToSettlement
       ? "Exits: HOLD TO SETTLEMENT (paper + live). No stops or chart exits; FLATTEN is manual only."
       : `Exits: stops + chart exit (paper stop $${config.paperStopLossUsd}, live stop $${config.liveStopLossUsd})`);
-    console.log(`Live entry windows (EAT): ${config.liveWindowsEat.length ? config.liveWindowsEat.map((w) => w.label).join(", ") : "any time"}`);
+    console.log(`Live entry windows (EAT): ${config.liveWindowsEat.length ? config.liveWindowsEat.map((w) => w.label).join(", ") : "any time"}${config.liveSkipDaysEat.length ? ` | no live trading on ${config.liveSkipDaysEat.map((d) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]).join(", ")}` : ""}`);
     console.log(`Volatility guard (LOG ONLY): tags entries when ETH moved > ${config.volGuardMaxMove60mPct}% in the previous 60 minutes`);
     console.log("LIVE always starts DISARMED. The LLM is asynchronous and never blocks emergency exits.\n");
 
@@ -232,6 +234,24 @@ export class SammyEngine {
       this.publishPortfolio();
       return { ok: false, message };
     }
+  }
+
+  getSettings() {
+    return currentSettings(this.livePilot.state.startedPilotTrades);
+  }
+
+  /** Dashboard settings panel: validate, apply to the running bot, persist to .env, and record the change. */
+  updateSettings(input: unknown): { ok: boolean; message: string; changes: string[] } {
+    const result = applySettings(input);
+    if (result.ok && result.changes.length) {
+      this.portfolio.setStakeUsd(config.stakeUsd);
+      this.store.patch({ strategy: strategySummary() });
+      this.journal.write("settings_change", { version: 9, changes: result.changes });
+      this.store.log({ action: "SETTINGS", reason: result.changes.join("; "), gate: "operator" });
+      console.log(`[settings] ${result.changes.join(" | ")}`);
+      this.publishPortfolio();
+    }
+    return result;
   }
 
   disarmLive(): { ok: boolean; message: string } {
@@ -591,8 +611,10 @@ export class SammyEngine {
     if (!this.clock.status.healthy) reasons.push("Polymarket clock sync unhealthy");
     const pause = livePauseReason(this.clock.nowMs());
     if (pause) reasons.push(pause);
-    const window = liveWindowStatus(this.clock.nowMs(), config.liveWindowsEat);
-    if (!window.open) reasons.push(`outside live windows (next ${window.next} EAT, in ${window.minutesToNext} min)`);
+    const window = liveWindowStatus(this.clock.nowMs(), config.liveWindowsEat, config.liveSkipDaysEat);
+    if (!window.open) reasons.push(window.skippedDay
+      ? `live off on ${window.skippedDay} (LIVE_SKIP_DAYS_EAT; next ${window.next} EAT)`
+      : `outside live windows (next ${window.next} EAT, in ${window.minutesToNext} min)`);
     if (!this.ref.hasFreshTwap || !this.ref.hasFreshRawSpot || !book.isConnected) reasons.push("live feeds not fresh/connected");
     if (book.isLagging) reasons.push(`order-book feed ${((book.streamLagMs ?? 0) / 1000).toFixed(1)}s behind Polymarket`);
     if (quoteAgeMs(book.quotes[side].receivedAtMs) > config.maxWsQuoteAgeMs) reasons.push(`WS quote stale (${quoteAgeMs(book.quotes[side].receivedAtMs).toFixed(0)}ms)`);

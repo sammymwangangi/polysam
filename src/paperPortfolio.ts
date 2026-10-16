@@ -11,8 +11,6 @@ interface PersistedState {
   positions: PaperPosition[];
 }
 
-/** Ledger file (inside data/) for the paper-only LATE FAVOURITE experiment. */
-
 export interface PaperPortfolioOptions {
   /** State file name inside data/. */
   fileName?: string;
@@ -31,7 +29,7 @@ function slimForDisk(p: PaperPosition): PaperPosition {
 
 export class PaperPortfolio {
   private file: string;
-  private readonly stakeUsd: number;
+  private stakeUsd: number;
   private readonly bankrollUsd: number;
   private readonly maxDailyLossUsd: number;
   private readonly maxSavedPositions: number;
@@ -51,6 +49,11 @@ export class PaperPortfolio {
     this.peakEquityUsd = this.bankrollUsd;
     fs.mkdirSync("data", { recursive: true });
     this.load();
+  }
+
+  /** Runtime stake change from the dashboard settings panel; applies to the next entry. */
+  setStakeUsd(stakeUsd: number): void {
+    this.stakeUsd = stakeUsd;
   }
 
   reset(): void {

@@ -13,6 +13,8 @@ export interface LiveWindowStatus {
   /** Next window to open, when closed. */
   next?: string;
   minutesToNext?: number;
+  /** Set when today is one of LIVE_SKIP_DAYS_EAT. */
+  skippedDay?: string;
 }
 
 const EAT_OFFSET_MS = 3 * 3600_000; // EAT is UTC+3 all year (no daylight saving)
@@ -36,14 +38,40 @@ export function parseLiveWindows(raw: string | undefined, name = "LIVE_WINDOWS_E
   });
 }
 
-const inside = (w: LiveWindow, m: number) => (w.start < w.end ? m >= w.start && m < w.end : m >= w.start || m < w.end);
+export const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export function liveWindowStatus(nowMs: number, windows: LiveWindow[]): LiveWindowStatus {
-  if (!windows.length) return { configured: false, open: true };
-  const d = new Date(nowMs + EAT_OFFSET_MS);
-  const m = d.getUTCHours() * 60 + d.getUTCMinutes();
-  const cur = windows.find((w) => inside(w, m));
-  if (cur) return { configured: true, open: true, current: cur.label };
-  const next = [...windows].sort((x, y) => ((x.start - m + 1440) % 1440) - ((y.start - m + 1440) % 1440))[0];
-  return { configured: true, open: false, next: next.label, minutesToNext: (next.start - m + 1440) % 1440 };
+/** "Fri" or "Sat,Sun" -> weekday numbers (0 = Sunday), in EAT. Empty = trade every day. */
+export function parseSkipDays(raw: string | undefined, name = "LIVE_SKIP_DAYS_EAT"): number[] {
+  const text = (raw ?? "").trim();
+  if (!text || text.toLowerCase() === "off") return [];
+  return [...new Set(text.split(",").map((d) => {
+    const i = DAY_NAMES.findIndex((n) => n.toLowerCase() === d.trim().slice(0, 3).toLowerCase());
+    if (i < 0) throw new Error(`Invalid day "${d.trim()}" in ${name} (use Mon,Tue,Wed,Thu,Fri,Sat,Sun)`);
+    return i;
+  }))].sort();
+}
+
+const inside = (w: LiveWindow, m: number) => (w.start < w.end ? m >= w.start && m < w.end : m >= w.start || m < w.end);
+const eatParts = (ms: number) => { const d = new Date(ms + EAT_OFFSET_MS); return { day: d.getUTCDay(), m: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
+function openAt(ms: number, windows: LiveWindow[], skipDays: number[]): LiveWindow | true | undefined {
+  const { day, m } = eatParts(ms);
+  if (skipDays.includes(day)) return undefined;
+  if (!windows.length) return true;
+  return windows.find((w) => inside(w, m));
+}
+
+export function liveWindowStatus(nowMs: number, windows: LiveWindow[], skipDays: number[] = []): LiveWindowStatus {
+  if (!windows.length && !skipDays.length) return { configured: false, open: true };
+  const cur = openAt(nowMs, windows, skipDays);
+  if (cur) return { configured: true, open: true, current: cur === true ? "all day" : cur.label };
+  // Find the next opening minute (at most 8 days ahead) and name it, with the day when it is not today.
+  const today = eatParts(nowMs).day, startMin = Math.floor(nowMs / 60_000) * 60_000;
+  for (let i = 1; i <= 8 * 1440; i++) {
+    const t = startMin + i * 60_000, o = openAt(t, windows, skipDays);
+    if (!o) continue;
+    const { day } = eatParts(t);
+    const label = o === true ? "00:00" : o.label;
+    return { configured: true, open: false, next: day === today ? label : `${DAY_NAMES[day]} ${label}`, minutesToNext: i, skippedDay: skipDays.includes(today) ? DAY_NAMES[today] : undefined };
+  }
+  return { configured: true, open: false, skippedDay: skipDays.includes(today) ? DAY_NAMES[today] : undefined };
 }

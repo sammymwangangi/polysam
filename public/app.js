@@ -134,7 +134,7 @@ function renderLivePilot(lp){
     ['Today P/L',money(lp.dailyRealizedPnlUsd||0),pnlClass(lp.dailyRealizedPnlUsd||0)],
     ['Loss room',money(lp.dailyLossRemainingUsd||0)],
     ['Open live',lp.openPosition?`${lp.openPosition.side} ${lp.openPosition.status}`:'none'],
-    ['Live window',!lp.window?.configured?'any time':lp.window.open?`OPEN ${lp.window.current}`:`closed, next ${lp.window.next} (${lp.window.minutesToNext}m)`,!lp.window?.configured?'':lp.window.open?'positive':'negative'],
+    ['Live window',!lp.window?.configured?'any time':lp.window.open?`OPEN ${lp.window.current}`:lp.window.skippedDay?`off (${lp.window.skippedDay}), next ${lp.window.next}`:`closed, next ${lp.window.next} (${lp.window.minutesToNext}m)`,!lp.window?.configured?'':lp.window.open?'positive':'negative'],
     ['Risk firewall',lastRisk?(lastRisk.ok?'PASS':'BLOCK'):'not checked',lastRisk?.ok?'positive':lastRisk?'negative':''],
     ['Last error',lp.lastOrderError||'none',lp.lastOrderError?'negative':''],
   ]);
@@ -266,6 +266,85 @@ async function liveControl(path, modal){
     fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>renderLiveButtons(snap?.livePilot||{}));
   }
 }
+
+// SETTINGS panel: edits the running bot through /api/settings (applied immediately, saved to .env).
+const BEST_SLOTS=['11:00-11:30','12:20-12:50','13:20-14:00','21:00-21:30','22:00-22:30','22:30-23:00'];
+let settingsData=null;
+function setSlotsEnabled(on){
+  $('slotGrid').classList.toggle('disabled',!on);
+  document.querySelectorAll('#slotGrid input, .slot-presets button').forEach(el=>{el.disabled=!on;});
+}
+function readSettingsForm(){
+  const anyTime=$('setAnyTime').checked;
+  return {
+    liveStakeUsd:Number($('setLiveStake').value), liveMaxDailyLossUsd:Number($('setLiveCap').value),
+    livePilotMaxTrades:Number($('setPilotCap').value), paperStakeUsd:Number($('setPaperStake').value),
+    holdToSettlement:$('setHold').checked,
+    liveSkipDays:[...document.querySelectorAll('#dayGrid input:checked')].map(i=>i.dataset.day),
+    liveWindows:anyTime?[]:[...document.querySelectorAll('#slotGrid input:checked')].map(i=>i.dataset.slot),
+  };
+}
+function showSettingsError(msg){ const e=$('settingsError'); e.textContent=msg||''; e.hidden=!msg; }
+async function openSettings(keepValues){
+  showSettingsError('');
+  if(!keepValues){
+    try{ settingsData=await (await fetch('/api/settings',{cache:'no-store'})).json(); }
+    catch(e){ const box=$('liveControlMsg'); box.textContent=`Could not load settings: ${e}`; box.className='control-msg negative'; return; }
+    const s=settingsData;
+    $('setLiveStake').value=s.liveStakeUsd; $('setLiveCap').value=s.liveMaxDailyLossUsd;
+    $('setPilotCap').value=s.livePilotMaxTrades; $('setPaperStake').value=s.paperStakeUsd;
+    $('setPilotUsed').textContent=`(${s.pilotTradesUsed} used)`;
+    $('setHold').checked=s.holdToSettlement; $('setAnyTime').checked=s.anyTime;
+    $('slotGrid').innerHTML=s.slots.map(x=>`<label class="slot-chip ${x.note==='best'?'best':''}"><input type="checkbox" data-slot="${x.label}" ${x.selected?'checked':''}><span>${x.label}</span><small>${x.note}</small></label>`).join('');
+    setSlotsEnabled(!s.anyTime);
+    $('dayGrid').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<label class="slot-chip day-chip"><input type="checkbox" data-day="${d}" ${s.skipDays.includes(d)?'checked':''}><span>${d}</span></label>`).join('');
+  }
+  $('settingsModal').hidden=false;
+  $('setLiveStake').focus();
+}
+function closeSettings(){ $('settingsModal').hidden=true; }
+function settingsChanges(next){
+  const s=settingsData, out=[];
+  const was=s.anyTime?'any time':s.slots.filter(x=>x.selected).map(x=>x.label).join(', ');
+  const now=next.liveWindows.length?next.liveWindows.join(', '):'any time';
+  if(next.liveStakeUsd!==s.liveStakeUsd) out.push(['Live stake',`${money(s.liveStakeUsd)} → ${money(next.liveStakeUsd)}`]);
+  if(next.liveMaxDailyLossUsd!==s.liveMaxDailyLossUsd) out.push(['Live daily loss cap',`${money(s.liveMaxDailyLossUsd)} → ${money(next.liveMaxDailyLossUsd)}`]);
+  if(next.livePilotMaxTrades!==s.livePilotMaxTrades) out.push(['Pilot trade cap',`${s.livePilotMaxTrades} → ${next.livePilotMaxTrades}`]);
+  if(next.paperStakeUsd!==s.paperStakeUsd) out.push(['Paper stake',`${money(s.paperStakeUsd)} → ${money(next.paperStakeUsd)}`]);
+  if(next.holdToSettlement!==s.holdToSettlement) out.push(['Hold to settlement',`${s.holdToSettlement?'on':'off'} → ${next.holdToSettlement?'on':'off'}`]);
+  if(now!==was) out.push(['Live hours',now]);
+  const skipWas=s.skipDays.join(', ')||'none', skipNow=next.liveSkipDays.join(', ')||'none';
+  if(skipNow!==skipWas) out.push(['No live trading on',skipNow]);
+  return out;
+}
+$('settingsBtn').addEventListener('click',()=>openSettings(false));
+$('settingsCancel').addEventListener('click',closeSettings);
+$('settingsModal').addEventListener('click',(e)=>{ if(e.target===$('settingsModal')) closeSettings(); });
+$('settingsModal').addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeSettings(); });
+$('setAnyTime').addEventListener('change',(e)=>setSlotsEnabled(!e.target.checked));
+document.querySelectorAll('.slot-presets button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#slotGrid input').forEach(i=>{ i.checked=b.dataset.preset==='best'&&BEST_SLOTS.includes(i.dataset.slot); });
+}));
+$('settingsForm').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const next=readSettingsForm();
+  for(const [k,label] of [['liveStakeUsd','Live stake'],['liveMaxDailyLossUsd','Live daily loss cap'],['livePilotMaxTrades','Pilot trade cap'],['paperStakeUsd','Paper stake']])
+    if(!Number.isFinite(next[k])||next[k]<1) return showSettingsError(`${label} must be at least 1`);
+  if(!$('setAnyTime').checked&&!next.liveWindows.length) return showSettingsError('Select at least one time slot, or tick "Any time".');
+  const changes=settingsChanges(next);
+  if(!changes.length){ closeSettings(); const box=$('liveControlMsg'); box.textContent='Settings unchanged'; box.className='control-msg'; return; }
+  closeSettings();
+  const ok=await confirmModal({ title:'APPLY SETTINGS', tone:'warn', confirmLabel:'APPLY', facts:changes,
+    body:'These take effect immediately on the running bot and are saved to .env. Stops are kept at 60% of each stake.' });
+  if(!ok) return openSettings(true);
+  const box=$('liveControlMsg'); box.textContent='saving settings...'; box.className='control-msg';
+  try{
+    const r=await fetch('/api/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(next)}); const j=await r.json();
+    if(!j.ok){ box.textContent=''; box.className='control-msg'; await openSettings(true); return showSettingsError(j.message); }
+    box.textContent=j.message; box.className='control-msg positive';
+    fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>{});
+  }catch(err){ box.textContent=`Settings not saved: ${err}`; box.className='control-msg negative'; }
+});
 
 $('armToggleBtn').addEventListener('click',()=>{
   const lp=snap?.livePilot||{}, ra=snap?.realAccount||{};

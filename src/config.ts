@@ -1,5 +1,5 @@
 import process from "node:process";
-import { parseLiveWindows } from "./liveWindows.js";
+import { parseLiveWindows, parseSkipDays } from "./liveWindows.js";
 import fs from "node:fs";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
@@ -69,6 +69,8 @@ export const config = {
   livePauseHoursEat: hourWindow("LIVE_PAUSE_HOURS_EAT", "15-19"),
   // Minute-precision schedule for LIVE entries, e.g. "11:00-11:30,13:20-14:00". Empty = no schedule (any time).
   liveWindowsEat: parseLiveWindows(process.env.LIVE_WINDOWS_EAT),
+  // Weekdays (EAT) with no new LIVE entries at all, e.g. "Fri". Paper still trades every day.
+  liveSkipDaysEat: parseSkipDays(process.env.LIVE_SKIP_DAYS_EAT),
   liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
   liveMinCompletedTrades: Math.max(1, Math.round(num("LIVE_MIN_COMPLETED_TRADES", 50))),
   liveRequirePositivePnl: bool("LIVE_REQUIRE_POSITIVE_PNL", true),

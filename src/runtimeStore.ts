@@ -1,6 +1,30 @@
 import { config } from "./config.js";
 import type { DashboardSnapshot, DecisionLogRow, LivePilotState, LiveShadowIntent, RealAccountSnapshot } from "./types.js";
 
+/** Values shown in the dashboard Strategy panel; rebuilt when settings change at runtime. */
+export function strategySummary(): Record<string, string | number | boolean> {
+  return {
+    style: "SAMMY late-confirmation momentum",
+    entryBand: `${Math.round(config.entryMinPrice*100)}-${Math.round(config.entryMaxPrice*100)}c`,
+    entryWindow: `normal T-${config.maxSecondsRemaining} to T-${config.minSecondsRemaining}`,
+    earlyLock: config.earlyLockEnabled ? `T-${config.earlyLockMaxSecondsRemaining}..T-${config.maxSecondsRemaining + 1} · strict` : "off",
+    earlyLockSafety: `${config.earlyLockMinStrikeSafety.toFixed(2)}x`,
+    paperStakeUsd: config.stakeUsd,
+    liveStakeUsd: config.liveStakeUsd,
+    exits: config.holdToSettlement ? "HOLD to settlement" : "stops + chart exit",
+    ...(config.holdToSettlement ? {} : {
+      stopValueRatio: config.stopPositionValueRatio,
+      emergencyStopValueRatio: config.emergencyStopValueRatio,
+      exitGraceSeconds: config.exitGraceSeconds,
+      structureExitScore: config.structureExitScore,
+    }),
+    liveWindows: config.liveWindowsEat.length ? config.liveWindowsEat.map((w) => w.label).join(", ") : "any time",
+    liveSkipDays: config.liveSkipDaysEat.length ? config.liveSkipDaysEat.map((d) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]).join(", ") : "none",
+    minScore: config.minSammyScore,
+    llmEnabled: config.llmEnabled,
+  };
+}
+
 export class RuntimeStore {
   private state: DashboardSnapshot;
   private listeners = new Set<(snapshot: DashboardSnapshot) => void>();
@@ -27,25 +51,7 @@ export class RuntimeStore {
         dailyLossRemainingUsd: config.maxDailyLossUsd,
       },
       recentTrades: [], decisionLog: [], rawSeries: [], twapSeries: [], candles15s: [],
-      strategy: {
-        style: "SAMMY late-confirmation momentum",
-        entryBand: `${Math.round(config.entryMinPrice*100)}-${Math.round(config.entryMaxPrice*100)}c`,
-        entryWindow: `normal T-${config.maxSecondsRemaining} to T-${config.minSecondsRemaining}`,
-        earlyLock: config.earlyLockEnabled ? `T-${config.earlyLockMaxSecondsRemaining}..T-${config.maxSecondsRemaining + 1} · strict` : "off",
-        earlyLockSafety: `${config.earlyLockMinStrikeSafety.toFixed(2)}x`,
-        paperStakeUsd: config.stakeUsd,
-        liveStakeUsd: config.liveStakeUsd,
-        exits: config.holdToSettlement ? "HOLD to settlement" : "stops + chart exit",
-        ...(config.holdToSettlement ? {} : {
-          stopValueRatio: config.stopPositionValueRatio,
-          emergencyStopValueRatio: config.emergencyStopValueRatio,
-          exitGraceSeconds: config.exitGraceSeconds,
-          structureExitScore: config.structureExitScore,
-        }),
-        liveWindows: config.liveWindowsEat.length ? config.liveWindowsEat.map((w) => w.label).join(", ") : "any time",
-        minScore: config.minSammyScore,
-        llmEnabled: config.llmEnabled,
-      },
+      strategy: strategySummary(),
       counters: {},
       realAccount: {
         mode: config.realAccountMode as "off" | "readonly" | "shadow" | "live",
