@@ -119,7 +119,14 @@ export class LiveTrader {
           ambiguous: false,
         };
       }
-      throw error;
+      // Any other failure (timeout, network, venue error) may have matched after submission: an untracked
+      // position would have no stop-loss, so report it as ambiguous and let the caller fail closed.
+      return {
+        ok: false,
+        code: "buy_error",
+        message: `BUY failed with unknown fill state; live pilot killed for manual exposure check: ${error instanceof Error ? error.message : String(error)}`,
+        ambiguous: true,
+      };
     }
   }
 

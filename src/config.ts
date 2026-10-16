@@ -1,4 +1,5 @@
 import process from "node:process";
+import { parseLiveWindows } from "./liveWindows.js";
 import fs from "node:fs";
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
@@ -66,6 +67,8 @@ export const config = {
   liveDailyTimezone: process.env.LIVE_DAILY_TIMEZONE ?? "Africa/Nairobi",
   // No new live entries in this EAT window (US-session volatility); paper keeps trading to gather evidence.
   livePauseHoursEat: hourWindow("LIVE_PAUSE_HOURS_EAT", "15-19"),
+  // Minute-precision schedule for LIVE entries, e.g. "11:00-11:30,13:20-14:00". Empty = no schedule (any time).
+  liveWindowsEat: parseLiveWindows(process.env.LIVE_WINDOWS_EAT),
   liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
   liveMinCompletedTrades: Math.max(1, Math.round(num("LIVE_MIN_COMPLETED_TRADES", 50))),
   liveRequirePositivePnl: bool("LIVE_REQUIRE_POSITIVE_PNL", true),
@@ -92,15 +95,9 @@ export const config = {
   earlyLockMinScore: num("SAMMY_EARLY_LOCK_MIN_SCORE", 7.0),
   earlyLockMinStrikeSafety: num("SAMMY_EARLY_LOCK_MIN_STRIKE_SAFETY", 1.5),
   earlyLockConfirmTicks: Math.max(1, Math.round(num("SAMMY_EARLY_LOCK_CONFIRM_TICKS", 3))),
-  // LATE FAVOURITE: a second, PAPER-ONLY strategy with its own ledger. Buys the 85-95c favourite in the
-  // last 90-30s when the TWAP and raw spot both sit on its side of the strike, then holds to settlement
-  // (no stops, no early exits). It never sends a real order.
-  lateFavEnabled: bool("LATE_FAV_ENABLED", true),
-  lateFavStakeUsd: num("LATE_FAV_STAKE_USD", 10),
-  lateFavMinPrice: num("LATE_FAV_MIN_PRICE", 0.85),
-  lateFavMaxPrice: num("LATE_FAV_MAX_PRICE", 0.95),
-  lateFavMaxSecondsRemaining: num("LATE_FAV_MAX_SECONDS_REMAINING", 90),
-  lateFavMinSecondsRemaining: num("LATE_FAV_MIN_SECONDS_REMAINING", 30),
+  // LOG-ONLY volatility guard: tags every entry with the ETH TWAP move over the previous 60 minutes and whether
+  // it exceeds this % of price. It never blocks a trade; `npm run report:experiments` measures whether it should.
+  volGuardMaxMove60mPct: num("VOL_GUARD_MAX_MOVE_60M_PCT", 0.36),
   minSammyScore: num("SAMMY_MIN_SCORE", 5.5),
   maxSpread: num("SAMMY_MAX_SPREAD", 0.05),
   minStrikeSafety: num("SAMMY_MIN_STRIKE_SAFETY", 0.55),
@@ -110,6 +107,8 @@ export const config = {
   // Fixed-dollar stop, 0 = off. Fires on the first tick below (stake - N), ignoring grace/confirm ticks.
   liveStopLossUsd: num("LIVE_STOP_LOSS_USD", 0),
   paperStopLossUsd: num("PAPER_STOP_LOSS_USD", 0),
+  // Ride every paper and live position to the official result: disables all stops and chart/TWAP exits.
+  holdToSettlement: bool("HOLD_TO_SETTLEMENT", false),
   // Check the dollar/emergency stops on every websocket bid update, not only once per loop tick.
   fastStopCheck: bool("FAST_STOP_CHECK", true),
   // LIVE only: on a dollar/emergency stop, send the FOK sell straight away (no REST pre-checks).
@@ -134,6 +133,10 @@ export const config = {
   rtdsStartupGraceMs: num("RTDS_STARTUP_GRACE_MS", 8_000),
   rtdsReconnectBaseMs: num("RTDS_RECONNECT_BASE_MS", 750),
   rtdsReconnectMaxMs: num("RTDS_RECONNECT_MAX_MS", 5_000),
+  // The order-book websocket can deliver messages that are tens of seconds old while still arriving steadily.
+  // Past this lag (Polymarket's own message timestamp vs server time) quotes are not trusted and the feed reconnects.
+  maxWsStreamLagMs: num("MAX_WS_STREAM_LAG_MS", 4_000),
+  wsLagReconnectCooldownMs: num("WS_LAG_RECONNECT_COOLDOWN_MS", 10_000),
   clobReconnectBaseMs: num("CLOB_RECONNECT_BASE_MS", 750),
   clobReconnectMaxMs: num("CLOB_RECONNECT_MAX_MS", 5_000),
   maxBookAgeMs: num("MAX_BOOK_AGE_MS", 2_500),

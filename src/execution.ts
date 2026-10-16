@@ -92,6 +92,8 @@ export async function simulateTakerBuy(
   side: SideName,
   cashUsd: number,
   wsAsk?: number,
+  // Price band the fill must stay inside. Defaults to SAMMY's band; the paper experiments pass their own.
+  band: { min: number; max: number } = { min: config.entryMinPrice, max: config.entryMaxPrice },
 ): Promise<ExecutionSimulation> {
   const tokenId = tokenForSide(market, side);
   const base = { tokenId, requestedCashUsd: cashUsd, wsAsk };
@@ -181,18 +183,18 @@ export async function simulateTakerBuy(
       }
     }
 
-    if (topAsk > config.entryMaxPrice) {
+    if (topAsk > band.max) {
       return reject(
         withTop,
         "entry_price",
-        `REST top ask ${(topAsk * 100).toFixed(1)}c > max ${(config.entryMaxPrice * 100).toFixed(0)}c`,
+        `REST top ask ${(topAsk * 100).toFixed(1)}c > max ${(band.max * 100).toFixed(0)}c`,
       );
     }
-    if (topAsk < config.entryMinPrice) {
+    if (topAsk < band.min) {
       return reject(
         withTop,
         "entry_price",
-        `REST top ask ${(topAsk * 100).toFixed(1)}c < Sammy floor ${(config.entryMinPrice * 100).toFixed(0)}c`,
+        `REST top ask ${(topAsk * 100).toFixed(1)}c < floor ${(band.min * 100).toFixed(0)}c`,
       );
     }
 
@@ -206,7 +208,7 @@ export async function simulateTakerBuy(
 
     for (const level of asks) {
       if (remainingCash <= 1e-9) break;
-      if (level.price > config.entryMaxPrice) break;
+      if (level.price > band.max) break;
       const levelMaxCash = level.price * level.size;
       const takeCash = Math.min(remainingCash, levelMaxCash);
       if (takeCash <= 0) continue;
@@ -247,7 +249,7 @@ export async function simulateTakerBuy(
       return reject(
         detail,
         "depth",
-        `only ${(fillRatio * 100).toFixed(1)}% of $${cashUsd.toFixed(2)} could fill at <= ${(config.entryMaxPrice * 100).toFixed(0)}c`,
+        `only ${(fillRatio * 100).toFixed(1)}% of $${cashUsd.toFixed(2)} could fill at <= ${(band.max * 100).toFixed(0)}c`,
       );
     }
     if (minOrderSizeShares > 0 && grossShares + 1e-9 < minOrderSizeShares) {
@@ -257,11 +259,11 @@ export async function simulateTakerBuy(
         `gross size ${grossShares.toFixed(3)} shares < market minimum ${minOrderSizeShares.toFixed(3)} shares`,
       );
     }
-    if (averageFillPrice > config.entryMaxPrice + 1e-9) {
+    if (averageFillPrice > band.max + 1e-9) {
       return reject(
         detail,
         "entry_price",
-        `average fill ${(averageFillPrice * 100).toFixed(1)}c > max ${(config.entryMaxPrice * 100).toFixed(0)}c`,
+        `average fill ${(averageFillPrice * 100).toFixed(1)}c > max ${(band.max * 100).toFixed(0)}c`,
       );
     }
     if (!Number.isFinite(effectivePricePerNetShare) || netShares <= 0) {

@@ -60,6 +60,7 @@ function update(snapshot){
     ['Sync RTT', Number.isFinite(timeSync.rttMs)?`${Math.round(timeSync.rttMs)}ms`:'--',timeSync.healthy?'positive':'negative'],
     ['Sync age', Number.isFinite(timeSync.syncAgeMs)?`${Math.round(timeSync.syncAgeMs/1000)}s`:'--',timeSync.healthy?'positive':'negative'],
     ['CLOB', snapshot.feedHealth.clobConnected?'connected':'down',snapshot.feedHealth.clobConnected?'positive':'negative'],
+    ['Book delay', Number.isFinite(snapshot.feedHealth.clobLagMs)?`${(Math.max(0,snapshot.feedHealth.clobLagMs)/1000).toFixed(1)}s`:'--', Number.isFinite(snapshot.feedHealth.clobLagMs)&&snapshot.feedHealth.clobLagMs>4000?'negative':'positive'],
     ['TWAP', snapshot.feedHealth.twapFresh?`${Math.round(snapshot.feedHealth.twapAgeMs||0)}ms`:'stale',snapshot.feedHealth.twapFresh?'positive':'negative'],
     ['RAW', snapshot.feedHealth.rawFresh?`${Math.round(snapshot.feedHealth.rawAgeMs||0)}ms`:'stale',snapshot.feedHealth.rawFresh?'positive':'negative'],
     ['Watchdog trips', String(snapshot.feedHealth.watchdogTrips||0)],
@@ -88,7 +89,6 @@ function update(snapshot){
   ]);
   renderLivePilot(lp);
   renderLivePosition(lp.openPosition);
-  renderSessionPerformance(snapshot.sessionPerformance);
 
   $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
   $('openTwap').textContent=num(snapshot.openTwap); $('twap').textContent=num(snapshot.currentTwap); $('raw').textContent=num(snapshot.currentRaw);
@@ -134,26 +134,27 @@ function renderLivePilot(lp){
     ['Today P/L',money(lp.dailyRealizedPnlUsd||0),pnlClass(lp.dailyRealizedPnlUsd||0)],
     ['Loss room',money(lp.dailyLossRemainingUsd||0)],
     ['Open live',lp.openPosition?`${lp.openPosition.side} ${lp.openPosition.status}`:'none'],
+    ['Live window',!lp.window?.configured?'any time':lp.window.open?`OPEN ${lp.window.current}`:`closed, next ${lp.window.next} (${lp.window.minutesToNext}m)`,!lp.window?.configured?'':lp.window.open?'positive':'negative'],
     ['Risk firewall',lastRisk?(lastRisk.ok?'PASS':'BLOCK'):'not checked',lastRisk?.ok?'positive':lastRisk?'negative':''],
     ['Last error',lp.lastOrderError||'none',lp.lastOrderError?'negative':''],
   ]);
-  const buttons=['armLiveBtn','disarmLiveBtn','flattenLiveBtn','killLiveBtn','resetKillBtn'];
-  buttons.forEach(id=>{ const el=$(id); if(el) el.disabled=!lp.enabled; });
+  renderLiveButtons(lp);
 }
 
-function renderSessionPerformance(perf){
-  const el=$('sessionPerformance'); if(!el)return;
-  const paper=perf?.paper||[]; const live=perf?.live||[];
-  const labels=[...new Set([...paper.map(x=>x.label),...live.map(x=>x.label)])];
-  const rows=labels.map(label=>{
-    const r=live.find(x=>x.label===label); const p=paper.find(x=>x.label===label);
-    const has=(r?.trades||0)+(p?.trades||0)>0;
-    if(!has)return '';
-    const realText=r?.trades?`${r.trades} · ${r.wins}/${r.losses} · ${money(r.pnlUsd)}`:'no trades';
-    const paperText=p?.trades?`${p.trades} · ${p.wins}/${p.losses} · ${money(p.pnlUsd)}`:'no trades';
-    return `<div class="session-row"><b>${label}</b><span>REAL <em class="${pnlClass(r?.pnlUsd||0)}">${realText}</em></span><span>PAPER <em class="${pnlClass(p?.pnlUsd||0)}">${paperText}</em></span></div>`;
-  }).filter(Boolean);
-  el.innerHTML=rows.length?rows.join(''):'<div class="empty small">session analytics collecting trades_</div>';
+// Each button shows the action it will take next; clicks pick the endpoint from the same state.
+let liveBusy=false;
+function renderLiveButtons(lp){
+  const arm=$('armToggleBtn'), kill=$('killToggleBtn'), flat=$('flattenLiveBtn');
+  const armed=lp.armed&&!lp.killSwitch;
+  arm.textContent=armed?'DISARM':'ARM LIVE';
+  arm.className=`control ${armed?'':'arm'}`;
+  arm.disabled=liveBusy||!lp.enabled||lp.killSwitch;
+  arm.title=lp.killSwitch?'Reset the kill switch before arming':'';
+  kill.textContent=lp.killSwitch?'RESET KILL':'KILL LIVE';
+  kill.className=`control ${lp.killSwitch?'':'danger'}`;
+  kill.disabled=liveBusy||!lp.enabled;
+  flat.disabled=liveBusy||!lp.enabled||!lp.openPosition;
+  flat.title=lp.openPosition?'':'No real position open';
 }
 
 function renderRealPositions(xs){
@@ -225,19 +226,90 @@ function drawChart(){
 }
 
 $('pauseBtn').addEventListener('click',async()=>{await fetch(snap?.paused?'/api/control/resume':'/api/control/pause',{method:'POST'});});
-async function liveControl(path, confirmText){
-  if(confirmText&&!confirm(confirmText)) return;
-  const box=$('liveControlMsg'); if(box) box.textContent='working...';
+// Resolves true only on the confirm button. Cancel has focus, so Enter/Escape/backdrop all cancel.
+function confirmModal({title, body, facts=[], confirmLabel, tone=''}){
+  return new Promise(resolve=>{
+    const m=$('confirmModal'), ok=$('modalConfirm'), cancel=$('modalCancel');
+    $('modalTitle').textContent=title;
+    $('modalBody').textContent=body;
+    setKV($('modalFacts'), facts);
+    $('modalFacts').hidden=!facts.length;
+    ok.textContent=confirmLabel;
+    ok.className=`control ${tone}`;
+    m.dataset.tone=tone;
+    m.hidden=false;
+    cancel.focus();
+    const onKey=(e)=>{ if(e.key==='Escape') done(false); };
+    function done(v){
+      m.hidden=true; ok.onclick=cancel.onclick=m.onclick=null;
+      document.removeEventListener('keydown',onKey);
+      resolve(v);
+    }
+    ok.onclick=()=>done(true);
+    cancel.onclick=()=>done(false);
+    m.onclick=(e)=>{ if(e.target===m) done(false); };
+    document.addEventListener('keydown',onKey);
+  });
+}
+
+async function liveControl(path, modal){
+  if(liveBusy) return;
+  if(modal&&!(await confirmModal(modal))) return;
+  liveBusy=true; renderLiveButtons(snap?.livePilot||{});
+  const box=$('liveControlMsg'); box.textContent='working...'; box.className='control-msg';
   try{
     const r=await fetch(path,{method:'POST'}); const j=await r.json();
-    if(box){box.textContent=j.message||JSON.stringify(j); box.className=`control-msg ${j.ok?'positive':'negative'}`;}
-  }catch(e){if(box){box.textContent=String(e);box.className='control-msg negative';}}
+    box.textContent=j.message||JSON.stringify(j); box.className=`control-msg ${j.ok?'positive':'negative'}`;
+  }catch(e){box.textContent=String(e);box.className='control-msg negative';}
+  finally{
+    liveBusy=false;
+    fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>renderLiveButtons(snap?.livePilot||{}));
+  }
 }
-$('armLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/arm','ARM REAL TRADING? SAMMY may submit real-money orders when the next qualifying setup passes the live firewall.'));
-$('disarmLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/disarm'));
-$('killLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/kill','ACTIVATE LIVE KILL SWITCH? New real entries will be blocked until explicitly reset.'));
-$('resetKillBtn')?.addEventListener('click',()=>liveControl('/api/live/reset-kill','Reset the kill switch? Live will remain DISARMED.'));
-$('flattenLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/flatten','ATTEMPT TO FLATTEN THE CURRENT REAL POSITION NOW? This may realize a loss.'));
+
+$('armToggleBtn').addEventListener('click',()=>{
+  const lp=snap?.livePilot||{}, ra=snap?.realAccount||{};
+  if(lp.armed) return liveControl('/api/live/disarm');
+  liveControl('/api/live/arm',{
+    title:'ARM REAL TRADING', tone:'arm', confirmLabel:'ARM LIVE',
+    body:'SAMMY may place real-money orders on the next setup that passes the live firewall.',
+    facts:[
+      ['Stake per trade',money(lp.stakeUsd)],
+      ['Daily loss cap',money(lp.maxDailyLossUsd)],
+      ['Loss room today',money(lp.dailyLossRemainingUsd)],
+      ['Wallet cash',money(ra.cashBalanceUsd)],
+      ['Pilot trades used',`${lp.startedPilotTrades||0} / ${lp.maxPilotTrades||0}`],
+      ['SDK',lp.sdkConnected?'connected':'offline',lp.sdkConnected?'positive':'negative'],
+    ],
+  });
+});
+$('killToggleBtn').addEventListener('click',()=>{
+  const lp=snap?.livePilot||{};
+  if(lp.killSwitch) return liveControl('/api/live/reset-kill',{
+    title:'RESET KILL SWITCH', confirmLabel:'RESET KILL',
+    body:'Clears the kill switch. Live stays DISARMED until you press ARM LIVE.',
+  });
+  liveControl('/api/live/kill',{
+    title:'KILL LIVE TRADING', tone:'danger', confirmLabel:'KILL LIVE',
+    body:'Blocks all new real entries until you reset it. An open position is still managed and can still exit.',
+  });
+});
+$('flattenLiveBtn').addEventListener('click',()=>{
+  const p=snap?.livePilot?.openPosition;
+  if(!p) return;
+  const spend=Number.isFinite(p.actualSpendUsd)?p.actualSpendUsd:p.requestedStakeUsd;
+  const pnl=Number.isFinite(p.currentValueUsd)?p.currentValueUsd-spend:NaN;
+  liveControl('/api/live/flatten',{
+    title:'FLATTEN REAL POSITION', tone:'warn', confirmLabel:'SELL NOW',
+    body:'Sells the open real position at the current bid. This may lock in a loss.',
+    facts:[
+      ['Position',`${p.side} · ${p.market}`],
+      ['Spent',money(spend)],
+      ['Value now',money(p.currentValueUsd)],
+      ['P/L if sold now',Number.isFinite(pnl)?money(pnl):'--',pnlClass(pnl)],
+    ],
+  });
+});
 window.addEventListener('resize',drawChart);
 if(new URLSearchParams(location.search).get('demo')==='1'){
   const now=Date.now();

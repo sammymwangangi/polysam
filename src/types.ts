@@ -166,6 +166,16 @@ export interface SellSimulation {
   snapshotTimestampMs: number;
 }
 
+/** Log-only volatility guard: how far ETH TWAP moved in the 60 minutes before an entry. */
+export interface VolGuardTag {
+  move60mUsd?: number;
+  move60mPct?: number;
+  /** Threshold in force at entry (VOL_GUARD_MAX_MOVE_60M_PCT). */
+  maxPct: number;
+  /** True when the guard would have skipped this entry. Undefined when there was not enough history. */
+  wouldSkip?: boolean;
+}
+
 export interface PaperPosition {
   id: string;
   market: string;
@@ -183,8 +193,9 @@ export interface PaperPosition {
   entryEffectivePrice: number;
   entryFeeUsd: number;
   entryScore: number;
-  entryMode?: "normal_late" | "early_lock" | "late_favourite";
+  entryMode?: "normal_late" | "early_lock" | "late_favourite" | "mid_favourite";
   safetyRatio?: number;
+  volGuard?: VolGuardTag;
   chartBrain: ChartBrain;
   llmOpinion?: LlmOpinion;
   status: "OPEN" | "PENDING_RESOLUTION" | "CLOSED";
@@ -330,6 +341,7 @@ export interface LivePilotPosition {
   entryScore?: number;
   entryMode?: "normal_late" | "early_lock";
   safetyRatio?: number;
+  volGuard?: VolGuardTag;
   orderId?: string;
   orderStatus?: string;
   status: LivePositionStatus;
@@ -350,6 +362,8 @@ export interface LivePilotPosition {
 export interface LivePilotState {
   enabled: boolean;
   armed: boolean;
+  /** LIVE_WINDOWS_EAT schedule: whether new live entries are allowed right now. */
+  window?: import("./liveWindows.js").LiveWindowStatus;
   killSwitch: boolean;
   stakeUsd: number;
   maxDailyLossUsd: number;
@@ -421,6 +435,8 @@ export interface DashboardSnapshot {
   timeSync: TimeSyncHealth;
   feedHealth: {
     clobConnected: boolean;
+    /** How far the order-book websocket trails Polymarket's clock; large values mean delayed prices. */
+    clobLagMs?: number;
     twapFresh: boolean;
     rawFresh: boolean;
     twapAgeMs?: number;

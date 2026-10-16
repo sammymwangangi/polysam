@@ -16,10 +16,16 @@
         <span id="liveArmBadge" class="badge bad">LIVE DISARMED</span>
         <span id="botStatus" class="badge ok">BOT RUNNING</span>
         <span id="apiStatus" class="badge ok">FEEDS OK</span>
+        <div class="top-live-controls">
+          <button id="armToggleBtn" class="control arm">ARM LIVE</button>
+          <button id="flattenLiveBtn" class="control warn">FLATTEN</button>
+          <button id="killToggleBtn" class="control danger">KILL LIVE</button>
+        </div>
         <button id="pauseBtn" class="control">PAUSE</button>
         <span id="clock" class="clock">--:--:--</span>
       </div>
     </header>
+    <div id="liveControlMsg" class="control-msg"></div>
 
     <section class="account-strip">
       <div class="account-summary real-summary">
@@ -61,13 +67,7 @@
         <section class="panel"><h2>HEALTH</h2><div id="health" class="kv"></div></section>
         <section class="panel"><h2>REAL ACCOUNT DETAILS</h2><div id="realAccount" class="kv"></div><div id="realPositions" class="mini-list"></div></section>
         <section class="panel"><h2>LIVE PILOT READINESS</h2><div id="liveReadiness" class="kv"></div></section>
-        <section class="panel live-panel"><h2>REAL LIVE PILOT</h2><div id="livePilot" class="kv"></div><div class="live-controls">
-          <button id="armLiveBtn" class="control arm">ARM LIVE</button>
-          <button id="disarmLiveBtn" class="control">DISARM</button>
-          <button id="flattenLiveBtn" class="control warn">FLATTEN</button>
-          <button id="killLiveBtn" class="control danger">KILL LIVE</button>
-          <button id="resetKillBtn" class="control">RESET KILL</button>
-        </div><div id="liveControlMsg" class="control-msg"></div></section>
+        <section class="panel live-panel"><h2>REAL LIVE PILOT</h2><div id="livePilot" class="kv"></div></section>
       </aside>
 
       <section class="centercol">
@@ -104,13 +104,23 @@
       <aside class="rightcol">
         <section class="panel live-position-panel"><h2>REAL LIVE POSITION</h2><div id="livePosition" class="empty">no real live position_</div></section>
         <section class="panel"><h2>PAPER POSITION</h2><div id="position" class="empty">no paper position_</div></section>
-        <section class="panel"><h2>SESSION PERFORMANCE (EAT)</h2><div id="sessionPerformance" class="session-list"></div></section>
         <section class="panel"><h2>RECENT TRADES</h2><div id="trades" class="trade-list"></div></section>
         <section class="panel"><h2>LIVE SHADOW INTENTS</h2><div id="shadowIntents" class="trade-list"></div></section>
         <section class="panel"><h2>REAL ACCOUNT ACTIVITY</h2><div id="realActivity" class="trade-list"></div></section>
         <section class="panel"><h2>GATE COUNTERS</h2><div id="counters" class="counter-list"></div></section>
       </aside>
     </main>
+  </div>
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div id="modalFacts" class="kv modal-facts"></div>
+      <div class="modal-actions">
+        <button id="modalCancel" class="control">CANCEL</button>
+        <button id="modalConfirm" class="control"></button>
+      </div>
+    </div>
   </div>
   <script src="/app.js"></script>
 </body>

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.js";
+import { liveWindowStatus } from "./liveWindows.js";
 import { dateKey, ensureSessionMetadata, updateExcursions } from "./sessionAnalytics.js";
 import type { LivePilotPosition, LivePilotState, SideName } from "./types.js";
 
@@ -67,6 +68,11 @@ export class LivePilotLedger {
     return structuredClone(this.positions);
   }
 
+  /** Outcome tokens SAMMY itself has bought, so the account guard does not treat them as outside exposure. */
+  tokenIds(): Set<string> {
+    return new Set(this.positions.map((p) => p.tokenId));
+  }
+
   get state(): LivePilotState {
     const closed = this.positions.filter((p) => p.status === "CLOSED" && Number.isFinite(p.realizedPnlUsd));
     const realized = closed.reduce((sum, p) => sum + (p.realizedPnlUsd ?? 0), 0);
@@ -94,6 +100,7 @@ export class LivePilotLedger {
       sdkConnected: this.sdkConnected,
       sdkWallet: this.sdkWallet,
       lastRiskCheck: this.lastRiskCheck ? structuredClone(this.lastRiskCheck) : undefined,
+      window: liveWindowStatus(Date.now(), config.liveWindowsEat),
       note: this.killSwitch
         ? "LIVE KILL SWITCH ACTIVE. New live entries are blocked; risk-reducing exits remain allowed."
         : this.armed
