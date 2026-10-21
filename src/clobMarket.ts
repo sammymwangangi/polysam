@@ -2,6 +2,8 @@ import { config } from "./config.js";
 import type { MarketInfo, MarketQuotes, Quote, QuotePoint, QuoteSource, SideName } from "./types.js";
 
 function toNum(v: unknown): number | undefined {
+  // Number(null) and Number("") are 0, which would turn "no bid" into a 0c bid.
+  if (v == null || v === "") return undefined;
   const n = Number(v);
   return Number.isFinite(n) ? n : undefined;
 }
@@ -25,8 +27,17 @@ export class ClobMarketFeed {
   private connected = false;
   /** Called synchronously on every bid update so stops can react between engine loop ticks. */
   onQuote?: (side: SideName) => void;
+  /** Called on every bid/ask update (event-driven entry checks). */
+  onPrice?: (side: SideName) => void;
+  /** Called when a delayed stream forces a reconnect. */
+  onLagReconnect?: (lagMs: number) => void;
+  private lagMs?: number;
+  private laggingSinceMs?: number;
+  private lastLagReconnectAtMs = 0;
+  /** Bumped on every lag reconnect so a message batch from the replaced socket stops being applied. */
+  private generation = 0;
 
-  constructor(private market: MarketInfo) {
+  constructor(private market: MarketInfo, private serverNowMs: () => number = Date.now) {
     this.tokenSide.set(market.upTokenId, "Up");
     this.tokenSide.set(market.downTokenId, "Down");
   }
@@ -49,6 +60,16 @@ export class ClobMarketFeed {
     return this.connected && this.ws?.readyState === WebSocket.OPEN;
   }
 
+  /** How far the newest price message's own timestamp trails Polymarket's clock. */
+  get streamLagMs(): number | undefined {
+    return this.lagMs;
+  }
+
+  /** True when prices are arriving late: arrival time looks fresh, but the content is old. */
+  get isLagging(): boolean {
+    return this.lagMs != null && this.lagMs > config.maxWsStreamLagMs;
+  }
+
   quoteAgeMs(side: SideName): number {
     const received = this.quotes[side].receivedAtMs;
     return received == null ? Infinity : Math.max(0, Date.now() - received);
@@ -56,7 +77,7 @@ export class ClobMarketFeed {
 
   isQuoteFresh(side: SideName): boolean {
     const q = this.quotes[side];
-    return this.isConnected && q.bid != null && q.ask != null && this.quoteAgeMs(side) <= config.maxWsQuoteAgeMs;
+    return this.isConnected && !this.isLagging && q.bid != null && q.ask != null && this.quoteAgeMs(side) <= config.maxWsQuoteAgeMs;
   }
 
   askChange(side: SideName, windowMs: number): number | undefined {
@@ -87,13 +108,17 @@ export class ClobMarketFeed {
     if (this.stopped) return;
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
 
-    this.ws = new WebSocket(config.clobWs);
+    // Every listener checks it still belongs to the current socket: a socket replaced for lag keeps
+    // draining its backlog and closes late, and must not touch the new connection's state.
+    const ws = new WebSocket(config.clobWs);
+    this.ws = ws;
 
-    this.ws.addEventListener("open", () => {
+    ws.addEventListener("open", () => {
+      if (this.ws !== ws) return;
       this.connected = true;
       this.reconnectAttempt = 0;
       console.log("[clob] websocket connected");
-      this.ws?.send(JSON.stringify({
+      ws.send(JSON.stringify({
         assets_ids: [this.market.upTokenId, this.market.downTokenId],
         type: "market",
         custom_feature_enabled: true,
@@ -105,9 +130,10 @@ export class ClobMarketFeed {
       }, 10_000);
     });
 
-    this.ws.addEventListener("message", (ev) => this.onMessage(String(ev.data)));
-    this.ws.addEventListener("error", () => console.error("[clob] websocket error"));
-    this.ws.addEventListener("close", () => {
+    ws.addEventListener("message", (ev) => { if (this.ws === ws) this.onMessage(String(ev.data)); });
+    ws.addEventListener("error", () => { if (this.ws === ws) console.error("[clob] websocket error"); });
+    ws.addEventListener("close", () => {
+      if (this.ws !== ws) return;
       this.connected = false;
       if (this.heartbeat) clearInterval(this.heartbeat);
       this.invalidateQuotes();
@@ -129,6 +155,28 @@ export class ClobMarketFeed {
       console.log(`[clob] reconnecting after ${delay.toFixed(0)}ms`);
       this.openSocket();
     }, delay);
+  }
+
+  /** A delayed stream never catches up by itself; a new connection starts from a current book snapshot. */
+  private noteLag(lagMs: number): void {
+    this.lagMs = lagMs;
+    const now = Date.now();
+    if (lagMs <= config.maxWsStreamLagMs) { this.laggingSinceMs = undefined; return; }
+    this.laggingSinceMs ??= now;
+    if (now - this.laggingSinceMs < 2_000 || now - this.lastLagReconnectAtMs < config.wsLagReconnectCooldownMs) return;
+    this.lastLagReconnectAtMs = now;
+    this.generation += 1;
+    console.warn(`[clob] order-book stream ${(lagMs / 1000).toFixed(1)}s behind Polymarket; reconnecting`);
+    try { this.onLagReconnect?.(lagMs); } catch (err) { console.error("[clob] onLagReconnect handler failed", err); }
+    const old = this.ws;
+    this.ws = undefined;
+    this.connected = false;
+    this.lagMs = undefined;
+    this.laggingSinceMs = undefined;
+    if (this.heartbeat) clearInterval(this.heartbeat);
+    this.invalidateQuotes();
+    try { old?.close(); } catch { /* already closing */ }
+    this.openSocket();
   }
 
   private invalidateQuotes(): void {
@@ -162,6 +210,9 @@ export class ClobMarketFeed {
       }
     }
 
+    if ((q.bid != null || q.ask != null) && this.onPrice) {
+      try { this.onPrice(side); } catch (err) { console.error("[clob] onPrice handler failed", err); }
+    }
     if (q.bid != null && this.onQuote) {
       try { this.onQuote(side); } catch (err) { console.error("[clob] onQuote handler failed", err); }
     }
@@ -173,10 +224,17 @@ export class ClobMarketFeed {
     try { msg = JSON.parse(raw); } catch { return; }
 
     const messages = Array.isArray(msg) ? msg : [msg];
+    const generation = this.generation;
     for (const wrapper of messages) {
       const eventType = String(wrapper?.event_type ?? wrapper?.type ?? "");
       const p = wrapper?.payload ?? wrapper;
-      const ts = toTimestampMs(p?.timestamp ?? wrapper?.timestamp);
+      const rawTs = p?.timestamp ?? wrapper?.timestamp;
+      const ts = toTimestampMs(rawTs);
+      // Book snapshots can carry the time of the last book change, so only live price events measure lag.
+      if (toNum(rawTs) != null && (eventType === "price_change" || eventType === "best_bid_ask")) {
+        this.noteLag(this.serverNowMs() - ts);
+        if (generation !== this.generation) return; // reconnected for lag: the rest of this batch is from the delayed stream
+      }
 
       if (eventType === "book") {
         const assetId = String(p?.asset_id ?? p?.tokenId ?? p?.token_id ?? "");

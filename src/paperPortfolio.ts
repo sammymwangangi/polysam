@@ -11,9 +11,6 @@ interface PersistedState {
   positions: PaperPosition[];
 }
 
-/** Ledger file (inside data/) for the paper-only LATE FAVOURITE experiment. */
-export const LATE_FAV_STATE_FILE = "late-fav-state.json";
-
 export interface PaperPortfolioOptions {
   /** State file name inside data/. */
   fileName?: string;
@@ -24,9 +21,15 @@ export interface PaperPortfolioOptions {
   maxSavedPositions?: number;
 }
 
+/** The 15s candle history is ~90% of each saved position and is already in the journal; keep the summary only. */
+function slimForDisk(p: PaperPosition): PaperPosition {
+  if (!p.chartBrain?.candles15s?.length) return p;
+  return { ...p, chartBrain: { ...p.chartBrain, candles15s: [] } };
+}
+
 export class PaperPortfolio {
   private file: string;
-  private readonly stakeUsd: number;
+  private stakeUsd: number;
   private readonly bankrollUsd: number;
   private readonly maxDailyLossUsd: number;
   private readonly maxSavedPositions: number;
@@ -40,11 +43,17 @@ export class PaperPortfolio {
     this.stakeUsd = options.stakeUsd ?? config.stakeUsd;
     this.bankrollUsd = options.bankrollUsd ?? config.bankrollUsd;
     this.maxDailyLossUsd = options.maxDailyLossUsd ?? config.maxDailyLossUsd;
-    this.maxSavedPositions = options.maxSavedPositions ?? 250;
+    // Keep every trade: reports read this file, and a 250 cap silently dropped the oldest ones.
+    this.maxSavedPositions = options.maxSavedPositions ?? 20_000;
     this.cashUsd = this.bankrollUsd;
     this.peakEquityUsd = this.bankrollUsd;
     fs.mkdirSync("data", { recursive: true });
     this.load();
+  }
+
+  /** Runtime stake change from the dashboard settings panel; applies to the next entry. */
+  setStakeUsd(stakeUsd: number): void {
+    this.stakeUsd = stakeUsd;
   }
 
   reset(): void {
@@ -78,7 +87,7 @@ export class PaperPortfolio {
       cashUsd: this.cashUsd,
       peakEquityUsd: this.peakEquityUsd,
       maxDrawdownUsd: this.maxDrawdownUsd,
-      positions: this.positions.slice(-this.maxSavedPositions),
+      positions: this.positions.slice(-this.maxSavedPositions).map(slimForDisk),
     }, null, 2));
   }
 

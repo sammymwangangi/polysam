@@ -1,5 +1,6 @@
 import { config } from "./config.js";
 import type { MarketInfo } from "./types.js";
+import { discoverViaClob, gammaFailed, gammaOk, gammaUsable } from "./gammaFallback.js";
 
 function parseMaybeJson<T>(value: unknown): T | undefined {
   if (value == null) return undefined;
@@ -48,15 +49,27 @@ async function fetchEvent(slug: string): Promise<any | undefined> {
   return r.json();
 }
 
+/** Gamma first; if Gamma is unreachable, the polymarket.com + CLOB backup (see gammaFallback.ts). */
+async function findMarket(slug: string): Promise<MarketInfo | undefined> {
+  if (gammaUsable()) {
+    try {
+      const event = await fetchEvent(slug);
+      gammaOk();
+      return event ? marketFromEvent(event) : undefined;
+    } catch (err) {
+      gammaFailed(err instanceof Error ? err.message : String(err));
+    }
+  }
+  return discoverViaClob(slug);
+}
+
 export async function discoverEth5m(nowSec = Math.floor(Date.now() / 1000)): Promise<MarketInfo> {
   const base = nowSec - (nowSec % config.windowSeconds);
   // Current first; next/previous make rollover tolerant.
   const candidates = [base, base + config.windowSeconds, base - config.windowSeconds];
   for (const ts of candidates) {
     const slug = `eth-updown-5m-${ts}`;
-    const event = await fetchEvent(slug);
-    if (!event) continue;
-    const market = marketFromEvent(event);
+    const market = await findMarket(slug);
     if (market && market.startSec <= nowSec && nowSec < market.endSec) return market;
   }
   throw new Error(`Could not discover active ETH 5m market near ${base}.`);

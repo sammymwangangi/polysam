@@ -60,6 +60,7 @@ function update(snapshot){
     ['Sync RTT', Number.isFinite(timeSync.rttMs)?`${Math.round(timeSync.rttMs)}ms`:'--',timeSync.healthy?'positive':'negative'],
     ['Sync age', Number.isFinite(timeSync.syncAgeMs)?`${Math.round(timeSync.syncAgeMs/1000)}s`:'--',timeSync.healthy?'positive':'negative'],
     ['CLOB', snapshot.feedHealth.clobConnected?'connected':'down',snapshot.feedHealth.clobConnected?'positive':'negative'],
+    ['Book delay', Number.isFinite(snapshot.feedHealth.clobLagMs)?`${(Math.max(0,snapshot.feedHealth.clobLagMs)/1000).toFixed(1)}s`:'--', Number.isFinite(snapshot.feedHealth.clobLagMs)&&snapshot.feedHealth.clobLagMs>4000?'negative':'positive'],
     ['TWAP', snapshot.feedHealth.twapFresh?`${Math.round(snapshot.feedHealth.twapAgeMs||0)}ms`:'stale',snapshot.feedHealth.twapFresh?'positive':'negative'],
     ['RAW', snapshot.feedHealth.rawFresh?`${Math.round(snapshot.feedHealth.rawAgeMs||0)}ms`:'stale',snapshot.feedHealth.rawFresh?'positive':'negative'],
     ['Watchdog trips', String(snapshot.feedHealth.watchdogTrips||0)],
@@ -86,9 +87,8 @@ function update(snapshot){
     ['Geo', lr.geoblockClear?'clear':'not ready', lr.geoblockClear?'positive':'negative'],
     ['Tiny live pilot', lr.readyForTinyLivePilot?'READY':'NOT YET', lr.readyForTinyLivePilot?'positive':''],
   ]);
-  renderLivePilot(lp);
+  renderLivePilot(lp,snapshot);
   renderLivePosition(lp.openPosition);
-  renderSessionPerformance(snapshot.sessionPerformance);
 
   $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
   $('openTwap').textContent=num(snapshot.openTwap); $('twap').textContent=num(snapshot.currentTwap); $('raw').textContent=num(snapshot.currentRaw);
@@ -121,7 +121,8 @@ function update(snapshot){
 }
 
 
-function renderLivePilot(lp){
+function renderLivePilot(lp,snapshot){
+  const news=snapshot?.news; const eat=(ms)=>new Date(ms+3*3600e3).toISOString().slice(11,16); const day=(ms)=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(ms+3*3600e3).getUTCDay()];
   const state=lp.killSwitch?'KILLED':lp.armed?'ARMED':'DISARMED';
   const lastRisk=lp.lastRiskCheck;
   setKV($('livePilot'), [
@@ -134,26 +135,29 @@ function renderLivePilot(lp){
     ['Today P/L',money(lp.dailyRealizedPnlUsd||0),pnlClass(lp.dailyRealizedPnlUsd||0)],
     ['Loss room',money(lp.dailyLossRemainingUsd||0)],
     ['Open live',lp.openPosition?`${lp.openPosition.side} ${lp.openPosition.status}`:'none'],
+    ['Live window',!lp.window?.configured?'any time':lp.window.open?`OPEN ${lp.window.current}`:lp.window.skippedDay?`off (${lp.window.skippedDay}), next ${lp.window.next}`:`closed, next ${lp.window.next} (${lp.window.minutesToNext}m)`,!lp.window?.configured?'':lp.window.open?'positive':'negative'],
+    ['News',!news?.enabled?'off':news.active?`BLACKOUT until ${eat(news.active.toMs)} · ${news.active.title}`:news.next?`clear · next ${news.next.title} ${day(news.next.atMs)} ${eat(news.next.atMs)}`:news.stale?'calendar unavailable':'clear this week',!news?.enabled?'':news.active||news.stale?'negative':'positive'],
+    ['Phone alerts',snapshot?.alertsEnabled?'on (Telegram)':'off',snapshot?.alertsEnabled?'positive':''],
     ['Risk firewall',lastRisk?(lastRisk.ok?'PASS':'BLOCK'):'not checked',lastRisk?.ok?'positive':lastRisk?'negative':''],
     ['Last error',lp.lastOrderError||'none',lp.lastOrderError?'negative':''],
   ]);
-  const buttons=['armLiveBtn','disarmLiveBtn','flattenLiveBtn','killLiveBtn','resetKillBtn'];
-  buttons.forEach(id=>{ const el=$(id); if(el) el.disabled=!lp.enabled; });
+  renderLiveButtons(lp);
 }
 
-function renderSessionPerformance(perf){
-  const el=$('sessionPerformance'); if(!el)return;
-  const paper=perf?.paper||[]; const live=perf?.live||[];
-  const labels=[...new Set([...paper.map(x=>x.label),...live.map(x=>x.label)])];
-  const rows=labels.map(label=>{
-    const r=live.find(x=>x.label===label); const p=paper.find(x=>x.label===label);
-    const has=(r?.trades||0)+(p?.trades||0)>0;
-    if(!has)return '';
-    const realText=r?.trades?`${r.trades} · ${r.wins}/${r.losses} · ${money(r.pnlUsd)}`:'no trades';
-    const paperText=p?.trades?`${p.trades} · ${p.wins}/${p.losses} · ${money(p.pnlUsd)}`:'no trades';
-    return `<div class="session-row"><b>${label}</b><span>REAL <em class="${pnlClass(r?.pnlUsd||0)}">${realText}</em></span><span>PAPER <em class="${pnlClass(p?.pnlUsd||0)}">${paperText}</em></span></div>`;
-  }).filter(Boolean);
-  el.innerHTML=rows.length?rows.join(''):'<div class="empty small">session analytics collecting trades_</div>';
+// Each button shows the action it will take next; clicks pick the endpoint from the same state.
+let liveBusy=false;
+function renderLiveButtons(lp){
+  const arm=$('armToggleBtn'), kill=$('killToggleBtn'), flat=$('flattenLiveBtn');
+  const armed=lp.armed&&!lp.killSwitch;
+  arm.textContent=armed?'DISARM':'ARM LIVE';
+  arm.className=`control ${armed?'':'arm'}`;
+  arm.disabled=liveBusy||!lp.enabled||lp.killSwitch;
+  arm.title=lp.killSwitch?'Reset the kill switch before arming':'';
+  kill.textContent=lp.killSwitch?'RESET KILL':'KILL LIVE';
+  kill.className=`control ${lp.killSwitch?'':'danger'}`;
+  kill.disabled=liveBusy||!lp.enabled;
+  flat.disabled=liveBusy||!lp.enabled||!lp.openPosition;
+  flat.title=lp.openPosition?'':'No real position open';
 }
 
 function renderRealPositions(xs){
@@ -225,19 +229,169 @@ function drawChart(){
 }
 
 $('pauseBtn').addEventListener('click',async()=>{await fetch(snap?.paused?'/api/control/resume':'/api/control/pause',{method:'POST'});});
-async function liveControl(path, confirmText){
-  if(confirmText&&!confirm(confirmText)) return;
-  const box=$('liveControlMsg'); if(box) box.textContent='working...';
+// Resolves true only on the confirm button. Cancel has focus, so Enter/Escape/backdrop all cancel.
+function confirmModal({title, body, facts=[], confirmLabel, tone=''}){
+  return new Promise(resolve=>{
+    const m=$('confirmModal'), ok=$('modalConfirm'), cancel=$('modalCancel');
+    $('modalTitle').textContent=title;
+    $('modalBody').textContent=body;
+    setKV($('modalFacts'), facts);
+    $('modalFacts').hidden=!facts.length;
+    ok.textContent=confirmLabel;
+    ok.className=`control ${tone}`;
+    m.dataset.tone=tone;
+    m.hidden=false;
+    cancel.focus();
+    const onKey=(e)=>{ if(e.key==='Escape') done(false); };
+    function done(v){
+      m.hidden=true; ok.onclick=cancel.onclick=m.onclick=null;
+      document.removeEventListener('keydown',onKey);
+      resolve(v);
+    }
+    ok.onclick=()=>done(true);
+    cancel.onclick=()=>done(false);
+    m.onclick=(e)=>{ if(e.target===m) done(false); };
+    document.addEventListener('keydown',onKey);
+  });
+}
+
+async function liveControl(path, modal){
+  if(liveBusy) return;
+  if(modal&&!(await confirmModal(modal))) return;
+  liveBusy=true; renderLiveButtons(snap?.livePilot||{});
+  const box=$('liveControlMsg'); box.textContent='working...'; box.className='control-msg';
   try{
     const r=await fetch(path,{method:'POST'}); const j=await r.json();
-    if(box){box.textContent=j.message||JSON.stringify(j); box.className=`control-msg ${j.ok?'positive':'negative'}`;}
-  }catch(e){if(box){box.textContent=String(e);box.className='control-msg negative';}}
+    box.textContent=j.message||JSON.stringify(j); box.className=`control-msg ${j.ok?'positive':'negative'}`;
+  }catch(e){box.textContent=String(e);box.className='control-msg negative';}
+  finally{
+    liveBusy=false;
+    fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>renderLiveButtons(snap?.livePilot||{}));
+  }
 }
-$('armLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/arm','ARM REAL TRADING? SAMMY may submit real-money orders when the next qualifying setup passes the live firewall.'));
-$('disarmLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/disarm'));
-$('killLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/kill','ACTIVATE LIVE KILL SWITCH? New real entries will be blocked until explicitly reset.'));
-$('resetKillBtn')?.addEventListener('click',()=>liveControl('/api/live/reset-kill','Reset the kill switch? Live will remain DISARMED.'));
-$('flattenLiveBtn')?.addEventListener('click',()=>liveControl('/api/live/flatten','ATTEMPT TO FLATTEN THE CURRENT REAL POSITION NOW? This may realize a loss.'));
+
+// SETTINGS panel: edits the running bot through /api/settings (applied immediately, saved to .env).
+const BEST_SLOTS=['11:00-11:30','12:20-12:50','13:20-14:00','21:00-21:30','22:00-22:30','22:30-23:00'];
+let settingsData=null;
+function setSlotsEnabled(on){
+  $('slotGrid').classList.toggle('disabled',!on);
+  document.querySelectorAll('#slotGrid input, .slot-presets button').forEach(el=>{el.disabled=!on;});
+}
+function readSettingsForm(){
+  const anyTime=$('setAnyTime').checked;
+  return {
+    liveStakeUsd:Number($('setLiveStake').value), liveMaxDailyLossUsd:Number($('setLiveCap').value),
+    livePilotMaxTrades:Number($('setPilotCap').value), paperStakeUsd:Number($('setPaperStake').value),
+    holdToSettlement:$('setHold').checked,
+    liveSkipDays:[...document.querySelectorAll('#dayGrid input:checked')].map(i=>i.dataset.day),
+    liveWindows:anyTime?[]:[...document.querySelectorAll('#slotGrid input:checked')].map(i=>i.dataset.slot),
+  };
+}
+function showSettingsError(msg){ const e=$('settingsError'); e.textContent=msg||''; e.hidden=!msg; }
+async function openSettings(keepValues){
+  showSettingsError('');
+  if(!keepValues){
+    try{ settingsData=await (await fetch('/api/settings',{cache:'no-store'})).json(); }
+    catch(e){ const box=$('liveControlMsg'); box.textContent=`Could not load settings: ${e}`; box.className='control-msg negative'; return; }
+    const s=settingsData;
+    $('setLiveStake').value=s.liveStakeUsd; $('setLiveCap').value=s.liveMaxDailyLossUsd;
+    $('setPilotCap').value=s.livePilotMaxTrades; $('setPaperStake').value=s.paperStakeUsd;
+    $('setPilotUsed').textContent=`(${s.pilotTradesUsed} used)`;
+    $('setHold').checked=s.holdToSettlement; $('setAnyTime').checked=s.anyTime;
+    $('slotGrid').innerHTML=s.slots.map(x=>`<label class="slot-chip ${x.note==='best'?'best':''}"><input type="checkbox" data-slot="${x.label}" ${x.selected?'checked':''}><span>${x.label}</span><small>${x.note}</small></label>`).join('');
+    setSlotsEnabled(!s.anyTime);
+    $('dayGrid').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<label class="slot-chip day-chip"><input type="checkbox" data-day="${d}" ${s.skipDays.includes(d)?'checked':''}><span>${d}</span></label>`).join('');
+  }
+  $('settingsModal').hidden=false;
+  $('setLiveStake').focus();
+}
+function closeSettings(){ $('settingsModal').hidden=true; }
+function settingsChanges(next){
+  const s=settingsData, out=[];
+  const was=s.anyTime?'any time':s.slots.filter(x=>x.selected).map(x=>x.label).join(', ');
+  const now=next.liveWindows.length?next.liveWindows.join(', '):'any time';
+  if(next.liveStakeUsd!==s.liveStakeUsd) out.push(['Live stake',`${money(s.liveStakeUsd)} → ${money(next.liveStakeUsd)}`]);
+  if(next.liveMaxDailyLossUsd!==s.liveMaxDailyLossUsd) out.push(['Live daily loss cap',`${money(s.liveMaxDailyLossUsd)} → ${money(next.liveMaxDailyLossUsd)}`]);
+  if(next.livePilotMaxTrades!==s.livePilotMaxTrades) out.push(['Pilot trade cap',`${s.livePilotMaxTrades} → ${next.livePilotMaxTrades}`]);
+  if(next.paperStakeUsd!==s.paperStakeUsd) out.push(['Paper stake',`${money(s.paperStakeUsd)} → ${money(next.paperStakeUsd)}`]);
+  if(next.holdToSettlement!==s.holdToSettlement) out.push(['Hold to settlement',`${s.holdToSettlement?'on':'off'} → ${next.holdToSettlement?'on':'off'}`]);
+  if(now!==was) out.push(['Live hours',now]);
+  const skipWas=s.skipDays.join(', ')||'none', skipNow=next.liveSkipDays.join(', ')||'none';
+  if(skipNow!==skipWas) out.push(['No live trading on',skipNow]);
+  return out;
+}
+$('settingsBtn').addEventListener('click',()=>openSettings(false));
+$('settingsCancel').addEventListener('click',closeSettings);
+$('settingsModal').addEventListener('click',(e)=>{ if(e.target===$('settingsModal')) closeSettings(); });
+$('settingsModal').addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeSettings(); });
+$('setAnyTime').addEventListener('change',(e)=>setSlotsEnabled(!e.target.checked));
+document.querySelectorAll('.slot-presets button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#slotGrid input').forEach(i=>{ i.checked=b.dataset.preset==='best'&&BEST_SLOTS.includes(i.dataset.slot); });
+}));
+$('settingsForm').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const next=readSettingsForm();
+  for(const [k,label] of [['liveStakeUsd','Live stake'],['liveMaxDailyLossUsd','Live daily loss cap'],['livePilotMaxTrades','Pilot trade cap'],['paperStakeUsd','Paper stake']])
+    if(!Number.isFinite(next[k])||next[k]<1) return showSettingsError(`${label} must be at least 1`);
+  if(!$('setAnyTime').checked&&!next.liveWindows.length) return showSettingsError('Select at least one time slot, or tick "Any time".');
+  const changes=settingsChanges(next);
+  if(!changes.length){ closeSettings(); const box=$('liveControlMsg'); box.textContent='Settings unchanged'; box.className='control-msg'; return; }
+  closeSettings();
+  const ok=await confirmModal({ title:'APPLY SETTINGS', tone:'warn', confirmLabel:'APPLY', facts:changes,
+    body:'These take effect immediately on the running bot and are saved to .env. Stops are kept at 60% of each stake.' });
+  if(!ok) return openSettings(true);
+  const box=$('liveControlMsg'); box.textContent='saving settings...'; box.className='control-msg';
+  try{
+    const r=await fetch('/api/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(next)}); const j=await r.json();
+    if(!j.ok){ box.textContent=''; box.className='control-msg'; await openSettings(true); return showSettingsError(j.message); }
+    box.textContent=j.message; box.className='control-msg positive';
+    fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>{});
+  }catch(err){ box.textContent=`Settings not saved: ${err}`; box.className='control-msg negative'; }
+});
+
+$('armToggleBtn').addEventListener('click',()=>{
+  const lp=snap?.livePilot||{}, ra=snap?.realAccount||{};
+  if(lp.armed) return liveControl('/api/live/disarm');
+  liveControl('/api/live/arm',{
+    title:'ARM REAL TRADING', tone:'arm', confirmLabel:'ARM LIVE',
+    body:'SAMMY may place real-money orders on the next setup that passes the live firewall.',
+    facts:[
+      ['Stake per trade',money(lp.stakeUsd)],
+      ['Daily loss cap',money(lp.maxDailyLossUsd)],
+      ['Loss room today',money(lp.dailyLossRemainingUsd)],
+      ['Wallet cash',money(ra.cashBalanceUsd)],
+      ['Pilot trades used',`${lp.startedPilotTrades||0} / ${lp.maxPilotTrades||0}`],
+      ['SDK',lp.sdkConnected?'connected':'offline',lp.sdkConnected?'positive':'negative'],
+    ],
+  });
+});
+$('killToggleBtn').addEventListener('click',()=>{
+  const lp=snap?.livePilot||{};
+  if(lp.killSwitch) return liveControl('/api/live/reset-kill',{
+    title:'RESET KILL SWITCH', confirmLabel:'RESET KILL',
+    body:'Clears the kill switch. Live stays DISARMED until you press ARM LIVE.',
+  });
+  liveControl('/api/live/kill',{
+    title:'KILL LIVE TRADING', tone:'danger', confirmLabel:'KILL LIVE',
+    body:'Blocks all new real entries until you reset it. An open position is still managed and can still exit.',
+  });
+});
+$('flattenLiveBtn').addEventListener('click',()=>{
+  const p=snap?.livePilot?.openPosition;
+  if(!p) return;
+  const spend=Number.isFinite(p.actualSpendUsd)?p.actualSpendUsd:p.requestedStakeUsd;
+  const pnl=Number.isFinite(p.currentValueUsd)?p.currentValueUsd-spend:NaN;
+  liveControl('/api/live/flatten',{
+    title:'FLATTEN REAL POSITION', tone:'warn', confirmLabel:'SELL NOW',
+    body:'Sells the open real position at the current bid. This may lock in a loss.',
+    facts:[
+      ['Position',`${p.side} · ${p.market}`],
+      ['Spent',money(spend)],
+      ['Value now',money(p.currentValueUsd)],
+      ['P/L if sold now',Number.isFinite(pnl)?money(pnl):'--',pnlClass(pnl)],
+    ],
+  });
+});
 window.addEventListener('resize',drawChart);
 if(new URLSearchParams(location.search).get('demo')==='1'){
   const now=Date.now();

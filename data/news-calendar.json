@@ -1,0 +1,614 @@
+{
+ "lastFetchAt": 1792571560538,
+ "events": [
+  {
+   "title": "IMF Meetings",
+   "country": "All",
+   "impact": "Low",
+   "atMs": 1792332900000,
+   "source": "calendar"
+  },
+  {
+   "title": "BusinessNZ Services Index",
+   "country": "NZD",
+   "impact": "Low",
+   "atMs": 1792359000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Trade Balance",
+   "country": "NZD",
+   "impact": "Low",
+   "atMs": 1792359900000,
+   "source": "calendar"
+  },
+  {
+   "title": "Rightmove HPI m/m",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792364460000,
+   "source": "calendar"
+  },
+  {
+   "title": "RBA Assist Gov Kent Speaks",
+   "country": "AUD",
+   "impact": "Low",
+   "atMs": 1792364700000,
+   "source": "calendar"
+  },
+  {
+   "title": "New Home Prices m/m",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792373400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Fixed Asset Investment ytd/y",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792375200000,
+   "source": "calendar"
+  },
+  {
+   "title": "GDP q/y",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792375200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Industrial Production y/y",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792375200000,
+   "source": "calendar"
+  },
+  {
+   "title": "NBS Press Conference",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792375200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Retail Sales y/y",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792375200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Unemployment Rate",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792375200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Tertiary Industry Activity m/m",
+   "country": "JPY",
+   "impact": "Low",
+   "atMs": 1792384200000,
+   "source": "calendar"
+  },
+  {
+   "title": "CPI m/m",
+   "country": "CAD",
+   "impact": "High",
+   "atMs": 1792413000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Median CPI y/y",
+   "country": "CAD",
+   "impact": "High",
+   "atMs": 1792413000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Trimmed CPI y/y",
+   "country": "CAD",
+   "impact": "High",
+   "atMs": 1792413000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Common CPI y/y",
+   "country": "CAD",
+   "impact": "Medium",
+   "atMs": 1792413000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Core CPI m/m",
+   "country": "CAD",
+   "impact": "Low",
+   "atMs": 1792413000000,
+   "source": "calendar"
+  },
+  {
+   "title": "NAHB Housing Market Index",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792418400000,
+   "source": "calendar"
+  },
+  {
+   "title": "BOC Business Outlook Survey",
+   "country": "CAD",
+   "impact": "Low",
+   "atMs": 1792423800000,
+   "source": "calendar"
+  },
+  {
+   "title": "1-y Loan Prime Rate",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792458000000,
+   "source": "calendar"
+  },
+  {
+   "title": "5-y Loan Prime Rate",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792458000000,
+   "source": "calendar"
+  },
+  {
+   "title": "German PPI m/m",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792476000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Average Earnings Index 3m/y",
+   "country": "GBP",
+   "impact": "Medium",
+   "atMs": 1792476000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Claimant Count Change",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792476000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Unemployment Rate",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792476000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Current Account",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792483200000,
+   "source": "calendar"
+  },
+  {
+   "title": "German ZEW Economic Sentiment",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792486800000,
+   "source": "calendar"
+  },
+  {
+   "title": "ZEW Economic Sentiment",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792486800000,
+   "source": "calendar"
+  },
+  {
+   "title": "10-y Bond Auction",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792486980000,
+   "source": "calendar"
+  },
+  {
+   "title": "ADP Weekly Employment Change",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792498500000,
+   "source": "calendar"
+  },
+  {
+   "title": "Building Permits",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792499400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Housing Starts",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792499400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Pending Home Sales m/m",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792504800000,
+   "source": "calendar"
+  },
+  {
+   "title": "GDT Price Index",
+   "country": "NZD",
+   "impact": "Low",
+   "atMs": 1792507800000,
+   "source": "calendar"
+  },
+  {
+   "title": "GDT Price Index",
+   "country": "NZD",
+   "impact": "Low",
+   "atMs": 1792509540000,
+   "source": "calendar"
+  },
+  {
+   "title": "MPC Member Greene Speaks",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792515600000,
+   "source": "calendar"
+  },
+  {
+   "title": "API Weekly Statistical Bulletin",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792528200000,
+   "source": "calendar"
+  },
+  {
+   "title": "RBA Deputy Gov Hauser Speaks",
+   "country": "AUD",
+   "impact": "Low",
+   "atMs": 1792535400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Trade Balance",
+   "country": "JPY",
+   "impact": "Low",
+   "atMs": 1792540200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Credit Card Spending y/y",
+   "country": "NZD",
+   "impact": "Low",
+   "atMs": 1792548000000,
+   "source": "calendar"
+  },
+  {
+   "title": "CPI y/y",
+   "country": "GBP",
+   "impact": "High",
+   "atMs": 1792562400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Core CPI y/y",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792562400000,
+   "source": "calendar"
+  },
+  {
+   "title": "PPI Input m/m",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792562400000,
+   "source": "calendar"
+  },
+  {
+   "title": "PPI Output m/m",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792562400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Public Sector Net Borrowing",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792562400000,
+   "source": "calendar"
+  },
+  {
+   "title": "RPI y/y",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792562400000,
+   "source": "calendar"
+  },
+  {
+   "title": "German Buba President Nagel Speaks",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792566900000,
+   "source": "calendar"
+  },
+  {
+   "title": "HPI y/y",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792571400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Foreign Direct Investment ytd/y",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792573800000,
+   "source": "calendar"
+  },
+  {
+   "title": "German Buba Monthly Report",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792576800000,
+   "source": "calendar"
+  },
+  {
+   "title": "BOE Gov Bailey Speaks",
+   "country": "GBP",
+   "impact": "Medium",
+   "atMs": 1792587600000,
+   "source": "calendar"
+  },
+  {
+   "title": "Crude Oil Inventories",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792593000000,
+   "source": "calendar"
+  },
+  {
+   "title": "CPI q/q",
+   "country": "NZD",
+   "impact": "High",
+   "atMs": 1792619100000,
+   "source": "calendar"
+  },
+  {
+   "title": "Summary of Monetary Policy Discussions",
+   "country": "CHF",
+   "impact": "Low",
+   "atMs": 1792654200000,
+   "source": "calendar"
+  },
+  {
+   "title": "CBI Industrial Order Expectations",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792663200000,
+   "source": "calendar"
+  },
+  {
+   "title": "IPPI m/m",
+   "country": "CAD",
+   "impact": "Low",
+   "atMs": 1792672200000,
+   "source": "calendar"
+  },
+  {
+   "title": "NHPI m/m",
+   "country": "CAD",
+   "impact": "Low",
+   "atMs": 1792672200000,
+   "source": "calendar"
+  },
+  {
+   "title": "RMPI m/m",
+   "country": "CAD",
+   "impact": "Low",
+   "atMs": 1792672200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Unemployment Claims",
+   "country": "USD",
+   "impact": "Medium",
+   "atMs": 1792672200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Consumer Confidence",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792677600000,
+   "source": "calendar"
+  },
+  {
+   "title": "CB Leading Index m/m",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792677600000,
+   "source": "calendar"
+  },
+  {
+   "title": "Natural Gas Storage",
+   "country": "USD",
+   "impact": "Low",
+   "atMs": 1792679400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Manufacturing PMI",
+   "country": "AUD",
+   "impact": "Low",
+   "atMs": 1792706400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Services PMI",
+   "country": "AUD",
+   "impact": "Low",
+   "atMs": 1792706400000,
+   "source": "calendar"
+  },
+  {
+   "title": "GfK Consumer Confidence",
+   "country": "GBP",
+   "impact": "Low",
+   "atMs": 1792710060000,
+   "source": "calendar"
+  },
+  {
+   "title": "National Core CPI y/y",
+   "country": "JPY",
+   "impact": "Low",
+   "atMs": 1792711800000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Manufacturing PMI",
+   "country": "JPY",
+   "impact": "Low",
+   "atMs": 1792715400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Retail Sales m/m",
+   "country": "GBP",
+   "impact": "Medium",
+   "atMs": 1792735200000,
+   "source": "calendar"
+  },
+  {
+   "title": "French Flash Manufacturing PMI",
+   "country": "EUR",
+   "impact": "Medium",
+   "atMs": 1792739700000,
+   "source": "calendar"
+  },
+  {
+   "title": "French Flash Services PMI",
+   "country": "EUR",
+   "impact": "Medium",
+   "atMs": 1792739700000,
+   "source": "calendar"
+  },
+  {
+   "title": "German Flash Manufacturing PMI",
+   "country": "EUR",
+   "impact": "Medium",
+   "atMs": 1792740600000,
+   "source": "calendar"
+  },
+  {
+   "title": "German Flash Services PMI",
+   "country": "EUR",
+   "impact": "Medium",
+   "atMs": 1792740600000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Manufacturing PMI",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792742400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Services PMI",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792742400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Manufacturing PMI",
+   "country": "GBP",
+   "impact": "Medium",
+   "atMs": 1792744200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Services PMI",
+   "country": "GBP",
+   "impact": "Medium",
+   "atMs": 1792744200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Core Retail Sales m/m",
+   "country": "CAD",
+   "impact": "Low",
+   "atMs": 1792758600000,
+   "source": "calendar"
+  },
+  {
+   "title": "Retail Sales m/m",
+   "country": "CAD",
+   "impact": "Low",
+   "atMs": 1792758600000,
+   "source": "calendar"
+  },
+  {
+   "title": "Belgian NBB Business Climate",
+   "country": "EUR",
+   "impact": "Low",
+   "atMs": 1792760400000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Manufacturing PMI",
+   "country": "USD",
+   "impact": "Medium",
+   "atMs": 1792763100000,
+   "source": "calendar"
+  },
+  {
+   "title": "Flash Services PMI",
+   "country": "USD",
+   "impact": "Medium",
+   "atMs": 1792763100000,
+   "source": "calendar"
+  },
+  {
+   "title": "Revised UoM Consumer Sentiment",
+   "country": "USD",
+   "impact": "Medium",
+   "atMs": 1792764000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Revised UoM Inflation Expectations",
+   "country": "USD",
+   "impact": "Medium",
+   "atMs": 1792764000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Daylight Saving Time Shift",
+   "country": "CHF",
+   "impact": "Holiday",
+   "atMs": 1792890000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Daylight Saving Time Shift",
+   "country": "EUR",
+   "impact": "Holiday",
+   "atMs": 1792890000000,
+   "source": "calendar"
+  },
+  {
+   "title": "Daylight Saving Time Shift",
+   "country": "GBP",
+   "impact": "Holiday",
+   "atMs": 1792890000000,
+   "source": "calendar"
+  }
+ ]
+}

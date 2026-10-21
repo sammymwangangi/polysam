@@ -1,5 +1,6 @@
 import { config } from "./config.js";
 import type { SideName } from "./types.js";
+import { gammaFailed, gammaOk, gammaUsable, outcomeViaClob } from "./gammaFallback.js";
 
 function parseMaybeJson<T>(value: unknown): T | undefined {
   if (value == null) return undefined;
@@ -9,7 +10,24 @@ function parseMaybeJson<T>(value: unknown): T | undefined {
   return value as T;
 }
 
+/** Official result: Gamma first; when Gamma is unreachable, the CLOB market's winning token (same strictness). */
 export async function officialOutcome(slug: string, conditionId?: string): Promise<{ outcome?: SideName; closed: boolean; evidence: any }> {
+  if (gammaUsable()) {
+    try {
+      const out = await gammaOutcome(slug, conditionId);
+      gammaOk();
+      return out;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/HTTP (403|429|5\d\d)|fetch failed|timeout|aborted/i.test(msg)) throw err;
+      gammaFailed(msg);
+    }
+  }
+  if (!conditionId) throw new Error(`Gamma unreachable and no condition id for ${slug}`);
+  return outcomeViaClob(slug, conditionId);
+}
+
+async function gammaOutcome(slug: string, conditionId?: string): Promise<{ outcome?: SideName; closed: boolean; evidence: any }> {
   const url = `${config.gammaBase}/events/slug/${encodeURIComponent(slug)}`;
   const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error(`Gamma ${slug}: HTTP ${r.status}`);

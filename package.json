@@ -10,11 +10,14 @@
     "start": "node dist/server.js",
     "reconcile": "tsx src/reconcile.ts",
     "report": "tsx src/report.ts",
-    "report:latefav": "tsx src/lateFavReport.ts",
+    "report:settlement": "tsx src/settlementReport.ts",
     "account:check": "tsx src/accountCheck.ts",
     "live:check": "tsx src/liveCheck.ts",
     "live:setup": "tsx src/liveSetup.ts",
-    "session:report": "tsx src/sessionReport.ts"
+    "session:report": "tsx src/sessionReport.ts",
+    "report:experiments": "tsx src/experimentsReport.ts",
+    "paper:reset-cash": "node scripts/reset-paper-cash.mjs",
+    "alerts:setup": "node scripts/alerts-setup.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

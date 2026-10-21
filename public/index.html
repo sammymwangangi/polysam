@@ -16,10 +16,17 @@
         <span id="liveArmBadge" class="badge bad">LIVE DISARMED</span>
         <span id="botStatus" class="badge ok">BOT RUNNING</span>
         <span id="apiStatus" class="badge ok">FEEDS OK</span>
+        <div class="top-live-controls">
+          <button id="armToggleBtn" class="control arm">ARM LIVE</button>
+          <button id="flattenLiveBtn" class="control warn">FLATTEN</button>
+          <button id="killToggleBtn" class="control danger">KILL LIVE</button>
+        </div>
+        <button id="settingsBtn" class="control">SETTINGS</button>
         <button id="pauseBtn" class="control">PAUSE</button>
         <span id="clock" class="clock">--:--:--</span>
       </div>
     </header>
+    <div id="liveControlMsg" class="control-msg"></div>
 
     <section class="account-strip">
       <div class="account-summary real-summary">
@@ -61,13 +68,7 @@
         <section class="panel"><h2>HEALTH</h2><div id="health" class="kv"></div></section>
         <section class="panel"><h2>REAL ACCOUNT DETAILS</h2><div id="realAccount" class="kv"></div><div id="realPositions" class="mini-list"></div></section>
         <section class="panel"><h2>LIVE PILOT READINESS</h2><div id="liveReadiness" class="kv"></div></section>
-        <section class="panel live-panel"><h2>REAL LIVE PILOT</h2><div id="livePilot" class="kv"></div><div class="live-controls">
-          <button id="armLiveBtn" class="control arm">ARM LIVE</button>
-          <button id="disarmLiveBtn" class="control">DISARM</button>
-          <button id="flattenLiveBtn" class="control warn">FLATTEN</button>
-          <button id="killLiveBtn" class="control danger">KILL LIVE</button>
-          <button id="resetKillBtn" class="control">RESET KILL</button>
-        </div><div id="liveControlMsg" class="control-msg"></div></section>
+        <section class="panel live-panel"><h2>REAL LIVE PILOT</h2><div id="livePilot" class="kv"></div></section>
       </aside>
 
       <section class="centercol">
@@ -104,13 +105,51 @@
       <aside class="rightcol">
         <section class="panel live-position-panel"><h2>REAL LIVE POSITION</h2><div id="livePosition" class="empty">no real live position_</div></section>
         <section class="panel"><h2>PAPER POSITION</h2><div id="position" class="empty">no paper position_</div></section>
-        <section class="panel"><h2>SESSION PERFORMANCE (EAT)</h2><div id="sessionPerformance" class="session-list"></div></section>
         <section class="panel"><h2>RECENT TRADES</h2><div id="trades" class="trade-list"></div></section>
         <section class="panel"><h2>LIVE SHADOW INTENTS</h2><div id="shadowIntents" class="trade-list"></div></section>
         <section class="panel"><h2>REAL ACCOUNT ACTIVITY</h2><div id="realActivity" class="trade-list"></div></section>
         <section class="panel"><h2>GATE COUNTERS</h2><div id="counters" class="counter-list"></div></section>
       </aside>
     </main>
+  </div>
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <form id="settingsForm" class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" novalidate>
+      <h3 id="settingsTitle">SETTINGS</h3>
+      <p class="settings-note">Changes apply to the running bot immediately and are saved to .env.</p>
+      <div class="settings-grid">
+        <label>Live stake ($)<input id="setLiveStake" type="number" min="1" step="1" inputmode="decimal"></label>
+        <label>Live daily loss cap ($)<input id="setLiveCap" type="number" min="1" step="1" inputmode="decimal"></label>
+        <label>Pilot trade cap <small id="setPilotUsed"></small><input id="setPilotCap" type="number" min="1" step="1" inputmode="numeric"></label>
+        <label>Paper stake ($)<input id="setPaperStake" type="number" min="1" step="1" inputmode="decimal"></label>
+      </div>
+      <label class="settings-toggle"><input id="setHold" type="checkbox"> Hold every trade to settlement (no stops, no early exits)</label>
+      <fieldset class="settings-windows">
+        <legend>Live trading hours (EAT)</legend>
+        <label class="settings-toggle"><input id="setAnyTime" type="checkbox"> Any time (no schedule)</label>
+        <div class="slot-presets"><button type="button" class="control" data-preset="best">Best 5 windows</button><button type="button" class="control" data-preset="none">Clear</button></div>
+        <div id="slotGrid" class="slot-grid"></div>
+      </fieldset>
+      <fieldset class="settings-windows">
+        <legend>No live trading on these days (EAT)</legend>
+        <div id="dayGrid" class="day-grid"></div>
+      </fieldset>
+      <div id="settingsError" class="settings-error" hidden></div>
+      <div class="modal-actions">
+        <button type="button" id="settingsCancel" class="control">CANCEL</button>
+        <button type="submit" class="control arm">SAVE</button>
+      </div>
+    </form>
+  </div>
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div id="modalFacts" class="kv modal-facts"></div>
+      <div class="modal-actions">
+        <button id="modalCancel" class="control">CANCEL</button>
+        <button id="modalConfirm" class="control"></button>
+      </div>
+    </div>
   </div>
   <script src="/app.js"></script>
 </body>
