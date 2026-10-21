@@ -1,22 +1,11 @@
-import fs from "node:fs";
-import path from "node:path";
-import { Journal } from "./journal.js";
+import { Journal, readJournalRows } from "./journal.js";
 import { officialOutcome } from "./resolution.js";
 import { PaperPortfolio } from "./paperPortfolio.js";
 import { LivePilotLedger } from "./livePilot.js";
 import type { SideName } from "./types.js";
 
-type Row = { ts: string; kind: string; payload: any };
-function rows(): Row[] {
-  if (!fs.existsSync("data")) return [];
-  return fs.readdirSync("data").filter((x: string) => /^shadow-.*\.ndjson$/.test(x)).sort().flatMap((f: string) =>
-    fs.readFileSync(path.join("data", f), "utf8").split(/\r?\n/).filter(Boolean).flatMap((line: string) => {
-      try { return [JSON.parse(line) as Row]; } catch { return []; }
-    }));
-}
-
 async function main() {
-  const all = rows();
+  const all = await readJournalRows(new Set(["official_resolution"]));
   const known = new Map<string, SideName>();
   for (const r of all.filter((r) => r.kind === "official_resolution")) {
     const out = r.payload?.officialOutcome;

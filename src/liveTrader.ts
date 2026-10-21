@@ -27,6 +27,8 @@ function isExplicitFokNotFilled(error: unknown): boolean {
 }
 
 export class LiveTrader {
+  /** Date.now() of the last order sent; background pre-checks fetched before it are discarded. */
+  lastOrderSentAt = 0;
   private client?: SecureClient;
   private signerAddress?: string;
   private walletAddress?: string;
@@ -79,6 +81,7 @@ export class LiveTrader {
 
   async placeBuy(assetId: string, stakeUsd: number, maxPrice: number): Promise<LiveOrderResult> {
     const client = this.requireClient();
+    this.lastOrderSentAt = Date.now();
     try {
       const response = await client.placeMarketOrder({
         assetId,
@@ -132,6 +135,7 @@ export class LiveTrader {
 
   async placeSell(assetId: string, shares: number, minPrice: number): Promise<LiveOrderResult> {
     const client = this.requireClient();
+    this.lastOrderSentAt = Date.now();
     let response: Awaited<ReturnType<SecureClient["placeMarketOrder"]>>;
     try {
       response = await client.placeMarketOrder({
@@ -193,11 +197,19 @@ export class LiveTrader {
   }
 
   async positionShares(assetId: string): Promise<number> {
+    return (await this.positionSharesAll()).get(assetId) ?? 0;
+  }
+
+  /** Shares held per token id (positions with a positive size only). */
+  async positionSharesAll(): Promise<Map<string, number>> {
     const client = this.requireClient();
     const page = await client.listPositions({ user: client.account.wallet }).firstPage();
-    const p = page.items.find((x: any) => String(x.assetId) === assetId);
-    const shares = Number((p as any)?.currentSize ?? 0);
-    return Number.isFinite(shares) && shares > 0 ? shares : 0;
+    const out = new Map<string, number>();
+    for (const x of page.items as any[]) {
+      const shares = Number(x?.currentSize ?? 0);
+      if (Number.isFinite(shares) && shares > 0) out.set(String(x.assetId), shares);
+    }
+    return out;
   }
 
   async redeem(conditionId: string): Promise<string | undefined> {

@@ -1,5 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
+import { journalFiles, journalLines } from "./journal.js";
 import { PaperPortfolio } from "./paperPortfolio.js";
 import { LivePilotLedger } from "./livePilot.js";
 import {
@@ -9,23 +8,6 @@ import {
   type PerformanceTrade,
 } from "./sessionAnalytics.js";
 import type { SessionPerformanceRow } from "./types.js";
-
-type Row = { ts: string; kind: string; payload: any };
-
-function rows(): Row[] {
-  if (!fs.existsSync("data")) return [];
-  return fs.readdirSync("data")
-    .filter((name) => /^shadow-.*\.ndjson$/.test(name))
-    .sort()
-    .flatMap((name) =>
-      fs.readFileSync(path.join("data", name), "utf8")
-        .split(/\r?\n/)
-        .filter(Boolean)
-        .flatMap((line) => {
-          try { return [JSON.parse(line) as Row]; } catch { return []; }
-        }),
-    );
-}
 
 function money(value: number): string {
   const sign = value < 0 ? "-$" : "$";
@@ -74,8 +56,22 @@ function printPerformance(title: string, data: SessionPerformanceRow[]): void {
   }
 }
 
-function main(): void {
-  const all = rows();
+async function main(): Promise<void> {
+  // Streamed: the journals are GBs per day, so only what the report needs is kept.
+  const shadowIntents: any[] = [];
+  const gates = new Map<string, number>();
+  for (const f of journalFiles()) {
+    for await (const line of journalLines(f)) {
+      const isTick = line.includes('"kind":"sammy_tick"');
+      if (!isTick && !line.includes('"kind":"live_shadow_intent"')) continue;
+      let r: any;
+      try { r = JSON.parse(line); } catch { continue; }
+      if (isTick) {
+        const gate = Number(r.payload?.version) >= 7 ? String(r.payload?.decision?.gate ?? "") : "";
+        if (gate) gates.set(gate, (gates.get(gate) ?? 0) + 1);
+      } else if (Number(r.payload?.version) >= 8) shadowIntents.push(r);
+    }
+  }
   const portfolio = new PaperPortfolio();
   const live = new LivePilotLedger();
   const positions = portfolio.positions;
@@ -89,13 +85,6 @@ function main(): void {
   const premature = done.filter((p) => p.exitEvaluation === "PREMATURE_EXIT");
   const savedUsd = saved.reduce((sum, p) => sum + Math.max(0, p.exitVsHoldUsd ?? 0), 0);
   const givenUpUsd = premature.reduce((sum, p) => sum + Math.max(0, -(p.exitVsHoldUsd ?? 0)), 0);
-  const shadowIntents = all.filter((r) => r.kind === "live_shadow_intent" && Number(r.payload?.version) >= 8);
-  const decisions = all.filter((r) => r.kind === "sammy_tick" && Number(r.payload?.version) >= 7);
-  const gates = new Map<string, number>();
-  for (const row of decisions) {
-    const gate = String(row.payload?.decision?.gate ?? "");
-    if (gate) gates.set(gate, (gates.get(gate) ?? 0) + 1);
-  }
 
   const ls = live.state;
   const livePositions = live.allPositions();
@@ -159,4 +148,4 @@ function main(): void {
   }
 }
 
-main();
+main().catch((e) => { console.error(e); process.exit(1); });

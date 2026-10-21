@@ -1,4 +1,5 @@
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
+import { alerts } from "./alerts.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -96,9 +97,18 @@ server.listen(config.dashboardPort, config.dashboardHost, () => console.log(`[ui
 
 engine.start().catch((err) => {
   console.error(err);
+  alerts.send(`💥 Engine stopped: ${err instanceof Error ? err.message : String(err)}. Restart the bot.`);
   store.log({ action: "FATAL", reason: err instanceof Error ? err.message : String(err), gate: "engine" });
   store.patch({ running: false });
 });
 
-process.on("SIGINT", () => { engine.stop(); server.close(() => process.exit(0)); });
+// A crash still ends the process as before, but tries to tell the phone first.
+for (const ev of ["uncaughtException", "unhandledRejection"] as const) {
+  process.on(ev, (err: unknown) => {
+    console.error(`[${ev}]`, err);
+    alerts.send(`💥 Bot crashed (${ev}): ${err instanceof Error ? err.message : String(err)}. Restart it.`);
+    void alerts.flush(4_000).finally(() => process.exit(1));
+  });
+}
+process.on("SIGINT", () => { alerts.send("⏹ Stopped (Ctrl+C)."); engine.stop(); void alerts.flush(2_000).finally(() => server.close(() => process.exit(0))); });
 process.on("SIGTERM", () => { engine.stop(); server.close(() => process.exit(0)); });

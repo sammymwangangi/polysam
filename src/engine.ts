@@ -3,7 +3,9 @@ import { LiveAccountMonitor } from "./liveAccount.js";
 import { discoverEth5m } from "./discovery.js";
 import { ClobMarketFeed } from "./clobMarket.js";
 import { EthReferenceFeed } from "./rtds.js";
-import { Journal } from "./journal.js";
+import { Journal, cleanUpJournals } from "./journal.js";
+import { NewsCalendar } from "./newsCalendar.js";
+import { alerts } from "./alerts.js";
 import { config } from "./config.js";
 import { buildChartBrain, decideSammy, exitStructureScore } from "./sammyStrategy.js";
 import { simulateTakerBuy, simulateTakerSell } from "./execution.js";
@@ -23,6 +25,10 @@ import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, Ma
 
 function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
 function cents(v?: number) { return v == null ? "--" : `${(v * 100).toFixed(1)}c`; }
+function usd(v: number) { return `${v < 0 ? "-" : "+"}$${Math.abs(v).toFixed(2)}`; }
+/** "22:00" EAT start time of a 5-minute market from its slug. */
+function marketEat(slug: string) { const s = Number(slug.split("-").pop()); return Number.isFinite(s) ? new Date(s * 1000 + 3 * 3600e3).toISOString().slice(11, 16) : slug; }
+const eatNow = () => new Date(Date.now() + 3 * 3600e3).toISOString();
 function positionId(market: string, side: SideName): string { return `${market}:${side}:${Date.now()}`; }
 async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms))]);
@@ -100,6 +106,23 @@ function exitSignal(
   return { requiredTicks: 0 };
 }
 
+/** Lets the market loop sleep until its next tick but wake early on a relevant quote. A wake that arrives
+ * while the loop is busy is remembered, so the next wait returns at once. */
+class Waker {
+  private resolve?: () => void;
+  private pending = false;
+  wake(): void {
+    if (this.resolve) { const r = this.resolve; this.resolve = undefined; r(); } else this.pending = true;
+  }
+  wait(ms: number): Promise<void> {
+    if (this.pending || ms <= 0) { this.pending = false; return Promise.resolve(); }
+    return new Promise((done) => {
+      const t = setTimeout(() => { this.resolve = undefined; done(); }, ms);
+      this.resolve = () => { clearTimeout(t); done(); };
+    });
+  }
+}
+
 export class SammyEngine {
   private journal = new Journal();
   private portfolio = new PaperPortfolio();
@@ -109,6 +132,7 @@ export class SammyEngine {
   private liveAccount = new LiveAccountMonitor();
   private livePilot = new LivePilotLedger();
   private liveTrader = config.realAccountMode === "live" ? new LiveTrader() : undefined;
+  private news = new NewsCalendar();
   private clock = new PolymarketClock();
   private ref = new EthReferenceFeed((kind, payload) => {
     this.journal.write(kind, { version: 9, ...payload });
@@ -127,6 +151,8 @@ export class SammyEngine {
   private fastStopRetryAt = { live: 0, paper: 0 };
   // Markets where a paper or live position was already exited; no re-entry there (see noReentryAfterExit).
   private exitedMarkets = new Set<string>();
+  // Background copies of the slow live pre-checks (see livePrewarmLoop). Times are when the request was sent.
+  private liveWarm = { openOrders: undefined as number | undefined, shares: undefined as Map<string, number> | undefined, fetchedAt: 0, attemptAt: 0, inFlight: false };
   // Paper exits per market: an open live position on the same side follows them so LIVE mirrors PAPER.
   private paperExits = new Map<string, { side: SideName; reason: string; gate: string }>();
 
@@ -180,6 +206,15 @@ export class SammyEngine {
 
     this.ref.connect();
     this.publishPortfolio();
+    this.news.start();
+    this.store.onLog((row) => this.alertFromLog(row));
+    void this.alertWatchLoop();
+    if (config.realAccountMode === "live" && config.livePrewarm) void this.livePrewarmLoop();
+    void this.logCleanupLoop();
+    if (alerts.enabled) console.log(`[alerts] Telegram alerts on as "${alerts.name}"`);
+    alerts.send(config.realAccountMode === "live"
+      ? `▶️ Started. LIVE is DISARMED: press ARM LIVE on the dashboard. Windows ${config.liveWindowsEat.map((w) => w.label).join(", ") || "any time"}.`
+      : "▶️ Started (paper only).");
     void this.timeSyncLoop();
     void this.resolutionLoop();
     void this.realAccountLoop();
@@ -357,12 +392,30 @@ export class SammyEngine {
     let liveExitCandidateKey = "";
     let lastDecisionKey = "";
     let entryBlockWarned = false;
+    let candidateSince = 0;
+    let candidateConfirmMs = 0;
+    let lastFullTickAt = 0;
+    const waker = new Waker();
+    const entryWindowStart = config.earlyLockEnabled ? config.earlyLockMaxSecondsRemaining : config.maxSecondsRemaining;
+    if (config.eventDrivenEntry) {
+      // Only quotes that could start or complete an entry wake the loop; prices parked at 99c stay quiet.
+      book.onPrice = (side) => {
+        const rem = market.endSec - this.clock.nowSec();
+        if (rem > entryWindowStart || rem < config.minSecondsRemaining || this.portfolio.openPosition?.market === market.slug) return;
+        const ask = book.quotes[side].ask;
+        if (candidateSince || (ask != null && ask >= config.entryMinPrice - 0.02 && ask <= config.entryMaxPrice + 0.01)) waker.wake();
+      };
+    }
 
     this.journal.write("market_start", { version: 9, ...market });
     this.store.patch({ market, remainingSeconds: market.endSec - this.clock.nowSec(), timeSync: this.clock.status });
 
     while (!this.stopped) {
       const loopStart = Date.now();
+      // Housekeeping (LLM, exits, dashboard, journal, counters) keeps its 1s rhythm; event-driven passes in
+      // between only re-evaluate the entry decision.
+      const fullTick = loopStart - lastFullTickAt >= 950;
+      if (fullTick) lastFullTickAt = loopStart;
       const nowMs = this.clock.nowMs();
       const nowSec = nowMs / 1000;
       const remaining = Math.max(0, market.endSec - nowSec);
@@ -396,7 +449,7 @@ export class SammyEngine {
         || this.portfolio.openPosition?.market === market.slug
         || this.livePilot.openPosition?.market === market.slug;
       if (brain) {
-        if (llmUseful) this.llm.maybeAnalyze(market, remaining, brain, book.quotes);
+        if (llmUseful && fullTick) this.llm.maybeAnalyze(market, remaining, brain, book.quotes);
         brain = buildChartBrain(rawHist, latestTwap?.value, openTick?.value, remaining, this.llm.opinion);
       }
 
@@ -410,7 +463,7 @@ export class SammyEngine {
 
       // Real position management is independent from paper state and remains active even when PAUSED/DISARMED/KILLED.
       const liveOpen = this.livePilot.openPosition;
-      if (liveOpen && liveOpen.market === market.slug) {
+      if (fullTick && liveOpen && liveOpen.market === market.slug) {
         this.refreshLiveSharesCache(liveOpen);
         const liveBid = book.quotes[liveOpen.side].bid;
         this.livePilot.updateMark(liveBid);
@@ -433,6 +486,7 @@ export class SammyEngine {
 
       const openPosition = this.portfolio.openPosition;
       if (openPosition && openPosition.market === market.slug) {
+        if (!fullTick) { /* exits keep their 1s confirmation rhythm */ } else {
         const bid = book.quotes[openPosition.side].bid;
         this.portfolio.markToMarket(bid);
         const sig = exitSignal(openPosition.side, openPosition.openedAt, openPosition.stakeUsd, config.paperStopLossUsd, this.portfolio.openPosition?.currentValueUsd, brain, nowMs);
@@ -444,15 +498,28 @@ export class SammyEngine {
             exitCount = 0; exitCandidateKey = "";
           }
         } else { exitCount = 0; exitCandidateKey = ""; }
+        }
       } else if (!openPosition && decision.action.startsWith("PAPER_BUY") && this.portfolio.canEnter()) {
-        if (candidateAction === decision.action) candidateCount += 1;
-        else { candidateAction = decision.action; candidateCount = 1; }
         const requiredConfirmTicks = decision.gate === "early_lock_candidate" ? config.earlyLockConfirmTicks : config.confirmTicks;
-        if (candidateCount < requiredConfirmTicks) {
+        if (candidateAction === decision.action) candidateCount += 1;
+        else { candidateAction = decision.action; candidateCount = 1; candidateSince = Date.now(); candidateConfirmMs = (requiredConfirmTicks - 1) * 1000; }
+        // Event-driven: the setup must hold for the same (ticks - 1) seconds as before, counted from first sight.
+        const heldMs = Date.now() - candidateSince;
+        const confirmed = config.eventDrivenEntry ? heldMs >= candidateConfirmMs - 50 : candidateCount >= requiredConfirmTicks;
+        if (!confirmed) {
           const label = decision.gate === "early_lock_candidate" ? "EARLY LOCK" : "late";
-          decision = { ...decision, action: "WAIT", confirmations: candidateCount, reason: `confirming ${label} ${decision.side} setup ${candidateCount}/${requiredConfirmTicks}`, gate: decision.gate === "early_lock_candidate" ? "early_lock_confirmation" : "confirmation" };
+          const progress = config.eventDrivenEntry ? `${(heldMs / 1000).toFixed(1)}s/${(candidateConfirmMs / 1000).toFixed(1)}s` : `${candidateCount}/${requiredConfirmTicks}`;
+          decision = { ...decision, action: "WAIT", confirmations: candidateCount, reason: `confirming ${label} ${decision.side} setup ${progress}`, gate: decision.gate === "early_lock_candidate" ? "early_lock_confirmation" : "confirmation" };
         } else {
           const side = decision.side!;
+          const signalAt = Date.now();
+          // Live runs its own full preflight at its own stake, in parallel with the paper check. Waiting for paper
+          // first cost ~0.5s, and a paper depth reject at the larger paper stake used to stop live from trying at all.
+          const liveAttemptAt = new Date().toISOString();
+          const livePositionBefore = this.livePilot.openPosition?.id;
+          const liveTask = config.realAccountMode === "live"
+            ? this.tryLiveBuy(market, side, remaining, decision, book, signalAt).catch((err) => console.error("[live] entry attempt failed", err))
+            : undefined;
           const exec = await simulateTakerBuy(market, side, config.stakeUsd, decision.ask);
           if (exec.executable) {
             const position: PaperPosition = {
@@ -464,6 +531,7 @@ export class SammyEngine {
               entryMode: decision.gate === "early_lock_candidate" ? "early_lock" : "normal_late",
               chartBrain: structuredClone(brain!), llmOpinion: this.llm.opinion, status: "OPEN", currentBid: book.quotes[side].bid,
               volGuard: this.volGuardTag(),
+              newsBlackout: this.news.check(this.clock.nowMs()).reason,
             };
             this.portfolio.enter(position);
             this.journal.write("paper_entry", { version: 9, ...position, execution: exec });
@@ -478,9 +546,8 @@ export class SammyEngine {
             }
             this.store.log({ market: market.slug, remaining, side, ask: exec.averageFillPrice, action: `BUY_${side.toUpperCase()}`, reason: `${decision.reason}; score ${(decision.score ?? 0).toFixed(2)}; safety ${brain?.safetyRatio?.toFixed(2) ?? "n/a"}x`, gate: "paper_entry" });
             console.log(`>>> PAPER BUY ${side} | avg ${cents(exec.averageFillPrice)} | effective ${cents(exec.effectivePricePerNetShare)} | ${exec.netShares.toFixed(3)} shares <<<`);
-            if (config.realAccountMode === "live") {
-              const liveAttemptAt = new Date().toISOString();
-              await this.tryLiveBuy(market, side, remaining, decision, book);
+            if (liveTask) {
+              await liveTask;
               const lp = this.livePilot.state;
               if (lp.openPosition?.market !== market.slug) {
                 const orderError = lp.lastOrderError && lp.lastOrderAt && lp.lastOrderAt >= liveAttemptAt ? lp.lastOrderError : undefined;
@@ -492,9 +559,19 @@ export class SammyEngine {
           } else {
             this.store.count(`entry_reject_${exec.rejectCategory ?? "unknown"}`);
             this.store.log({ market: market.slug, remaining, side, ask: decision.ask, action: "ENTRY_REJECT", reason: exec.reason ?? "execution validation rejected", gate: exec.rejectCategory });
+            if (liveTask) await liveTask;
+            const liveNow = this.livePilot.openPosition;
+            const liveEntered = Boolean(liveNow && liveNow.market === market.slug && liveNow.id !== livePositionBefore);
+            this.journal.write("paper_entry_reject", { version: 9, market: market.slug, side, ask: decision.ask, remaining, score: decision.score, category: exec.rejectCategory, reason: exec.reason, liveEntered });
+            if (liveEntered) {
+              this.store.count("live_only_entry");
+              this.store.log({ market: market.slug, remaining, side, action: "LIVE_ONLY_ENTRY", reason: `paper rejected at $${config.stakeUsd} (${exec.reason ?? exec.rejectCategory}); live entered at its own $${config.liveStakeUsd} stake`, gate: "live_order" });
+              this.publishPortfolio();
+            }
           }
           candidateAction = undefined;
           candidateCount = 0;
+          candidateSince = 0;
         }
       } else {
         // Surface blocked setups instead of dropping them silently (live entries ride on paper entries).
@@ -504,9 +581,17 @@ export class SammyEngine {
           entryBlockWarned = true;
           decision = { ...decision, action: "WAIT", reason: `${decision.side} setup blocked: ${blockedReason}`, gate: "paper_risk" };
         }
-        if (decision.action !== candidateAction && candidateCount > 0) this.store.count("confirmation_reset");
-        candidateAction = undefined;
-        candidateCount = 0;
+        // Event-driven passes between the 1s checks ignore a brief dip, as the old 2-tick rule never saw it;
+        // a 1s check (or the confirmation moment itself) that misses the setup still resets it.
+        const confirmDue = candidateSince > 0 && Date.now() >= candidateSince + candidateConfirmMs - 50;
+        if (config.eventDrivenEntry && !fullTick && !confirmDue && candidateCount > 0 && decision.gate !== "paused") {
+          this.store.count("confirmation_dip_ignored");
+        } else {
+          if (decision.action !== candidateAction && candidateCount > 0) this.store.count("confirmation_reset");
+          candidateAction = undefined;
+          candidateCount = 0;
+          candidateSince = 0;
+        }
       }
 
       const decisionKey = `${decision.action}:${decision.gate}:${decision.side ?? ""}:${Math.round(remaining)}`;
@@ -514,8 +599,9 @@ export class SammyEngine {
         this.store.log({ market: market.slug, remaining, side: decision.side, ask: decision.ask, action: decision.action, reason: decision.reason, gate: decision.gate });
         lastDecisionKey = decisionKey;
       }
-      if (decision.gate) this.store.count(decision.gate);
+      if (decision.gate && fullTick) this.store.count(decision.gate);
 
+      if (fullTick) {
       this.publishPortfolio();
       const diag = this.ref.diagnostics;
       this.store.patch({
@@ -543,6 +629,7 @@ export class SammyEngine {
         quotes: book.quotes, brain, llmOpinion: this.llm.opinion, decision,
         openPosition: this.portfolio.openPosition, livePosition: this.livePilot.openPosition,
       });
+      }
 
       if (nowSec >= market.endSec + 2) {
         const p = this.portfolio.openPosition;
@@ -566,7 +653,15 @@ export class SammyEngine {
         return;
       }
 
-      await sleep(Math.max(50, 1000 - (Date.now() - loopStart)));
+      if (config.eventDrivenEntry) {
+        const gap = 200 - (Date.now() - loopStart); // at most ~5 passes per second
+        if (gap > 0) await sleep(gap);
+        const untilFull = 1000 - (Date.now() - lastFullTickAt);
+        const untilConfirm = candidateSince ? candidateSince + candidateConfirmMs - Date.now() : Infinity;
+        await waker.wait(Math.min(untilFull, untilConfirm));
+      } else {
+        await sleep(Math.max(50, 1000 - (Date.now() - loopStart)));
+      }
     }
   }
 
@@ -599,7 +694,7 @@ export class SammyEngine {
     this.store.log({ market: slug, remaining, side, action: "VOL_GUARD", reason: `log only: ETH moved ${tag.move60mPct!.toFixed(2)}% ($${tag.move60mUsd!.toFixed(2)}) in 60m > ${tag.maxPct}%; the guard would have skipped this ${ledger} entry`, gate: "vol_guard" });
   }
 
-  private async tryLiveBuy(market: MarketInfo, side: SideName, remaining: number, decision: SammyDecision, book: ClobMarketFeed): Promise<void> {
+  private async tryLiveBuy(market: MarketInfo, side: SideName, remaining: number, decision: SammyDecision, book: ClobMarketFeed, signalAt = Date.now()): Promise<void> {
     if (!this.liveTrader) return;
     const state = this.livePilot.state;
     const reasons: string[] = [];
@@ -611,6 +706,8 @@ export class SammyEngine {
     if (!this.clock.status.healthy) reasons.push("Polymarket clock sync unhealthy");
     const pause = livePauseReason(this.clock.nowMs());
     if (pause) reasons.push(pause);
+    const news = this.news.check(this.clock.nowMs());
+    if (news.blocked) reasons.push(news.reason!);
     const window = liveWindowStatus(this.clock.nowMs(), config.liveWindowsEat, config.liveSkipDaysEat);
     if (!window.open) reasons.push(window.skippedDay
       ? `live off on ${window.skippedDay} (LIVE_SKIP_DAYS_EAT; next ${window.next} EAT)`
@@ -627,6 +724,9 @@ export class SammyEngine {
     }
 
     const tokenId = side === "Up" ? market.upTokenId : market.downTokenId;
+    // Live may pay a little above the paper band when the ask ticks up between signal and order.
+    const liveMaxPrice = Math.min(0.99, config.entryMaxPrice + config.liveMaxPriceToleranceCents / 100);
+    const liveBand = { min: config.entryMinPrice, max: liveMaxPrice };
     // An ask that dropped since the signal means the price is collapsing under us, not a discount.
     const maxEntryDrop = config.liveMaxEntryDropCents / 100;
     const entryDropReason = (ask: number | undefined, source: string): string | undefined => {
@@ -634,16 +734,22 @@ export class SammyEngine {
       return `${source} ask fell ${((decision.ask - ask) * 100).toFixed(1)}c since the signal (${cents(decision.ask)} -> ${cents(ask)}); price moving against ${side}`;
     };
     try {
-      const accountPromise = (this.liveAccount.snapshot.syncAgeMs ?? Infinity) < Math.max(2_000, config.realAccountPollSeconds * 1000)
-        ? Promise.resolve(this.liveAccount.snapshot)
-        : this.liveAccount.sync();
+      const accountCached = (this.liveAccount.snapshot.syncAgeMs ?? Infinity) < Math.max(2_000, config.realAccountPollSeconds * 1000);
+      const accountPromise = accountCached ? Promise.resolve(this.liveAccount.snapshot) : this.liveAccount.sync();
+      const warm = this.liveWarm;
+      const warmOk = config.livePrewarm && warm.fetchedAt > this.liveTrader.lastOrderSentAt && Date.now() - warm.fetchedAt <= config.livePrewarmMaxAgeMs;
+      const ordersCached = warmOk && warm.openOrders != null;
+      const sharesCached = warmOk && warm.shares != null;
+      const preflightStartedAt = Date.now();
       const [account, exec, sdkPrice, openOrders, existingShares] = await withTimeout(Promise.all([
         accountPromise,
-        simulateTakerBuy(market, side, config.liveStakeUsd),
+        simulateTakerBuy(market, side, config.liveStakeUsd, undefined, liveBand),
         this.liveTrader.estimateBuyPrice(tokenId, config.liveStakeUsd),
-        this.liveTrader.openOrderCount(),
-        this.liveTrader.positionShares(tokenId),
+        ordersCached ? Promise.resolve(warm.openOrders!) : this.liveTrader.openOrderCount(),
+        sharesCached ? Promise.resolve(warm.shares!.get(tokenId) ?? 0) : this.liveTrader.positionShares(tokenId),
       ]), config.executionTimeoutMs, "live preflight");
+      const preflightMs = Date.now() - preflightStartedAt;
+      const preflightCached = { account: accountCached, orders: ordersCached, shares: sharesCached };
       this.store.setRealAccount(account);
       if (!account.connected) reasons.push(`account sync failed: ${account.error ?? "unknown"}`);
       if (account.geoblock?.blocked !== false) reasons.push("geoblock is blocked or unknown");
@@ -655,7 +761,7 @@ export class SammyEngine {
       if (!exec.executable) reasons.push(`live depth validation: ${exec.reason ?? "rejected"}`);
       const slippage = config.liveMaxSlippageCents / 100;
       if (exec.executable && Math.abs(sdkPrice - exec.highestAskUsed) > slippage + 1e-9) reasons.push(`SDK/REST worst-fill disagreement ${(Math.abs(sdkPrice - exec.highestAskUsed) * 100).toFixed(1)}c > ${config.liveMaxSlippageCents.toFixed(1)}c`);
-      if (sdkPrice > config.entryMaxPrice + 1e-9) reasons.push(`SDK FOK estimate ${(sdkPrice * 100).toFixed(1)}c > SAMMY max ${(config.entryMaxPrice * 100).toFixed(0)}c`);
+      if (sdkPrice > liveMaxPrice + 1e-9) reasons.push(`SDK FOK estimate ${(sdkPrice * 100).toFixed(1)}c > live max ${(liveMaxPrice * 100).toFixed(0)}c`);
       const preflightDrop = entryDropReason(exec.executable ? exec.topAsk : undefined, "REST");
       if (preflightDrop) reasons.push(preflightDrop);
 
@@ -685,11 +791,13 @@ export class SammyEngine {
         this.store.log({ market: market.slug, remaining, side, action: "LIVE_BLOCK", reason: wsDrop, gate: "live_entry_drop" });
         return;
       }
-      const maxPrice = Math.min(config.entryMaxPrice, Math.max(exec.highestAskUsed, sdkPrice) + slippage);
+      const maxPrice = Math.min(liveMaxPrice, Math.max(exec.highestAskUsed, sdkPrice) + slippage);
       this.setLiveRisk(true, [`fresh depth OK`, `cash OK`, `geo clear`, `no open order/position`, `maxPrice ${(maxPrice * 100).toFixed(1)}c`]);
 
       let liveExec = exec;
+      const orderSentAt = Date.now();
       let result = await this.liveTrader.placeBuy(tokenId, config.liveStakeUsd, maxPrice);
+      const orderMs = Date.now() - orderSentAt;
       const retryStartedAt = Date.now();
       let retryAttempts = 0;
 
@@ -722,7 +830,7 @@ export class SammyEngine {
         }
 
         const [retryExec, retrySdkPrice, retryOpenOrders, retryExistingShares] = await withTimeout(Promise.all([
-          simulateTakerBuy(market, side, config.liveStakeUsd),
+          simulateTakerBuy(market, side, config.liveStakeUsd, undefined, liveBand),
           this.liveTrader.estimateBuyPrice(tokenId, config.liveStakeUsd),
           this.liveTrader.openOrderCount(),
           this.liveTrader.positionShares(tokenId),
@@ -740,8 +848,8 @@ export class SammyEngine {
         ) {
           retryReasons.push(`SDK/REST worst-fill disagreement ${(Math.abs(retrySdkPrice - retryExec.highestAskUsed) * 100).toFixed(1)}c > ${config.liveMaxSlippageCents.toFixed(1)}c`);
         }
-        if (retrySdkPrice > config.entryMaxPrice + 1e-9) {
-          retryReasons.push(`SDK FOK estimate ${(retrySdkPrice * 100).toFixed(1)}c > SAMMY max ${(config.entryMaxPrice * 100).toFixed(0)}c`);
+        if (retrySdkPrice > liveMaxPrice + 1e-9) {
+          retryReasons.push(`SDK FOK estimate ${(retrySdkPrice * 100).toFixed(1)}c > live max ${(liveMaxPrice * 100).toFixed(0)}c`);
         }
         const retryDrop = entryDropReason(book.quotes[side].ask, "WS") ?? entryDropReason(retryExec.executable ? retryExec.topAsk : undefined, "REST");
         if (retryDrop) retryReasons.push(retryDrop);
@@ -755,7 +863,7 @@ export class SammyEngine {
         if (Date.now() - retryStartedAt > config.liveFokRetryMaxTotalMs) break;
 
         const retryMaxPrice = Math.min(
-          config.entryMaxPrice,
+          liveMaxPrice,
           Math.max(retryExec.highestAskUsed, retrySdkPrice) + slippage,
         );
 
@@ -817,10 +925,11 @@ export class SammyEngine {
         orderId: result.orderId, orderStatus: result.status, status: "OPEN",
         currentBid: book.quotes[side].bid,
       });
-      this.journal.write("live_entry", { version: 9, market: market.slug, conditionId: market.conditionId, side, remaining, tokenId, requestedStakeUsd: config.liveStakeUsd, actualSpendUsd: actualSpend, clobMakingAmountUsd, actualShares, entryPrice, orderId: result.orderId, orderStatus: result.status, risk: this.livePilot.state.lastRiskCheck, volGuard: this.volGuardTag() });
+      this.journal.write("live_entry", { version: 9, market: market.slug, conditionId: market.conditionId, side, remaining, tokenId, requestedStakeUsd: config.liveStakeUsd, actualSpendUsd: actualSpend, clobMakingAmountUsd, actualShares, entryPrice, orderId: result.orderId, orderStatus: result.status, risk: this.livePilot.state.lastRiskCheck, volGuard: this.volGuardTag(), signalToOrderMs: orderSentAt - signalAt, orderMs, preflightMs, preflightCached });
       this.logVolGuard(market.slug, remaining, side, "live", this.volGuardTag());
       this.store.log({ market: market.slug, remaining, side, ask: entryPrice, action: `LIVE_BUY_${side.toUpperCase()}`, reason: `REAL FOK matched $${actualSpend.toFixed(2)} -> ${actualShares.toFixed(4)} shares @ ${cents(entryPrice)}; ${decision.reason}`, gate: "live_order" });
       console.log(`>>> REAL BUY ${side} | $${actualSpend.toFixed(2)} | ${actualShares.toFixed(4)} shares | ${cents(entryPrice)} | order ${result.orderId} <<<`);
+      if (config.alertLiveEntries) alerts.send(`🟢 LIVE BUY ${side} $${actualSpend.toFixed(2)} @ ${cents(entryPrice)} · market ${marketEat(market.slug)} EAT · ${remaining.toFixed(0)}s left`);
       // The book can still collapse in the ~0.5s between the last check and the match; flag it for review.
       const fillDrop = entryDropReason(entryPrice, "fill");
       if (fillDrop) {
@@ -1060,6 +1169,181 @@ export class SammyEngine {
     }
   }
 
+  /**
+   * While LIVE is armed, inside a live window, with no live position and the current market at (or 15s before)
+   * its entry window, refreshes open orders and positions every LIVE_PREWARM_INTERVAL_MS and keeps the account
+   * snapshot under ~10s old. A signal then only waits for the order-book checks. Failures are ignored: the
+   * signal path fetches anything missing or stale itself.
+   */
+  private async livePrewarmLoop(): Promise<void> {
+    while (!this.stopped) {
+      await sleep(250);
+      const trader = this.liveTrader, m = this.currentMarket, w = this.liveWarm;
+      if (!trader?.connected || !m || w.inFlight || Date.now() - w.attemptAt < config.livePrewarmIntervalMs) continue;
+      const lp = this.livePilot.state;
+      if (!lp.armed || lp.killSwitch || lp.openPosition) continue;
+      const now = this.clock.nowMs(), remaining = m.endSec - now / 1000;
+      const opensAt = config.earlyLockEnabled ? config.earlyLockMaxSecondsRemaining : config.maxSecondsRemaining;
+      if (remaining > opensAt + 15 || remaining < config.minSecondsRemaining) continue;
+      if (!liveWindowStatus(now, config.liveWindowsEat, config.liveSkipDaysEat).open || this.news.check(now).blocked) continue;
+      w.inFlight = true;
+      const sentAt = Date.now();
+      w.attemptAt = sentAt;
+      try {
+        const accountOld = (this.liveAccount.snapshot.syncAgeMs ?? Infinity) > 10_000;
+        const [orders, shares] = await withTimeout(Promise.all([
+          trader.openOrderCount(),
+          trader.positionSharesAll(),
+          accountOld ? this.liveAccount.sync().then((a) => this.store.setRealAccount(a)) : undefined,
+        ]), config.executionTimeoutMs, "live prewarm");
+        if (sentAt > trader.lastOrderSentAt) { w.openOrders = orders; w.shares = shares; w.fetchedAt = sentAt; }
+        this.store.count("live_prewarm");
+      } catch {
+        this.store.count("live_prewarm_error");
+        w.fetchedAt = 0; // never use an older copy after a failed refresh; the signal path fetches fresh
+      } finally {
+        w.inFlight = false;
+      }
+    }
+  }
+
+  /** Phone alerts for problems that show up in the decision log. Routine skips and FOK misses stay quiet. */
+  private alertFromLog(row: { action: string; reason: string; market?: string }): void {
+    const key = (k: string) => `${k}:${row.reason.slice(0, 60)}`;
+    switch (row.action) {
+      case "ERROR": case "FATAL": alerts.send(`⚠️ Engine error: ${row.reason}`, { key: key("err") }); break;
+      case "LIVE_ERROR": alerts.send(`⚠️ Live order error: ${row.reason}`, { key: key("live_err") }); break;
+      case "LIVE_BUY_REJECT": if (!/FOK not filled/.test(row.reason)) alerts.send(`⚠️ Live buy rejected: ${row.reason}`, { key: key("buy_rej") }); break;
+      case "LIVE_EXIT_ERROR": case "LIVE_SELL_REJECT": alerts.send(`⚠️ Live sell problem: ${row.reason}`, { key: key("sell") }); break;
+      case "REDEEM_WAIT": alerts.send(`💰 Auto-redeem failed (${row.market ? marketEat(row.market) + " EAT" : "market"}): redeem it manually on Polymarket. ${row.reason}`, { key: `redeem:${row.market}`, minIntervalMs: 6 * 3600e3 }); break;
+      case "LIVE_FILL_WARN": alerts.send(`⚠️ ${row.reason}`, { key: key("fill") }); break;
+    }
+  }
+
+  /** Every 5s: publishes news status and alerts on state changes (kill switch, caps, dead keys, feeds, disarmed in a window). */
+  private async alertWatchLoop(): Promise<void> {
+    const live = config.realAccountMode === "live";
+    const st = { kill: this.livePilot.state.killSwitch, cap: false, pilot: false, acctBadSince: 0, acctAlerted: false,
+      feedBadSince: 0, feedAlerted: false, clockBadSince: 0, clockAlerted: false, blackout: "", disarmedSince: 0, disarmedKey: "", summaryDay: "" };
+    if (live && st.kill) alerts.send("🛑 Started with the LIVE kill switch ON: reset it on the dashboard before arming.");
+    while (!this.stopped) {
+      try {
+        const now = this.clock.nowMs();
+        const lp = this.livePilot.state;
+        this.store.patch({ news: this.news.status(now), alertsEnabled: alerts.enabled });
+        const window = liveWindowStatus(now, config.liveWindowsEat, config.liveSkipDaysEat);
+
+        // News blackout: always journaled; a phone alert only when it is actually blocking a live window.
+        const news = this.news.check(now);
+        const bKey = news.blackout ? `${news.blackout.title}|${news.blackout.atMs}` : "";
+        if (bKey && bKey !== st.blackout) {
+          this.journal.write("news_blackout", { version: 9, ...news.blackout, reason: news.reason });
+          this.store.log({ action: "NEWS_BLACKOUT", reason: news.reason!, gate: "news" });
+          if (live && window.open) alerts.send(`📰 ${news.reason}. Live entries paused; paper keeps trading.`);
+        }
+        st.blackout = bKey;
+        if (this.news.isStale(now)) {
+          const err = this.news.status(now).lastFetchError;
+          alerts.send(`📰 Economic calendar not updated for over a day${err ? ` (${err})` : ""}; news blackouts may be missing.`, { key: "calendar", minIntervalMs: 12 * 3600e3 });
+        }
+
+        if (live) {
+          if (lp.killSwitch && !st.kill) alerts.send(`🛑 LIVE KILL SWITCH ON${lp.lastOrderError ? `: ${lp.lastOrderError}` : ""}. Live entries blocked until you reset it.`);
+          st.kill = lp.killSwitch;
+          const cap = lp.dailyRealizedPnlUsd <= -config.liveMaxDailyLossUsd;
+          if (cap && !st.cap) alerts.send(`⛔ Daily live loss cap reached: ${usd(lp.dailyRealizedPnlUsd)} (cap -$${config.liveMaxDailyLossUsd}). No more live entries today.`);
+          st.cap = cap;
+          const pilot = lp.startedPilotTrades >= config.livePilotMaxTrades;
+          if (pilot && !st.pilot) alerts.send(`⛔ Pilot trade cap reached (${config.livePilotMaxTrades}). Raise it in SETTINGS to keep trading live.`);
+          st.pilot = pilot;
+
+          const acct = this.store.snapshot().realAccount;
+          if (acct && !acct.connected) {
+            st.acctBadSince ||= now;
+            if (!st.acctAlerted && now - st.acctBadSince > 60_000) { alerts.send(`🔌 Polymarket account sync failing: ${acct.error ?? "unknown"}. Live can't trade until it recovers.`); st.acctAlerted = true; }
+          } else {
+            if (st.acctAlerted) alerts.send("✅ Polymarket account sync is back.");
+            st.acctBadSince = 0; st.acctAlerted = false;
+          }
+          if (acct?.connected && acct.cashBalanceUsd != null && acct.cashBalanceUsd + 1e-9 < config.liveStakeUsd + config.liveMinCashBufferUsd) {
+            alerts.send(`💸 Real cash $${acct.cashBalanceUsd.toFixed(2)} is below the $${config.liveStakeUsd.toFixed(2)} live stake: live can't buy.`, { key: "cash", minIntervalMs: 6 * 3600e3 });
+          }
+
+          // Live window open but nobody pressed ARM (typical after a restart).
+          if (config.alertDisarmedInWindowMin > 0 && window.open && window.current && !lp.armed && !lp.killSwitch) {
+            st.disarmedSince ||= now;
+            const k = `${eatNow().slice(0, 10)}|${window.current}`;
+            if (k !== st.disarmedKey && now - st.disarmedSince >= config.alertDisarmedInWindowMin * 60_000) {
+              alerts.send(`⚠️ Live window ${window.current} is open but LIVE is DISARMED. Press ARM LIVE if you want it trading.`);
+              st.disarmedKey = k;
+            }
+          } else st.disarmedSince = 0;
+        }
+
+        const feedBad = !this.ref.hasFreshTwap || !this.ref.hasFreshRawSpot || Boolean(this.currentBook && (!this.currentBook.isConnected || this.currentBook.isLagging));
+        if (feedBad) {
+          st.feedBadSince ||= now;
+          if (!st.feedAlerted && now - st.feedBadSince > 90_000) {
+            alerts.send(`📡 Price feeds unhealthy for 90s+ (TWAP ${this.ref.hasFreshTwap ? "ok" : "stale"}, spot ${this.ref.hasFreshRawSpot ? "ok" : "stale"}, order book ${!this.currentBook ? "n/a" : this.currentBook.isLagging ? "lagging" : this.currentBook.isConnected ? "ok" : "down"}). No entries meanwhile.`);
+            st.feedAlerted = true;
+          }
+        } else { if (st.feedAlerted) alerts.send("✅ Price feeds are healthy again."); st.feedBadSince = 0; st.feedAlerted = false; }
+        if (!this.clock.status.healthy) {
+          st.clockBadSince ||= now;
+          if (!st.clockAlerted && now - st.clockBadSince > 90_000) { alerts.send("🕒 Polymarket clock sync unhealthy for 90s+; trading is blocked until it recovers."); st.clockAlerted = true; }
+        } else { if (st.clockAlerted) alerts.send("✅ Clock sync recovered."); st.clockBadSince = 0; st.clockAlerted = false; }
+
+        const op = this.llm.opinion;
+        if (config.llmEnabled && !config.openAiApiKey) alerts.send("🔑 LLM_ENABLED=true but OPENAI_API_KEY is empty; the bot trades without the LLM.", { key: "llm_nokey", minIntervalMs: 24 * 3600e3 });
+        else if (config.llmEnabled && op?.error === "request_error") {
+          if (/HTTP 40[13]|api key/i.test(op.reason)) alerts.send(`🔑 OpenAI API key rejected (${op.reason.slice(0, 120)}). The bot trades on without the LLM; put a new OPENAI_API_KEY in .env and restart.`, { key: "llm_key", minIntervalMs: 6 * 3600e3 });
+          else if (/HTTP 429|quota|billing/i.test(op.reason)) alerts.send(`💳 OpenAI quota/billing problem: ${op.reason.slice(0, 120)}`, { key: "llm_quota", minIntervalMs: 6 * 3600e3 });
+        }
+
+        // Daily summary.
+        const [sh, sm] = config.alertDailySummaryEat.split(":").map(Number);
+        const eat = eatNow(), day = eat.slice(0, 10);
+        if (config.alertDailySummaryEat && Number.isFinite(sh) && st.summaryDay !== day && Number(eat.slice(11, 13)) * 60 + Number(eat.slice(14, 16)) >= sh * 60 + (sm || 0)) {
+          st.summaryDay = day;
+          const isToday = (iso?: string) => Boolean(iso) && new Date(Date.parse(iso!) + 3 * 3600e3).toISOString().slice(0, 10) === day;
+          const liveToday = lp.recentPositions.filter((p) => p.status === "CLOSED" && isToday(p.closedAt));
+          const paperToday = this.portfolio.positions.filter((p) => p.status === "CLOSED" && isToday(p.closedAt));
+          const line = (rows: { realizedPnlUsd?: number }[]) => `${rows.filter((p) => (p.realizedPnlUsd ?? 0) >= 0).length}W/${rows.filter((p) => (p.realizedPnlUsd ?? 0) < 0).length}L ${usd(rows.reduce((t, p) => t + (p.realizedPnlUsd ?? 0), 0))}`;
+          const cash = this.store.snapshot().realAccount?.cashBalanceUsd;
+          alerts.send(`📊 Today: ${live ? `live ${line(liveToday)}${cash != null ? `, cash $${cash.toFixed(2)}` : ""} · ` : ""}paper ${line(paperToday)}${this.news.status(now).next ? ` · next blackout ${NewsCalendar.label(this.news.status(now).next!)}` : ""}`);
+        }
+      } catch (err) {
+        console.warn("[alerts] watcher error", err instanceof Error ? err.message : String(err));
+      }
+      await sleep(5_000);
+    }
+  }
+
+  /** Compresses old journal days a few minutes after start and every 6 hours; pauses while live could trade. */
+  private async logCleanupLoop(): Promise<void> {
+    await sleep(3 * 60_000);
+    while (!this.stopped) {
+      let again = 6 * 3600e3;
+      try {
+        const liveBusy = () => {
+          const lp = this.livePilot.state;
+          return Boolean(lp.openPosition) || (lp.armed && liveWindowStatus(this.clock.nowMs(), config.liveWindowsEat, config.liveSkipDaysEat).open);
+        };
+        const r = await cleanUpJournals({ activeFile: this.journal.currentFile, compressAfterDays: config.logCompressAfterDays, deleteAfterDays: config.logDeleteAfterDays, canRun: () => !this.stopped && !liveBusy() });
+        if (r.compressed || r.deleted) {
+          const msg = `compressed ${r.compressed} day(s)${r.deleted ? `, deleted ${r.deleted} old day(s)` : ""}, freed ${(r.savedBytes / 1e9).toFixed(1)} GB`;
+          console.log(`[logs] ${msg}`);
+          this.journal.write("log_cleanup", { version: 9, ...r });
+          this.store.log({ action: "LOG_CLEANUP", reason: msg, gate: "housekeeping" });
+        }
+        if (r.stoppedEarly) again = 10 * 60_000;
+      } catch (err) {
+        console.warn("[logs] clean-up failed", err instanceof Error ? err.message : String(err));
+      }
+      await sleep(again);
+    }
+  }
+
   private setLiveRisk(ok: boolean, reasons: string[]): void {
     const check: LiveRiskCheck = { ok, reasons, checkedAt: new Date().toISOString() };
     this.livePilot.setRiskCheck(check);
@@ -1127,15 +1411,22 @@ export class SammyEngine {
 
             const paperAffected = this.portfolio.applyOfficialOutcome(marketSlug, result.outcome);
             const liveAffected = this.livePilot.applyOfficialOutcome(marketSlug, result.outcome);
-            this.journal.write("official_resolution", { version: 9, market: marketSlug, conditionId: sample.conditionId, officialOutcome: result.outcome, source: "Gamma closed market outcomePrices", evidence: result.evidence, paperAffected: paperAffected.length, liveAffected: liveAffected.length });
+            this.journal.write("official_resolution", { version: 9, market: marketSlug, conditionId: sample.conditionId, officialOutcome: result.outcome, source: result.evidence?.source ?? "Gamma closed market outcomePrices", evidence: result.evidence, paperAffected: paperAffected.length, liveAffected: liveAffected.length });
 
             for (const p of paperAffected) {
+              if (config.alertPaperLosses && p.exitReason === "official_resolution" && (p.realizedPnlUsd ?? 0) < 0) {
+                alerts.send(`📄 Paper loss ${usd(p.realizedPnlUsd!)} · ${p.side} @ ${cents(p.entryAveragePrice)} · market ${marketEat(marketSlug)} EAT`);
+              }
               if (p.exitReason === "official_resolution") this.store.log({ market: marketSlug, side: p.side, action: "RESOLVED", reason: `paper official ${result.outcome}; P/L ${p.realizedPnlUsd! >= 0 ? "+" : ""}$${p.realizedPnlUsd!.toFixed(2)}`, gate: "official_resolution" });
               else if (p.exitEvaluation === "SAVED_LOSS") this.store.log({ market: marketSlug, side: p.side, action: "EXIT_VERDICT", reason: `SAVED LOSS: exited ${p.realizedPnlUsd! >= 0 ? "+" : ""}$${p.realizedPnlUsd!.toFixed(2)} vs hold ${p.holdPnlUsd! >= 0 ? "+" : ""}$${p.holdPnlUsd!.toFixed(2)}`, gate: "saved_loss" });
               else if (p.exitEvaluation === "PREMATURE_EXIT") this.store.log({ market: marketSlug, side: p.side, action: "EXIT_VERDICT", reason: `PREMATURE EXIT: exited ${p.realizedPnlUsd! >= 0 ? "+" : ""}$${p.realizedPnlUsd!.toFixed(2)} vs hold ${p.holdPnlUsd! >= 0 ? "+" : ""}$${p.holdPnlUsd!.toFixed(2)}`, gate: "premature_exit" });
             }
 
             for (const p of liveAffected) {
+              const pnl = p.realizedPnlUsd ?? 0;
+              const today = this.livePilot.state.dailyRealizedPnlUsd;
+              if (pnl < 0) alerts.send(`❌ LIVE LOSS ${usd(pnl)} · ${p.side} @ ${cents(p.entryPriceEstimate)} · market ${marketEat(marketSlug)} EAT, result ${result.outcome} · today ${usd(today)} (cap -$${config.liveMaxDailyLossUsd})`);
+              else if (config.alertLiveWins) alerts.send(`✅ LIVE WIN ${usd(pnl)} · ${p.side} @ ${cents(p.entryPriceEstimate)} · market ${marketEat(marketSlug)} EAT · today ${usd(today)}`);
               this.store.log({ market: marketSlug, side: p.side, action: "LIVE_RESOLVED", reason: `official ${result.outcome}; live pilot P/L ${p.realizedPnlUsd != null ? `${p.realizedPnlUsd >= 0 ? "+" : ""}$${p.realizedPnlUsd.toFixed(2)}` : "n/a"}`, gate: "live_resolution" });
               if (config.liveAutoRedeem && p.exitReason === "official_resolution" && p.side === result.outcome && this.liveTrader?.connected) {
                 try {

@@ -87,7 +87,7 @@ function update(snapshot){
     ['Geo', lr.geoblockClear?'clear':'not ready', lr.geoblockClear?'positive':'negative'],
     ['Tiny live pilot', lr.readyForTinyLivePilot?'READY':'NOT YET', lr.readyForTinyLivePilot?'positive':''],
   ]);
-  renderLivePilot(lp);
+  renderLivePilot(lp,snapshot);
   renderLivePosition(lp.openPosition);
 
   $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
@@ -121,7 +121,8 @@ function update(snapshot){
 }
 
 
-function renderLivePilot(lp){
+function renderLivePilot(lp,snapshot){
+  const news=snapshot?.news; const eat=(ms)=>new Date(ms+3*3600e3).toISOString().slice(11,16); const day=(ms)=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(ms+3*3600e3).getUTCDay()];
   const state=lp.killSwitch?'KILLED':lp.armed?'ARMED':'DISARMED';
   const lastRisk=lp.lastRiskCheck;
   setKV($('livePilot'), [
@@ -135,6 +136,8 @@ function renderLivePilot(lp){
     ['Loss room',money(lp.dailyLossRemainingUsd||0)],
     ['Open live',lp.openPosition?`${lp.openPosition.side} ${lp.openPosition.status}`:'none'],
     ['Live window',!lp.window?.configured?'any time':lp.window.open?`OPEN ${lp.window.current}`:lp.window.skippedDay?`off (${lp.window.skippedDay}), next ${lp.window.next}`:`closed, next ${lp.window.next} (${lp.window.minutesToNext}m)`,!lp.window?.configured?'':lp.window.open?'positive':'negative'],
+    ['News',!news?.enabled?'off':news.active?`BLACKOUT until ${eat(news.active.toMs)} · ${news.active.title}`:news.next?`clear · next ${news.next.title} ${day(news.next.atMs)} ${eat(news.next.atMs)}`:news.stale?'calendar unavailable':'clear this week',!news?.enabled?'':news.active||news.stale?'negative':'positive'],
+    ['Phone alerts',snapshot?.alertsEnabled?'on (Telegram)':'off',snapshot?.alertsEnabled?'positive':''],
     ['Risk firewall',lastRisk?(lastRisk.ok?'PASS':'BLOCK'):'not checked',lastRisk?.ok?'positive':lastRisk?'negative':''],
     ['Last error',lp.lastOrderError||'none',lp.lastOrderError?'negative':''],
   ]);

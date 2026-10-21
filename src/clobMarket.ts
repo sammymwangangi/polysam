@@ -27,6 +27,8 @@ export class ClobMarketFeed {
   private connected = false;
   /** Called synchronously on every bid update so stops can react between engine loop ticks. */
   onQuote?: (side: SideName) => void;
+  /** Called on every bid/ask update (event-driven entry checks). */
+  onPrice?: (side: SideName) => void;
   /** Called when a delayed stream forces a reconnect. */
   onLagReconnect?: (lagMs: number) => void;
   private lagMs?: number;
@@ -208,6 +210,9 @@ export class ClobMarketFeed {
       }
     }
 
+    if ((q.bid != null || q.ask != null) && this.onPrice) {
+      try { this.onPrice(side); } catch (err) { console.error("[clob] onPrice handler failed", err); }
+    }
     if (q.bid != null && this.onQuote) {
       try { this.onQuote(side); } catch (err) { console.error("[clob] onQuote handler failed", err); }
     }

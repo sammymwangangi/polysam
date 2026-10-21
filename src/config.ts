@@ -17,6 +17,9 @@ function bool(name: string, fallback: boolean): boolean {
   return ["1", "true", "yes", "on"].includes(raw.toLowerCase());
 }
 /** "START-END" whole hours (start inclusive, end exclusive; may wrap midnight). Empty or "off" disables. */
+function list(name: string, fallback: string): string[] {
+  return (process.env[name] ?? fallback).split(",").map((s) => s.trim()).filter(Boolean);
+}
 function hourWindow(name: string, fallback: string): { startHour: number; endHour: number } | undefined {
   const raw = (process.env[name] ?? fallback).trim();
   if (raw === "" || raw.toLowerCase() === "off") return undefined;
@@ -60,6 +63,14 @@ export const config = {
   liveMaxSlippageCents: num("LIVE_MAX_SLIPPAGE_CENTS", 2),
   // Abort a live BUY when the ask has fallen more than this since the signal: a falling price is not a bargain.
   liveMaxEntryDropCents: num("LIVE_MAX_ENTRY_DROP_CENTS", 3),
+  // Live may pay up to this many cents above SAMMY_ENTRY_MAX_PRICE when the ask ticks up between signal and order.
+  liveMaxPriceToleranceCents: num("LIVE_MAX_PRICE_TOLERANCE_CENTS", 0),
+  // Keep the account, open-order and position checks fresh in the background while a live entry is possible,
+  // so a signal only waits for the order-book checks. A cached value older than LIVE_PREWARM_MAX_AGE_MS (or
+  // fetched before the last order) is never used; the signal then fetches it fresh as before.
+  livePrewarm: bool("LIVE_PREWARM", true),
+  livePrewarmIntervalMs: Math.max(1_000, num("LIVE_PREWARM_INTERVAL_MS", 2_500)),
+  livePrewarmMaxAgeMs: Math.min(10_000, Math.max(1_000, num("LIVE_PREWARM_MAX_AGE_MS", 4_000))),
   liveFokRetryCount: Math.min(5, Math.max(0, Math.round(num("LIVE_FOK_RETRY_COUNT", 0)))),
   liveFokRetryDelayMs: Math.max(0, Math.round(num("LIVE_FOK_RETRY_DELAY_MS", 250))),
   liveFokRetryMaxTotalMs: Math.max(0, Math.round(num("LIVE_FOK_RETRY_MAX_TOTAL_MS", 1_500))),
@@ -87,6 +98,9 @@ export const config = {
   maxSecondsRemaining: num("SAMMY_MAX_SECONDS_REMAINING", 110),
   minSecondsRemaining: num("SAMMY_MIN_SECONDS_REMAINING", 12),
   confirmTicks: Math.max(1, Math.round(num("SAMMY_CONFIRM_TICKS", 2))),
+  // Re-check the entry decision the moment a quote moves into/near the entry band instead of waiting for the
+  // next 1s tick. Confirmation becomes time-based ((ticks - 1) seconds) so the strategy itself is unchanged.
+  eventDrivenEntry: bool("EVENT_DRIVEN_ENTRY", true),
   // Once SAMMY has exited a position in a market, take no new entry in that same market.
   noReentryAfterExit: bool("SAMMY_NO_REENTRY_AFTER_EXIT", true),
 
@@ -151,6 +165,38 @@ export const config = {
   adverseAskDrop: 0.08,
   quoteShockCooldownMs: 5_000,
 
+  // News blackout: no new LIVE entries around high-impact releases (CPI, Fed, jobs) from the public weekly
+  // economic calendar. Paper keeps trading and tags those entries so the rule can be measured.
+  newsBlackoutEnabled: bool("NEWS_BLACKOUT_ENABLED", true),
+  newsCalendarUrl: process.env.NEWS_CALENDAR_URL ?? "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+  newsCountries: list("NEWS_COUNTRIES", "USD"),
+  newsMinImpact: process.env.NEWS_MIN_IMPACT ?? "High",
+  // Always blacked out for the listed countries, whatever impact the calendar gives them.
+  newsKeywords: list("NEWS_KEYWORDS", "CPI,FOMC,Federal Funds Rate,Non-Farm,Fed Chair,PCE Price,Unemployment Rate"),
+  newsBlackoutBeforeMin: num("NEWS_BLACKOUT_BEFORE_MIN", 15),
+  newsBlackoutAfterMin: num("NEWS_BLACKOUT_AFTER_MIN", 30),
+  newsRefreshMinutes: Math.max(30, num("NEWS_REFRESH_MINUTES", 120)),
+  // Extra blackouts in EAT, e.g. "2026-10-28 20:45-22:15 FOMC; 2026-11-04 15:15-16:30 jobs".
+  newsExtraBlackoutsEat: process.env.NEWS_EXTRA_BLACKOUTS_EAT ?? "",
+  newsBlockIfUnavailable: bool("NEWS_BLOCK_IF_UNAVAILABLE", false),
+
+  // Phone alerts via a Telegram bot: token from @BotFather, chat id from `npm run alerts:setup`.
+  telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? "",
+  telegramChatId: process.env.TELEGRAM_CHAT_ID ?? "",
+  alertBotName: process.env.ALERT_BOT_NAME ?? "",
+  alertLiveEntries: bool("ALERT_LIVE_ENTRIES", false),
+  alertLiveWins: bool("ALERT_LIVE_WINS", false),
+  alertPaperLosses: bool("ALERT_PAPER_LOSSES", false),
+  // Alert when a live window has been open this long while LIVE is still DISARMED (0 = off).
+  alertDisarmedInWindowMin: num("ALERT_DISARMED_IN_WINDOW_MIN", 5),
+  // Daily summary time in EAT ("" = off).
+  alertDailySummaryEat: process.env.ALERT_DAILY_SUMMARY_EAT ?? "23:05",
+
+  // Journal housekeeping: gzip shadow-*.ndjson older than N days (about 10x smaller, nothing is lost);
+  // optionally delete compressed logs older than M days (0 = keep forever).
+  logCompressAfterDays: Math.max(1, num("LOG_COMPRESS_AFTER_DAYS", 2)),
+  logDeleteAfterDays: Math.max(0, num("LOG_DELETE_AFTER_DAYS", 0)),
+
   llmEnabled: bool("LLM_ENABLED", false),
   openAiApiKey: process.env.OPENAI_API_KEY ?? "",
   llmModel: process.env.LLM_MODEL ?? "gpt-5.6-luna",
@@ -188,5 +234,8 @@ if (config.liveMaxDailyLossUsd <= 0) throw new Error("LIVE_MAX_DAILY_LOSS_USD mu
 if (config.liveStopLossUsd < 0 || config.liveStopLossUsd >= config.liveStakeUsd) throw new Error("LIVE_STOP_LOSS_USD must be >= 0 and below LIVE_STAKE_USD");
 if (config.paperStopLossUsd < 0 || config.paperStopLossUsd >= config.stakeUsd) throw new Error("PAPER_STOP_LOSS_USD must be >= 0 and below PAPER_STAKE_USD");
 if (config.liveStopMaxSlippageCents < 0 || config.liveStopMaxSlippageCents > 50) throw new Error("LIVE_STOP_MAX_SLIPPAGE_CENTS must be between 0 and 50");
+if (!["Low", "Medium", "High"].includes(config.newsMinImpact)) throw new Error("NEWS_MIN_IMPACT must be Low, Medium or High");
+if (config.logDeleteAfterDays > 0 && config.logDeleteAfterDays <= config.logCompressAfterDays) throw new Error("LOG_DELETE_AFTER_DAYS must be 0 (keep) or greater than LOG_COMPRESS_AFTER_DAYS");
+if (config.liveMaxPriceToleranceCents < 0 || config.liveMaxPriceToleranceCents > 3) throw new Error("LIVE_MAX_PRICE_TOLERANCE_CENTS must be between 0 and 3");
 if (config.liveMaxSlippageCents < 0 || config.liveMaxSlippageCents > 20) throw new Error("LIVE_MAX_SLIPPAGE_CENTS must be between 0 and 20");
 if (config.liveFokRetryDelayMs > config.liveFokRetryMaxTotalMs && config.liveFokRetryCount > 0) throw new Error("LIVE_FOK_RETRY_DELAY_MS cannot exceed LIVE_FOK_RETRY_MAX_TOTAL_MS when retries are enabled");

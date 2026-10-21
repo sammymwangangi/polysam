@@ -196,6 +196,8 @@ export interface PaperPosition {
   entryMode?: "normal_late" | "early_lock" | "late_favourite" | "mid_favourite";
   safetyRatio?: number;
   volGuard?: VolGuardTag;
+  /** Set when the entry happened inside a news blackout (live was blocked; paper trades on to measure it). */
+  newsBlackout?: string;
   chartBrain: ChartBrain;
   llmOpinion?: LlmOpinion;
   status: "OPEN" | "PENDING_RESOLUTION" | "CLOSED";
@@ -468,6 +470,8 @@ export interface DashboardSnapshot {
   liveShadowIntents: LiveShadowIntent[];
   liveReadiness: LiveReadiness;
   livePilot: LivePilotState;
+  news?: import("./newsCalendar.js").NewsStatus;
+  alertsEnabled?: boolean;
   sessionPerformance: {
     timeZone: string;
     paper: SessionPerformanceRow[];

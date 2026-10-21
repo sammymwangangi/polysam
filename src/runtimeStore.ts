@@ -28,6 +28,7 @@ export function strategySummary(): Record<string, string | number | boolean> {
 export class RuntimeStore {
   private state: DashboardSnapshot;
   private listeners = new Set<(snapshot: DashboardSnapshot) => void>();
+  private logListeners = new Set<(row: DecisionLogRow) => void>();
   private nowMs: () => number = () => Date.now();
 
   constructor() {
@@ -106,6 +107,12 @@ export class RuntimeStore {
   setRealAccount(account: RealAccountSnapshot): void { this.state.realAccount = account; this.publish(); }
   setLivePilot(livePilot: LivePilotState): void { this.state.livePilot = structuredClone(livePilot); this.publish(); }
   addLiveShadowIntent(intent: LiveShadowIntent): void { this.state.liveShadowIntents.unshift(intent); this.state.liveShadowIntents = this.state.liveShadowIntents.slice(0, 50); this.publish(); }
-  log(row: Omit<DecisionLogRow, "ts">): void { this.state.decisionLog.unshift({ ts: new Date(this.nowMs()).toISOString(), ...row }); this.state.decisionLog = this.state.decisionLog.slice(0, 160); this.publish(); }
+  log(row: Omit<DecisionLogRow, "ts">): void {
+    const full = { ts: new Date(this.nowMs()).toISOString(), ...row };
+    this.state.decisionLog.unshift(full); this.state.decisionLog = this.state.decisionLog.slice(0, 160); this.publish();
+    for (const fn of this.logListeners) { try { fn(full); } catch (err) { console.error("[store] log listener failed", err); } }
+  }
+  /** Called for every decision-log row (used by phone alerts). */
+  onLog(fn: (row: DecisionLogRow) => void): void { this.logListeners.add(fn); }
   count(key: string): void { this.state.counters[key] = (this.state.counters[key] ?? 0) + 1; }
 }

@@ -1,6 +1,6 @@
 import fs from "node:fs";
+import { journalFiles, journalLines } from "./journal.js";
 import path from "node:path";
-import readline from "node:readline";
 import type { SettlementProjection } from "./settlementProjection.js";
 
 /**
@@ -59,11 +59,10 @@ function line(label: string, rows: { pnl: number; stakeUsd: number; won: boolean
 }
 
 async function scanShadowLogs(): Promise<{ markets: Map<string, MarketData>; files: number }> {
-  const files = fs.readdirSync(DATA_DIR).filter((f) => /^shadow-.*\.ndjson$/.test(f)).sort();
+  const files = journalFiles(DATA_DIR);
   const markets = new Map<string, MarketData>();
   for (const f of files) {
-    const rl = readline.createInterface({ input: fs.createReadStream(path.join(DATA_DIR, f)), crlfDelay: Infinity });
-    for await (const raw of rl) {
+    for await (const raw of journalLines(f)) {
       // Cheap prefilter: only ticks recorded with a projection.
       if (!raw.includes('"settlement":{')) continue;
       let j: any;
