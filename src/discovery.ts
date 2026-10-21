@@ -50,12 +50,20 @@ async function fetchEvent(slug: string): Promise<any | undefined> {
 }
 
 /** Gamma first; if Gamma is unreachable, the polymarket.com + CLOB backup (see gammaFallback.ts). */
-async function findMarket(slug: string): Promise<MarketInfo | undefined> {
+/**
+ * Gamma first; if Gamma is unreachable, the polymarket.com + CLOB backup (see gammaFallback.ts).
+ * `mustExist` (the market that should be live now): a Gamma "not found" is cross-checked with the backup,
+ * because a degraded Gamma has answered 404 for every market, old and new.
+ */
+async function findMarket(slug: string, mustExist = false): Promise<MarketInfo | undefined> {
   if (gammaUsable()) {
     try {
       const event = await fetchEvent(slug);
-      gammaOk();
-      return event ? marketFromEvent(event) : undefined;
+      if (event) { gammaOk(); return marketFromEvent(event); }
+      if (!mustExist) return undefined;
+      const backup = await discoverViaClob(slug);
+      if (backup) gammaFailed("Gamma answers 404 for the live market");
+      return backup;
     } catch (err) {
       gammaFailed(err instanceof Error ? err.message : String(err));
     }
@@ -69,7 +77,7 @@ export async function discoverEth5m(nowSec = Math.floor(Date.now() / 1000)): Pro
   const candidates = [base, base + config.windowSeconds, base - config.windowSeconds];
   for (const ts of candidates) {
     const slug = `eth-updown-5m-${ts}`;
-    const market = await findMarket(slug);
+    const market = await findMarket(slug, ts === base);
     if (market && market.startSec <= nowSec && nowSec < market.endSec) return market;
   }
   throw new Error(`Could not discover active ETH 5m market near ${base}.`);

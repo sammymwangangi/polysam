@@ -19,8 +19,10 @@ export async function officialOutcome(slug: string, conditionId?: string): Promi
       return out;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (!/HTTP (403|429|5\d\d)|fetch failed|timeout|aborted/i.test(msg)) throw err;
-      gammaFailed(msg);
+      if (!/HTTP (403|404|429|5\d\d)|fetch failed|timeout|aborted/i.test(msg)) throw err;
+      // A 404 for a market we traded means Gamma is degraded (it has 404'd every market at once), not that
+      // the market never existed; the CLOB answers with the same strictness.
+      if (!/HTTP 404/.test(msg)) gammaFailed(msg);
     }
   }
   if (!conditionId) throw new Error(`Gamma unreachable and no condition id for ${slug}`);
