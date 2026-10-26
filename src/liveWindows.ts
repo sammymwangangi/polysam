@@ -2,14 +2,18 @@
  * LIVE trading windows (EAT, minute precision). When any are configured, new LIVE entries are only allowed
  * inside one of them; ARM stays the operator's master switch and exits are never blocked.
  * Format: "11:00-11:30,13:20-14:00,22:00-23:00" (end exclusive; a window may wrap past midnight).
+ * A window may carry its own live stake: "23:00-07:00@5" trades $5 there; windows without "@" use LIVE_STAKE_USD.
+ * Skip days are calendar days in EAT: with Fri skipped, 23:00-07:00 runs Thu 23:00-24:00 and again from Sat 00:00.
  */
-export interface LiveWindow { start: number; end: number; label: string }
+export interface LiveWindow { start: number; end: number; label: string; stakeUsd?: number }
 
 export interface LiveWindowStatus {
   configured: boolean;
   open: boolean;
   /** Window the clock is in now, when open. */
   current?: string;
+  /** The open window's own stake ("@5"); undefined = LIVE_STAKE_USD. */
+  stakeUsd?: number;
   /** Next window to open, when closed. */
   next?: string;
   minutesToNext?: number;
@@ -30,11 +34,17 @@ export function parseLiveWindows(raw: string | undefined, name = "LIVE_WINDOWS_E
   const text = (raw ?? "").trim();
   if (!text || text.toLowerCase() === "off") return [];
   return text.split(",").map((part) => {
-    const [a, b] = part.split("-");
-    if (a == null || b == null) throw new Error(`Invalid window "${part}" in ${name} (expected HH:MM-HH:MM)`);
+    const [range, stakeText, extra] = part.split("@");
+    const [a, b] = range.split("-");
+    if (a == null || b == null || extra != null) throw new Error(`Invalid window "${part}" in ${name} (expected HH:MM-HH:MM or HH:MM-HH:MM@stake)`);
     const start = toMinutes(a, name), end = toMinutes(b, name) % 1440;
     if (start === end) throw new Error(`Empty window "${part}" in ${name}`);
-    return { start, end, label: `${a.trim()}-${b.trim()}` };
+    let stakeUsd: number | undefined;
+    if (stakeText != null) {
+      stakeUsd = Number(stakeText.trim());
+      if (!Number.isFinite(stakeUsd) || stakeUsd < 1 || stakeUsd > 10_000) throw new Error(`Invalid stake "${stakeText}" in window "${part}" of ${name} (use e.g. 23:00-07:00@5)`);
+    }
+    return { start, end, stakeUsd, label: `${a.trim()}-${b.trim()}${stakeUsd != null ? `@${stakeUsd}` : ""}` };
   });
 }
 
@@ -63,7 +73,7 @@ function openAt(ms: number, windows: LiveWindow[], skipDays: number[]): LiveWind
 export function liveWindowStatus(nowMs: number, windows: LiveWindow[], skipDays: number[] = []): LiveWindowStatus {
   if (!windows.length && !skipDays.length) return { configured: false, open: true };
   const cur = openAt(nowMs, windows, skipDays);
-  if (cur) return { configured: true, open: true, current: cur === true ? "all day" : cur.label };
+  if (cur) return { configured: true, open: true, current: cur === true ? "all day" : cur.label, stakeUsd: cur === true ? undefined : cur.stakeUsd };
   // Find the next opening minute (at most 8 days ahead) and name it, with the day when it is not today.
   const today = eatParts(nowMs).day, startMin = Math.floor(nowMs / 60_000) * 60_000;
   for (let i = 1; i <= 8 * 1440; i++) {

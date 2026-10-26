@@ -37,11 +37,12 @@ const span = (label: string) => [toMin(label.slice(0, 5)), toMin(label.slice(6))
 /** A slot counts as selected when one configured window covers it completely. */
 function covered(label: string): boolean {
   const [a, b] = span(label);
-  return config.liveWindowsEat.some((w) => w.start < w.end && w.start <= a && w.end >= b);
+  return config.liveWindowsEat.some((w) => w.stakeUsd == null && w.start < w.end && w.start <= a && w.end >= b);
 }
 /** True when the window is exactly a run of offered slots (e.g. 22:00-23:00 = 22:00-22:30 + 22:30-23:00). */
-function representable(w: { start: number; end: number }): boolean {
-  if (w.start >= w.end) return false;
+function representable(w: { start: number; end: number; stakeUsd?: number }): boolean {
+  // A window with its own stake stays a custom entry so saving from the dashboard keeps its "@stake".
+  if (w.start >= w.end || w.stakeUsd != null) return false;
   const inside = WINDOW_SLOTS.map((s) => span(s.label)).filter(([a, b]) => a >= w.start && b <= w.end);
   return inside.reduce((t, [a, b]) => t + (b - a), 0) === w.end - w.start;
 }
@@ -49,7 +50,7 @@ function representable(w: { start: number; end: number }): boolean {
 export function currentSettings(pilotTradesUsed: number) {
   // Windows typed into .env by hand that no slot run represents are offered as extra "custom" slots,
   // so saving from the dashboard never drops them silently.
-  const custom = config.liveWindowsEat.filter((w) => !representable(w)).map((w) => ({ label: w.label, note: "custom", selected: true }));
+  const custom = config.liveWindowsEat.filter((w) => !representable(w)).map((w) => ({ label: w.label, note: w.stakeUsd != null ? `custom · $${w.stakeUsd} stake` : "custom", selected: true }));
   return {
     liveStakeUsd: config.liveStakeUsd,
     liveMaxDailyLossUsd: config.liveMaxDailyLossUsd,

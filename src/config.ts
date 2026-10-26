@@ -184,6 +184,8 @@ export const config = {
   telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? "",
   telegramChatId: process.env.TELEGRAM_CHAT_ID ?? "",
   alertBotName: process.env.ALERT_BOT_NAME ?? "",
+  // Phone commands (/status, /pnl, /arm ...) from TELEGRAM_CHAT_ID only. Only one bot per Telegram token may have this on.
+  telegramCommands: bool("TELEGRAM_COMMANDS", true),
   alertLiveEntries: bool("ALERT_LIVE_ENTRIES", false),
   alertLiveWins: bool("ALERT_LIVE_WINS", false),
   alertPaperLosses: bool("ALERT_PAPER_LOSSES", false),

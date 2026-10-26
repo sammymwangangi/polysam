@@ -60,6 +60,9 @@ export class LivePilotLedger {
     return this.positions.find((p) => p.status === "OPEN");
   }
 
+  /** Every live position, oldest first (copy; for reports). */
+  history(): LivePilotPosition[] { return structuredClone(this.positions); }
+
   unresolvedPositions(): LivePilotPosition[] {
     return this.positions.filter((p) => p.status !== "CLOSED");
   }
@@ -84,7 +87,7 @@ export class LivePilotLedger {
       enabled: config.realAccountMode === "live" && config.liveTradingEnabled,
       armed: this.armed,
       killSwitch: this.killSwitch,
-      stakeUsd: config.liveStakeUsd,
+      stakeUsd: liveWindowStatus(Date.now(), config.liveWindowsEat, config.liveSkipDaysEat).stakeUsd ?? config.liveStakeUsd,
       maxDailyLossUsd: config.liveMaxDailyLossUsd,
       maxOpenPositions: config.liveMaxOpenPositions,
       maxPilotTrades: config.livePilotMaxTrades,
