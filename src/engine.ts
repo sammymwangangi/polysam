@@ -1505,6 +1505,14 @@ export class SammyEngine {
         // Recover an OPEN live position after a process restart if its market already expired.
         const liveOpen = this.livePilot.openPosition;
         if (liveOpen && this.clock.nowSec() > liveOpen.marketEndSec + 2) this.livePilot.markPending(liveOpen.id);
+        // Same for paper: a position left OPEN by a restart would otherwise block every new entry (paper and live).
+        const paperOpen = this.portfolio.openPosition;
+        const paperEndSec = paperOpen ? Number(paperOpen.market.split("-").pop()) + config.windowSeconds : NaN;
+        if (paperOpen && Number.isFinite(paperEndSec) && this.clock.nowSec() > paperEndSec + 2) {
+          this.portfolio.pendingAtExpiry(paperOpen.id);
+          this.journal.write("paper_pending_resolution", { version: 9, market: paperOpen.market, positionId: paperOpen.id, side: paperOpen.side, recovered: true });
+          this.store.log({ market: paperOpen.market, side: paperOpen.side, action: "RECOVERED", reason: "paper position left open by a restart; its market has ended, awaiting the official result", gate: "restart_recovery" });
+        }
 
         const paperUnresolved = this.portfolio.unresolvedPositions();
         const liveUnresolved = this.livePilot.unresolvedPositions();
