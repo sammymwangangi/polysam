@@ -72,7 +72,7 @@ function num(v: unknown, name: string, min: number, max: number, integer = false
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Writes KEY=value lines into .env, replacing the active line for each key or appending it. */
-function writeEnv(values: Record<string, string>): void {
+export function writeEnv(values: Record<string, string>): void {
   const file = ".env";
   const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const eol = text.includes("\r\n") ? "\r\n" : "\n";

@@ -37,6 +37,7 @@ export class RuntimeStore {
       mode: "paper",
       running: true,
       paused: false,
+      paperPaused: config.paperPaused,
       now: new Date().toISOString(),
       timeSync: { source: "polymarket_clob", synced: false, healthy: false },
       feedHealth: { clobConnected: false, twapFresh: false, rawFresh: false },
@@ -104,6 +105,7 @@ export class RuntimeStore {
   private publish(): void { const snapshot = this.snapshot(); for (const fn of this.listeners) fn(snapshot); }
   patch(partial: Partial<DashboardSnapshot>): void { this.state = { ...this.state, ...partial, now: new Date(this.nowMs()).toISOString() }; this.publish(); }
   setPaused(paused: boolean): void { this.patch({ paused }); }
+  setPaperPaused(paperPaused: boolean): void { this.patch({ paperPaused }); }
   setRealAccount(account: RealAccountSnapshot): void { this.state.realAccount = account; this.publish(); }
   setLivePilot(livePilot: LivePilotState): void { this.state.livePilot = structuredClone(livePilot); this.publish(); }
   addLiveShadowIntent(intent: LiveShadowIntent): void { this.state.liveShadowIntents.unshift(intent); this.state.liveShadowIntents = this.state.liveShadowIntents.slice(0, 50); this.publish(); }

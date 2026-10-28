@@ -13,13 +13,22 @@ function setKV(el, rows){
   el.innerHTML = rows.map(([k,v,cls='']) => `<div class="row"><span>${k}</span><b class="${cls}">${v}</b></div>`).join('');
 }
 
+/** "btc-updown-15m-…" -> "BTC 15M": the console title follows the market this bot trades (ETH 5M by default). */
+function marketLabel(slug){
+  const m=/^([a-z]+)-updown-(\d+m)-/.exec(slug||''); if(!m) return;
+  const label=`${m[1]} ${m[2]}`.toUpperCase();
+  const brand=document.querySelector('.brand .muted'); if(brand&&!brand.textContent.startsWith(label)) brand.textContent=`${label} OPERATOR CONSOLE`;
+  document.title=`SAMMY // Polymarket ${label}`;
+}
 function update(snapshot){
   snap = snapshot;
   const p=snapshot.paper;
   $('clock').textContent = new Date(snapshot.now).toLocaleTimeString([], {hour12:false});
   $('botStatus').textContent = snapshot.paused ? 'BOT PAUSED' : snapshot.running ? 'BOT RUNNING' : 'BOT STOPPED';
   $('botStatus').className = `badge ${snapshot.running&&!snapshot.paused?'ok':'bad'}`;
-  $('pauseBtn').textContent = snapshot.paused ? 'RESUME' : 'PAUSE';
+  $('pauseBtn').textContent = snapshot.paused ? 'RESUME ALL' : 'PAUSE ALL';
+  $('paperPauseBtn').textContent = snapshot.paperPaused ? 'RESUME PAPER' : 'PAUSE PAPER';
+  $('paperPauseBtn').classList.toggle('danger', Boolean(snapshot.paperPaused));
   const timeSync=snapshot.timeSync||{synced:false,healthy:false};
   const feedsOk = timeSync.healthy && snapshot.feedHealth.clobConnected && snapshot.feedHealth.twapFresh && snapshot.feedHealth.rawFresh;
   $('apiStatus').textContent = feedsOk ? 'FEEDS OK' : 'FEED WARNING';
@@ -90,7 +99,7 @@ function update(snapshot){
   renderLivePilot(lp,snapshot);
   renderLivePosition(lp.openPosition);
 
-  $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
+  $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; marketLabel(snapshot.market?.slug); $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
   $('openTwap').textContent=num(snapshot.openTwap); $('twap').textContent=num(snapshot.currentTwap); $('raw').textContent=num(snapshot.currentRaw);
   const delta=(Number.isFinite(snapshot.currentTwap)&&Number.isFinite(snapshot.openTwap))?snapshot.currentTwap-snapshot.openTwap:NaN;
   $('strikeDelta').textContent=Number.isFinite(delta)?`${delta>=0?'+':''}${delta.toFixed(2)}`:'--'; $('strikeDelta').className=pnlClass(delta);
@@ -202,7 +211,7 @@ function renderTrades(xs){
   $('trades').innerHTML = xs.length?xs.slice(0,18).map(t=>{
     const verdict=t.exitEvaluation&&t.exitEvaluation!=='HELD_TO_RESOLUTION'&&t.exitEvaluation!=='AWAITING_OFFICIAL_OUTCOME'?`<small class="${t.exitEvaluation==='SAVED_LOSS'?'positive':t.exitEvaluation==='PREMATURE_EXIT'?'negative':''}">${t.exitEvaluation.replaceAll('_',' ')}${Number.isFinite(t.exitVsHoldUsd)?` · vs hold ${money(t.exitVsHoldUsd)}`:''}</small>`:'';
     const pending=t.status==='PENDING_RESOLUTION'?'<small class="muted">waiting for official settlement…</small>':'';
-    return `<div class="trade"><div class="trow"><b class="side-${t.side.toLowerCase()}">${t.side}</b><b class="${pnlClass(t.realizedPnlUsd||0)}">${t.realizedPnlUsd==null?t.status:money(t.realizedPnlUsd)}</b></div><div class="trow"><small>${t.market.replace('eth-updown-5m-','')}</small><small>${cents(t.entryAveragePrice)} → ${t.exitPrice==null?'--':cents(t.exitPrice)}</small></div><small>${t.exitReason||'open/pending'}</small>${pending}${verdict}${liveTag(t)}</div>`;
+    return `<div class="trade"><div class="trow"><b class="side-${t.side.toLowerCase()}">${t.side}</b><b class="${pnlClass(t.realizedPnlUsd||0)}">${t.realizedPnlUsd==null?t.status:money(t.realizedPnlUsd)}</b></div><div class="trow"><small>${t.market.replace(/^[a-z]+-updown-\d+m-/,'')}</small><small>${cents(t.entryAveragePrice)} → ${t.exitPrice==null?'--':cents(t.exitPrice)}</small></div><small>${t.exitReason||'open/pending'}</small>${pending}${verdict}${liveTag(t)}</div>`;
   }).join(''):'<div class="empty">no trades yet_</div>';
 }
 function renderCounters(obj){
@@ -229,6 +238,7 @@ function drawChart(){
 }
 
 $('pauseBtn').addEventListener('click',async()=>{await fetch(snap?.paused?'/api/control/resume':'/api/control/pause',{method:'POST'});});
+$('paperPauseBtn').addEventListener('click',async()=>{await fetch(snap?.paperPaused?'/api/control/paper-resume':'/api/control/paper-pause',{method:'POST'});});
 // Resolves true only on the confirm button. Cancel has focus, so Enter/Escape/backdrop all cancel.
 function confirmModal({title, body, facts=[], confirmLabel, tone=''}){
   return new Promise(resolve=>{

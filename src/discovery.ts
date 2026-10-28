@@ -71,14 +71,23 @@ async function findMarket(slug: string, mustExist = false): Promise<MarketInfo |
   return discoverViaClob(slug);
 }
 
-export async function discoverEth5m(nowSec = Math.floor(Date.now() / 1000)): Promise<MarketInfo> {
+/** Slug prefix of an Up/Down market, e.g. "eth-updown-5m" or "btc-updown-15m". */
+export function slugPrefix(asset: string, windowSeconds: number): string {
+  return `${asset.toLowerCase()}-updown-${Math.round(windowSeconds / 60)}m`;
+}
+
+/** The configured market (ASSET + WINDOW_SECONDS, default ETH 5m). */
+export const MARKET_PREFIX = slugPrefix(config.asset, config.windowSeconds);
+
+/** The live market for `prefix` (default: the configured one). 5m markets only, unless WINDOW_SECONDS says 15m. */
+export async function discoverMarket(nowSec = Math.floor(Date.now() / 1000), prefix = MARKET_PREFIX): Promise<MarketInfo> {
   const base = nowSec - (nowSec % config.windowSeconds);
   // Current first; next/previous make rollover tolerant.
   const candidates = [base, base + config.windowSeconds, base - config.windowSeconds];
   for (const ts of candidates) {
-    const slug = `eth-updown-5m-${ts}`;
+    const slug = `${prefix}-${ts}`;
     const market = await findMarket(slug, ts === base);
     if (market && market.startSec <= nowSec && nowSec < market.endSec) return market;
   }
-  throw new Error(`Could not discover active ETH 5m market near ${base}.`);
+  throw new Error(`Could not discover active ${prefix} market near ${base}.`);
 }

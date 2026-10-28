@@ -1,8 +1,8 @@
 import { checkGeoblock } from "./geoblock.js";
 import { LiveAccountMonitor } from "./liveAccount.js";
-import { discoverEth5m } from "./discovery.js";
+import { discoverMarket } from "./discovery.js";
 import { ClobMarketFeed } from "./clobMarket.js";
-import { EthReferenceFeed } from "./rtds.js";
+import { ReferenceFeed } from "./rtds.js";
 import { Journal, cleanUpJournals } from "./journal.js";
 import { NewsCalendar } from "./newsCalendar.js";
 import { alerts } from "./alerts.js";
@@ -135,7 +135,7 @@ export class SammyEngine {
   private liveTrader = config.realAccountMode === "live" ? new LiveTrader() : undefined;
   private news = new NewsCalendar();
   private clock = new PolymarketClock();
-  private ref = new EthReferenceFeed((kind, payload) => {
+  private ref = new ReferenceFeed((kind, payload) => {
     this.journal.write(kind, { version: 9, ...payload });
     if (kind === "rtds_watchdog") this.store.count("rtds_watchdog");
   });
@@ -152,6 +152,8 @@ export class SammyEngine {
   private fastStopRetryAt = { live: 0, paper: 0 };
   // Markets where a paper or live position was already exited; no re-entry there (see noReentryAfterExit).
   private exitedMarkets = new Set<string>();
+  /** Markets whose signal was already handled while paper was paused (live tried once; no paper position to block a repeat). */
+  private paperPausedMarkets = new Set<string>();
   // Background copies of the slow live pre-checks (see livePrewarmLoop). Times are when the request was sent.
   private liveWarm = { openOrders: undefined as number | undefined, shares: undefined as Map<string, number> | undefined, fetchedAt: 0, attemptAt: 0, inFlight: false };
   // Paper exits per market: an open live position on the same side follows them so LIVE mirrors PAPER.
@@ -223,7 +225,7 @@ export class SammyEngine {
 
     while (!this.stopped) {
       try {
-        const market = await discoverEth5m(Math.floor(this.clock.nowSec()));
+        const market = await discoverMarket(Math.floor(this.clock.nowSec()));
         await this.runMarket(market);
         await sleep(400);
       } catch (err) {
@@ -461,6 +463,8 @@ export class SammyEngine {
       if (this.store.snapshot().paused) decision = { action: "WAIT", reason: "operator paused new entries", gate: "paused" };
       else if (config.noReentryAfterExit && decision.action.startsWith("PAPER_BUY") && this.exitedMarkets.has(market.slug)) {
         decision = { ...decision, action: "WAIT", reason: `${decision.side} setup ignored: already exited a position in this market`, gate: "reentry_lock" };
+      } else if (config.paperPaused && decision.action.startsWith("PAPER_BUY") && this.paperPausedMarkets.has(market.slug)) {
+        decision = { ...decision, action: "WAIT", reason: `${decision.side} setup already handled in this market (paper paused)`, gate: "paper_paused" };
       }
 
       // Real position management is independent from paper state and remains active even when PAUSED/DISARMED/KILLED.
@@ -522,6 +526,15 @@ export class SammyEngine {
           const liveTask = config.realAccountMode === "live"
             ? this.tryLiveBuy(market, side, remaining, decision, book, signalAt).catch((err) => console.error("[live] entry attempt failed", err))
             : undefined;
+          if (config.paperPaused) {
+            // PAUSE PAPER: live still acts on the confirmed signal; no paper position is opened.
+            this.paperPausedMarkets.add(market.slug);
+            if (liveTask) await liveTask;
+            const liveNow = this.livePilot.openPosition;
+            const liveEntered = Boolean(liveNow && liveNow.market === market.slug && liveNow.id !== livePositionBefore);
+            this.store.log({ market: market.slug, remaining, side, ask: decision.ask, action: liveEntered ? "LIVE_ONLY_ENTRY" : "PAPER_PAUSED", reason: `paper paused by operator; ${liveEntered ? `live entered at $${liveNow?.requestedStakeUsd ?? config.liveStakeUsd}` : liveTask ? "live entry not placed" : "live not enabled"}`, gate: "paper_paused" });
+            if (liveEntered) this.publishPortfolio();
+          } else {
           const exec = await simulateTakerBuy(market, side, config.stakeUsd, decision.ask);
           if (exec.executable) {
             const position: PaperPosition = {
@@ -570,6 +583,7 @@ export class SammyEngine {
               this.store.log({ market: market.slug, remaining, side, action: "LIVE_ONLY_ENTRY", reason: `paper rejected at $${config.stakeUsd} (${exec.reason ?? exec.rejectCategory}); live entered at its own $${liveNow?.requestedStakeUsd ?? config.liveStakeUsd} stake`, gate: "live_order" });
               this.publishPortfolio();
             }
+          }
           }
           candidateAction = undefined;
           candidateCount = 0;

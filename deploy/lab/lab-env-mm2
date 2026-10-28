@@ -1,0 +1,16 @@
+MM_LABEL=v2 (4 changes)
+MM_ASSETS=eth,btc
+MM_PORT=8494
+MM_PAPER_BANKROLL_USD=10000
+REAL_ACCOUNT_MODE=off
+# Change 1: close the leftover at the ask instead of holding it (20+ shares after 10s; any 5+ in the last 30s).
+MM_HEDGE_ENABLED=true
+MM_HEDGE_AT_SHARES=20
+MM_HEDGE_AFTER_MS=10000
+MM_HEDGE_BEFORE_END_SEC=30
+# Change 2: leftover limit 20 shares (baseline 60).
+MM_MAX_UNPAIRED_SHARES=20
+# Change 3: no new positions in the last 2 minutes (baseline 1 minute).
+MM_STOP_BEFORE_END_SEC=120
+# Change 4: bid one tick below the best bid (baseline: at the best bid).
+MM_QUOTE_OFFSET_TICKS=1

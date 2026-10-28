@@ -423,6 +423,8 @@ export interface DashboardSnapshot {
   mode: "paper";
   running: boolean;
   paused: boolean;
+  /** New paper entries stopped (live unaffected). */
+  paperPaused: boolean;
   now: string;
   market?: MarketInfo;
   remainingSeconds?: number;

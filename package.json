@@ -17,7 +17,11 @@
     "session:report": "tsx src/sessionReport.ts",
     "report:experiments": "tsx src/experimentsReport.ts",
     "paper:reset-cash": "node scripts/reset-paper-cash.mjs",
-    "alerts:setup": "node scripts/alerts-setup.mjs"
+    "alerts:setup": "node scripts/alerts-setup.mjs",
+    "mm": "tsx src/mm/mmServer.ts",
+    "mm:report": "tsx src/mm/mmReport.ts",
+    "lab": "node scripts/lab.mjs",
+    "lab:report": "node scripts/lab.mjs report"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

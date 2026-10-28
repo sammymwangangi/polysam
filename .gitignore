@@ -6,3 +6,5 @@ data/runtime-state.json
 .DS_Store
 
 data/live-pilot-state.json
+# Paper lab run folders (settings copies, data, logs): npm run lab
+lab/run/

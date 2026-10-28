@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { config } from "./config.js";
 import { RuntimeStore } from "./runtimeStore.js";
 import { SammyEngine } from "./engine.js";
+import { writeEnv } from "./settings.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, "../public");
@@ -58,6 +59,15 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
   if (url.pathname === "/api/control/resume" && req.method === "POST") {
     store.setPaused(false); store.log({ action: "RESUME", reason: "operator resumed new entries", gate: "operator" });
     return sendJson(res, 200, { ok: true, paused: false });
+  }
+  // Paper-only pause: saved to .env (PAPER_PAUSED) so it survives a restart. Live is not affected.
+  if ((url.pathname === "/api/control/paper-pause" || url.pathname === "/api/control/paper-resume") && req.method === "POST") {
+    const paperPaused = url.pathname.endsWith("paper-pause");
+    try { writeEnv({ PAPER_PAUSED: String(paperPaused) }); } catch (err) { console.error("[settings] could not save PAPER_PAUSED", err); }
+    config.paperPaused = paperPaused;
+    store.setPaperPaused(paperPaused);
+    store.log({ action: paperPaused ? "PAPER_PAUSE" : "PAPER_RESUME", reason: paperPaused ? "operator paused new PAPER entries (live unaffected)" : "operator resumed paper entries", gate: "operator" });
+    return sendJson(res, 200, { ok: true, paperPaused });
   }
   if (url.pathname === "/api/live/arm" && req.method === "POST") {
     void engine.armLive().then((out) => sendJson(res, out.ok ? 200 : 409, out)); return;

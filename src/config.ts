@@ -32,6 +32,8 @@ function hourWindow(name: string, fallback: string): { startHour: number; endHou
 export const config = {
   mode: process.env.MODE ?? "paper",
   realAccountMode: (process.env.REAL_ACCOUNT_MODE ?? "off").toLowerCase(),
+  /** Paper-only pause (dashboard PAUSE PAPER): no new paper trades, live keeps trading on the same signals. Saved to .env. */
+  paperPaused: bool("PAPER_PAUSED", false),
   polymarketWalletAddress: process.env.POLYMARKET_WALLET_ADDRESS ?? "",
   polymarketPrivateKey: process.env.POLYMARKET_PRIVATE_KEY ?? "",
   polymarketBuilderApiKey:process.env.POLYMARKET_BUILDER_API_KEY ?? "",
@@ -85,7 +87,8 @@ export const config = {
   liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
   liveMinCompletedTrades: Math.max(1, Math.round(num("LIVE_MIN_COMPLETED_TRADES", 50))),
   liveRequirePositivePnl: bool("LIVE_REQUIRE_POSITIVE_PNL", true),
-  asset: process.env.ASSET ?? "ETH",
+  // Which Up/Down market SAMMY trades: ASSET (ETH, BTC, SOL, XRP) and WINDOW_SECONDS (300 = 5m, 900 = 15m).
+  asset: (process.env.ASSET ?? "ETH").toUpperCase(),
   windowSeconds: num("WINDOW_SECONDS", 300),
 
   bankrollUsd: num("PAPER_BANKROLL_USD", 100),
@@ -231,6 +234,11 @@ if (config.entryMinPrice <= 0 || config.entryMaxPrice >= 1 || config.entryMinPri
   throw new Error("Invalid Sammy entry price band");
 }
 
+if (!["ETH", "BTC", "SOL", "XRP"].includes(config.asset)) throw new Error("ASSET must be ETH, BTC, SOL or XRP");
+if (![300, 900].includes(config.windowSeconds)) throw new Error("WINDOW_SECONDS must be 300 (5m) or 900 (15m)");
+if (config.realAccountMode !== "off" && (config.asset !== "ETH" || config.windowSeconds !== 300)) {
+  throw new Error("Only ETH 5m may use a real account; run other markets with REAL_ACCOUNT_MODE=off (paper only).");
+}
 if (config.liveStakeUsd <= 0) throw new Error("LIVE_STAKE_USD must be > 0");
 if (config.liveMaxDailyLossUsd <= 0) throw new Error("LIVE_MAX_DAILY_LOSS_USD must be > 0");
 if (config.liveStopLossUsd < 0 || config.liveStopLossUsd >= config.liveStakeUsd) throw new Error("LIVE_STOP_LOSS_USD must be >= 0 and below LIVE_STAKE_USD");
