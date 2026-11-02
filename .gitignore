@@ -1,6 +1,9 @@
 node_modules/
 dist/
 .env
+# Any .env copy or backup (they hold the wallet key); the example has no secrets
+.env.*
+!.env.example
 data/*.ndjson
 data/runtime-state.json
 .DS_Store

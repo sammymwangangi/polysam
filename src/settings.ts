@@ -83,7 +83,9 @@ export function writeEnv(values: Record<string, string>): void {
     else lines.splice(lines.at(-1) === "" ? lines.length - 1 : lines.length, 0, `${key}=${value}`);
   }
   const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, lines.join(eol));
+  fs.rmSync(tmp, { force: true }); // a fresh file gets the mode below
+  // .env holds the wallet key: owner read/write only (ignored on Windows).
+  fs.writeFileSync(tmp, lines.join(eol), { mode: 0o600 });
   fs.renameSync(tmp, file);
 }
 
