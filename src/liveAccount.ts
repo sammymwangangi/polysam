@@ -1,3 +1,4 @@
+import "./polymarketUserAgent.js";
 import { createPublicClient, type Activity, type Position } from "@polymarket/client";
 import { config } from "./config.js";
 import { fetchGeoblock } from "./geoblock.js";

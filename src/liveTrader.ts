@@ -1,3 +1,4 @@
+import "./polymarketUserAgent.js";
 import { createSecureClient, OrderSide, OrderType, type SecureClient } from "@polymarket/client";
 import { builderApiKey } from "@polymarket/client/node";
 import { privateKey } from "@polymarket/client/viem";
