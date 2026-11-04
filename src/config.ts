@@ -195,6 +195,41 @@ export const config = {
   newsExtraBlackoutsEat: process.env.NEWS_EXTRA_BLACKOUTS_EAT ?? "",
   newsBlockIfUnavailable: bool("NEWS_BLOCK_IF_UNAVAILABLE", false),
 
+  // MARKET WATCH: warns the owner (dashboard banner + popup, Telegram) when markets, events or news look dangerous.
+  // It never trades, blocks or changes anything by itself; the owner decides (buttons: side only / disarm).
+  marketWatchEnabled: bool("MARKET_WATCH_ENABLED", true),
+  // Telegram briefs (EAT): a full report at these times every day.
+  marketWatchBriefEat: list("MARKET_WATCH_BRIEF_EAT", "07:30,20:00"),
+  // No Telegram warnings in these hours (EAT); the morning brief covers them. The dashboard always updates.
+  marketWatchQuietEat: process.env.MARKET_WATCH_QUIET_EAT ?? "23:00-07:00",
+  // Lower the warning level only after it has stayed calmer this long (stops flickering).
+  marketWatchCooldownMin: Math.max(5, num("MARKET_WATCH_COOLDOWN_MIN", 30)),
+  // Thresholds, calibrated on Oct 7 - Nov 4 2026 (AMBER ~20% of daytime, RED ~5%):
+  // jumpiness = average 5-minute ETH swing over the last hour / normal daytime swing over the last 7 days.
+  marketWatchJumpyAmber: num("MARKET_WATCH_JUMPY_AMBER", 1.6),
+  marketWatchJumpyRed: num("MARKET_WATCH_JUMPY_RED", 2.5),
+  marketWatchMove1hAmberPct: num("MARKET_WATCH_MOVE1H_AMBER_PCT", 1.2),
+  marketWatchMove1hRedPct: num("MARKET_WATCH_MOVE1H_RED_PCT", 2.5),
+  marketWatchBtcMove1hAmberPct: num("MARKET_WATCH_BTC_MOVE1H_AMBER_PCT", 1.5),
+  marketWatchBtcMove1hRedPct: num("MARKET_WATCH_BTC_MOVE1H_RED_PCT", 2.5),
+  // News headlines (RSS) read every 10 minutes.
+  marketWatchFeeds: list("MARKET_WATCH_FEEDS", [
+    "https://www.coindesk.com/arc/outboundfeeds/rss",
+    "https://cointelegraph.com/rss",
+    "https://www.theblock.co/rss.xml",
+    "https://decrypt.co/feed",
+    "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+  ].join(",")),
+  // AI news reader (OpenAI, uses OPENAI_API_KEY). Separate from LLM_ENABLED, which is the old per-trade nudge.
+  marketWatchLlm: bool("MARKET_WATCH_LLM", true),
+  marketWatchLlmModel: process.env.MARKET_WATCH_LLM_MODEL || process.env.LLM_MODEL || "gpt-5.6-luna",
+  // Let the AI search the web for upcoming events (falls back to headlines only if the model refuses the tool).
+  marketWatchWebSearch: bool("MARKET_WATCH_WEB_SEARCH", true),
+  marketWatchLlmEveryHours: Math.max(1, num("MARKET_WATCH_LLM_EVERY_HOURS", 3)),
+  marketWatchLlmMaxPerDay: Math.max(1, Math.round(num("MARKET_WATCH_LLM_MAX_PER_DAY", 12))),
+  marketWatchLlmTimeoutMs: Math.max(10_000, num("MARKET_WATCH_LLM_TIMEOUT_MS", 120_000)),
+
   // Phone alerts via a Telegram bot: token from @BotFather, chat id from `npm run alerts:setup`.
   telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? "",
   telegramChatId: process.env.TELEGRAM_CHAT_ID ?? "",
@@ -257,6 +292,9 @@ if (config.liveStopLossUsd < 0 || config.liveStopLossUsd >= config.liveStakeUsd)
 if (config.paperStopLossUsd < 0 || config.paperStopLossUsd >= config.stakeUsd) throw new Error("PAPER_STOP_LOSS_USD must be >= 0 and below PAPER_STAKE_USD");
 if (config.liveStopMaxSlippageCents < 0 || config.liveStopMaxSlippageCents > 50) throw new Error("LIVE_STOP_MAX_SLIPPAGE_CENTS must be between 0 and 50");
 if (!["Low", "Medium", "High"].includes(config.newsMinImpact)) throw new Error("NEWS_MIN_IMPACT must be Low, Medium or High");
+for (const t of config.marketWatchBriefEat) if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error(`MARKET_WATCH_BRIEF_EAT: invalid time "${t}" (use e.g. 07:30,20:00)`);
+if (!(config.marketWatchJumpyAmber > 1 && config.marketWatchJumpyRed > config.marketWatchJumpyAmber)) throw new Error("MARKET_WATCH_JUMPY_RED must be above MARKET_WATCH_JUMPY_AMBER, both above 1");
+if (!(config.marketWatchMove1hAmberPct > 0 && config.marketWatchMove1hRedPct > config.marketWatchMove1hAmberPct)) throw new Error("MARKET_WATCH_MOVE1H_RED_PCT must be above MARKET_WATCH_MOVE1H_AMBER_PCT");
 if (config.logDeleteAfterDays > 0 && config.logDeleteAfterDays <= config.logCompressAfterDays) throw new Error("LOG_DELETE_AFTER_DAYS must be 0 (keep) or greater than LOG_COMPRESS_AFTER_DAYS");
 if (config.liveMaxPriceToleranceCents < 0 || config.liveMaxPriceToleranceCents > 3) throw new Error("LIVE_MAX_PRICE_TOLERANCE_CENTS must be between 0 and 3");
 if (config.liveMaxSlippageCents < 0 || config.liveMaxSlippageCents > 20) throw new Error("LIVE_MAX_SLIPPAGE_CENTS must be between 0 and 20");

@@ -7,8 +7,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Messages are queued and sent about one per second (Telegram's per-chat limit); a send failure never
  * affects trading. The token is never logged.
  */
+/** One row of tap buttons under a message; `data` comes back to telegramCommands.ts as a callback. */
+export type AlertButton = { text: string; data: string };
+
 export class Alerts {
-  private queue: string[] = [];
+  private queue: { text: string; buttons?: AlertButton[][] }[] = [];
   private sending = false;
   private lastSent = new Map<string, number>();
   readonly name = config.alertBotName || `SAMMY :${config.dashboardPort}`;
@@ -16,7 +19,7 @@ export class Alerts {
   get enabled(): boolean { return Boolean(config.telegramBotToken && config.telegramChatId); }
 
   /** `key` + `minIntervalMs` suppress repeats of the same problem (default: once per 15 minutes). */
-  send(text: string, opts: { key?: string; minIntervalMs?: number } = {}): void {
+  send(text: string, opts: { key?: string; minIntervalMs?: number; buttons?: AlertButton[][] } = {}): void {
     if (!this.enabled) return;
     if (opts.key) {
       const last = this.lastSent.get(opts.key) ?? 0;
@@ -24,7 +27,7 @@ export class Alerts {
       this.lastSent.set(opts.key, Date.now());
     }
     if (this.queue.length >= 50) this.queue.shift();
-    this.queue.push(`${this.name} · ${text}`);
+    this.queue.push({ text: `${this.name} · ${text}`, buttons: opts.buttons?.filter((row) => row.length) });
     void this.drain();
   }
 
@@ -43,13 +46,16 @@ export class Alerts {
     this.sending = true;
     try {
       while (this.queue.length) {
-        const text = this.queue[0];
+        const { text, buttons } = this.queue[0];
         let retryAfterMs = 0;
         try {
           const r = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendMessage`, {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ chat_id: config.telegramChatId, text: text.slice(0, 4000), disable_web_page_preview: true }),
+            body: JSON.stringify({
+              chat_id: config.telegramChatId, text: text.slice(0, 4000), disable_web_page_preview: true,
+              ...(buttons?.length ? { reply_markup: { inline_keyboard: buttons.map((row) => row.map((b) => ({ text: b.text, callback_data: b.data }))) } } : {}),
+            }),
             signal: AbortSignal.timeout(10_000),
           });
           if (r.status === 429) {

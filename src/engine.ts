@@ -5,6 +5,7 @@ import { ClobMarketFeed } from "./clobMarket.js";
 import { ReferenceFeed } from "./rtds.js";
 import { Journal, cleanUpJournals } from "./journal.js";
 import { NewsCalendar } from "./newsCalendar.js";
+import { MarketWatch } from "./marketWatch.js";
 import { alerts } from "./alerts.js";
 import { startTelegramCommands } from "./telegramCommands.js";
 import { config } from "./config.js";
@@ -22,7 +23,7 @@ import { projectSettlement } from "./settlementProjection.js";
 import { liveWindowStatus } from "./liveWindows.js";
 import { applyLiveSides, applySettings, currentSettings, sidesLabel } from "./settings.js";
 import { strategySummary } from "./runtimeStore.js";
-import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName, VolGuardTag } from "./types.js";
+import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, LiveSides, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName, VolGuardTag } from "./types.js";
 
 function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
 function cents(v?: number) { return v == null ? "--" : `${(v * 100).toFixed(1)}c`; }
@@ -142,6 +143,17 @@ export class SammyEngine {
     this.journal.write(kind, { version: 9, ...payload });
     if (kind === "rtds_watchdog") this.store.count("rtds_watchdog");
   });
+  // Warns the owner about dangerous markets/news (dashboard + Telegram). Never trades or blocks by itself.
+  private watch = new MarketWatch({
+    news: this.news,
+    nowMs: () => this.clock.nowMs(),
+    paper: () => this.portfolio.positions,
+    live: () => this.livePilot.history(),
+    liveState: () => this.watchLiveState(),
+    publish: (marketWatch) => this.store.patch({ marketWatch }),
+    journal: (kind, payload) => this.journal.write(kind, payload),
+    log: (reason) => this.store.log({ action: "MARKET_WATCH", reason, gate: "watch" }),
+  });
   private stopped = false;
   private currentMarket?: MarketInfo;
   private currentBook?: ClobMarketFeed;
@@ -214,6 +226,7 @@ export class SammyEngine {
     this.ref.connect();
     this.publishPortfolio();
     this.news.start();
+    this.watch.start();
     this.store.onLog((row) => this.alertFromLog(row));
     void this.alertWatchLoop();
     if (config.realAccountMode === "live" && config.livePrewarm) void this.livePrewarmLoop();
@@ -308,6 +321,24 @@ export class SammyEngine {
       this.publishPortfolio();
     }
     return result;
+  }
+
+  /** Dashboard "REFRESH NEWS" and Telegram /brief: a fresh AI news brief (Telegram gets it when it lands). */
+  refreshWatchBrief(fromTelegram = false): { ok: boolean; message: string } {
+    return this.watch.refreshBrief(fromTelegram ? () => alerts.send(this.watch.report("status")) : undefined);
+  }
+
+  /** One line about live for market-watch messages: "Live: ARMED · Down only · window 20:30-21:00 OPEN". */
+  private watchLiveState(): { armed: boolean; sides: LiveSides; line: string } {
+    const lp = this.livePilot.state;
+    if (config.realAccountMode !== "live") return { armed: false, sides: config.liveSides, line: "Live: off (paper only)" };
+    const win = liveWindowStatus(this.clock.nowMs(), config.liveWindowsEat, config.liveSkipDaysEat);
+    const winText = !win.configured ? "any time" : win.open ? `window ${win.current} OPEN`
+      : win.skippedDay ? `off today (${win.skippedDay}), next ${win.next}` : `next window ${win.next} (in ${win.minutesToNext} min)`;
+    return {
+      armed: lp.armed && !lp.killSwitch, sides: config.liveSides,
+      line: `Live: ${lp.killSwitch ? "KILLED" : lp.armed ? "ARMED" : "DISARMED"} · ${config.liveSides === "Both" ? "both sides" : `${config.liveSides} only`} · ${winText}`,
+    };
   }
 
   disarmLive(): { ok: boolean; message: string } {
@@ -567,6 +598,7 @@ export class SammyEngine {
               chartBrain: structuredClone(brain!), llmOpinion: this.llm.opinion, status: "OPEN", currentBid: book.quotes[side].bid,
               volGuard: this.volGuardTag(),
               newsBlackout: this.news.check(this.clock.nowMs()).reason,
+              watchLevel: this.watch.level,
             };
             this.portfolio.enter(position);
             this.journal.write("paper_entry", { version: 9, ...position, execution: exec });
@@ -975,7 +1007,7 @@ export class SammyEngine {
         entryPriceEstimate: entryPrice,
         entryScore: decision.score ?? 0,
         entryMode: decision.gate === "early_lock_candidate" ? "early_lock" : "normal_late",
-        safetyRatio: this.store.snapshot().chartBrain?.safetyRatio, volGuard: this.volGuardTag(),
+        safetyRatio: this.store.snapshot().chartBrain?.safetyRatio, volGuard: this.volGuardTag(), watchLevel: this.watch.level,
         orderId: result.orderId, orderStatus: result.status, status: "OPEN",
         currentBid: book.quotes[side].bid,
       });
@@ -1353,6 +1385,9 @@ export class SammyEngine {
         return [
           "Commands:",
           "/status – live state, window, today's P/L, cash, feeds",
+          "/watch – market watch: GREEN/AMBER/RED, reasons, news, next events",
+          "/brief – refresh the AI news brief now",
+          "/side down | up | both – which side live may buy",
           "/pnl – live and paper P/L: today, 7 days, all time",
           "/today – today's trades and losses",
           "/trades – last 10 live trades",
@@ -1374,8 +1409,22 @@ export class SammyEngine {
           `Cash: ${snap.realAccount?.cashBalanceUsd != null ? `$${snap.realAccount.cashBalanceUsd.toFixed(2)}` : "n/a"}${open ? ` · open: ${open.side} @ ${cents(open.entryPriceEstimate)} (market ${marketEat(open.market)})` : ""}`,
           `Paper today (07-23): ${sum(paper.filter((r) => day(r.t) === today))}`,
           `Feeds: ${feedsOk ? "ok" : "NOT healthy"} · clock ${this.clock.status.healthy ? "ok" : "NOT synced"}${news.blocked ? ` · 📰 ${news.reason}` : ""}`,
+          ...(config.marketWatchEnabled ? [`Market: ${this.watch.level}${this.watch.snapshot.reasons[0] ? ` · ${this.watch.snapshot.reasons[0].text}` : ""} (/watch)`] : []),
         ].join("\n");
       }
+      case "/watch":
+        return config.marketWatchEnabled ? this.watch.report("status") : "Market watch is off (MARKET_WATCH_ENABLED=false).";
+      case "/brief": {
+        const r = this.refreshWatchBrief(true);
+        return `${r.ok ? "📰" : "⚠️"} ${r.message}`;
+      }
+      case "/side": {
+        if (!arg.trim()) return `Live side now: ${config.liveSides === "Both" ? "both sides" : `${config.liveSides} only`}. Send /side down, /side up or /side both.`;
+        const r = this.updateLiveSides({ sides: arg.trim() });
+        return `${r.ok ? "✅" : "❌"} ${r.message}`;
+      }
+      case "/seen":
+        return "👍 Noted. Send /watch any time for the latest picture.";
       case "/pnl":
         return [
           "LIVE",

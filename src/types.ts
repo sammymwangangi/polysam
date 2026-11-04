@@ -200,6 +200,8 @@ export interface PaperPosition {
   volGuard?: VolGuardTag;
   /** Set when the entry happened inside a news blackout (live was blocked; paper trades on to measure it). */
   newsBlackout?: string;
+  /** Market-watch level at entry (GREEN / AMBER / RED), so warnings can be checked against results later. */
+  watchLevel?: import("./marketWatch.js").WatchLevel;
   chartBrain: ChartBrain;
   llmOpinion?: LlmOpinion;
   status: "OPEN" | "PENDING_RESOLUTION" | "CLOSED";
@@ -346,6 +348,7 @@ export interface LivePilotPosition {
   entryMode?: "normal_late" | "early_lock";
   safetyRatio?: number;
   volGuard?: VolGuardTag;
+  watchLevel?: import("./marketWatch.js").WatchLevel;
   orderId?: string;
   orderStatus?: string;
   status: LivePositionStatus;
@@ -477,6 +480,7 @@ export interface DashboardSnapshot {
   liveReadiness: LiveReadiness;
   livePilot: LivePilotState;
   news?: import("./newsCalendar.js").NewsStatus;
+  marketWatch?: import("./marketWatch.js").MarketWatchStatus;
   alertsEnabled?: boolean;
   sessionPerformance: {
     timeZone: string;

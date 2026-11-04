@@ -83,6 +83,11 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
       .catch((err) => sendJson(res, 400, { ok: false, message: err instanceof Error ? err.message : String(err), changes: [] }));
     return;
   }
+  if (url.pathname === "/api/watch/refresh" && req.method === "POST") {
+    void readSettingsBody(req).then(() => { const out = engine.refreshWatchBrief(); sendJson(res, out.ok ? 200 : 409, out); })
+      .catch((err) => sendJson(res, 400, { ok: false, message: err instanceof Error ? err.message : String(err) }));
+    return;
+  }
   if (url.pathname === "/api/settings" && req.method === "GET") return sendJson(res, 200, engine.getSettings());
   if (url.pathname === "/api/settings" && req.method === "POST") {
     void readSettingsBody(req).then((body) => { const out = engine.updateSettings(body); sendJson(res, out.ok ? 200 : 400, out); })

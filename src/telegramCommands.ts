@@ -58,6 +58,26 @@ export function startTelegramCommands(handler: CommandHandler): void {
     alerts.send(reply);
   };
 
+  /** Market-watch buttons ("mw:side:Down", "mw:disarm", "mw:ok"): same owner check; never arms or sells. */
+  const handleButton = async (cq: any): Promise<void> => {
+    void call("answerCallbackQuery", { callback_query_id: cq?.id }).catch(() => undefined);
+    const chat = String(cq?.message?.chat?.id ?? "");
+    if (chat !== String(config.telegramChatId)) return;
+    const m = /^mw:(side|disarm|ok)(?::(Up|Down|Both))?$/.exec(String(cq?.data ?? ""));
+    if (!m) return;
+    if (Date.now() / 1000 - Number(cq?.message?.date ?? 0) > 6 * 3600 && m[1] !== "ok") {
+      alerts.send("That warning is over 6 hours old, so its button is ignored. Send /watch for the current picture.");
+      return;
+    }
+    let reply: string;
+    try {
+      reply = await handler(m[1] === "side" ? "/side" : m[1] === "disarm" ? "/disarm" : "/seen", m[2] ?? "");
+    } catch (err) {
+      reply = `⚠️ Button failed: ${err instanceof Error ? err.message : String(err)}`;
+    }
+    alerts.send(reply);
+  };
+
   void (async () => {
     let offset = 0, conflictWarned = false;
     try { // acknowledge anything queued while the bot was down
@@ -67,7 +87,9 @@ export function startTelegramCommands(handler: CommandHandler): void {
     } catch { /* first poll will retry */ }
     // Shows the commands in Telegram's "/" menu.
     void call("setMyCommands", { commands: [
-      ["status", "Live state, window, today's P/L"], ["pnl", "P/L today, 7 days, all time"], ["today", "Today's trades and losses"],
+      ["status", "Live state, window, today's P/L"], ["watch", "Market watch: level, reasons, news"],
+      ["brief", "Refresh the AI news brief now"], ["side", "Live side: /side down, /side up, /side both"],
+      ["pnl", "P/L today, 7 days, all time"], ["today", "Today's trades and losses"],
       ["trades", "Last 10 live trades"], ["arm", "Arm LIVE (asks for a code)"], ["disarm", "Stop new live entries"],
       ["kill", "Kill switch"], ["resetkill", "Clear the kill switch"], ["flatten", "Sell the open live position"],
       ["pause", "Pause all new entries"], ["resume", "Resume entries"], ["help", "List commands"],
@@ -75,7 +97,7 @@ export function startTelegramCommands(handler: CommandHandler): void {
     console.log("[telegram] commands on (send /help to your bot)");
     for (;;) {
       try {
-        const r = await call("getUpdates", { offset, timeout: 30, allowed_updates: ["message"] }, 40_000);
+        const r = await call("getUpdates", { offset, timeout: 30, allowed_updates: ["message", "callback_query"] }, 40_000);
         if (!r?.ok) {
           if (r?.error_code === 409 && !conflictWarned) {
             conflictWarned = true;
@@ -88,6 +110,7 @@ export function startTelegramCommands(handler: CommandHandler): void {
         for (const u of r.result ?? []) {
           offset = u.update_id + 1;
           if (u.message) await handle(u.message);
+          else if (u.callback_query) await handleButton(u.callback_query);
         }
       } catch {
         await sleep(5_000);

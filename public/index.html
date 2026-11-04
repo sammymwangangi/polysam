@@ -8,6 +8,11 @@
 </head>
 <body>
   <div class="shell">
+    <div id="watchBar" class="watch-bar lvl-GREEN" role="status" aria-live="polite" hidden>
+      <button id="watchBadge" type="button" class="watch-badge" title="Show the market warning">MARKET <b id="watchLevelText">--</b></button>
+      <div class="watch-ticker"><div id="watchTicker" class="watch-track"></div></div>
+      <button id="watchDetailsBtn" type="button" class="control" title="Scroll to the Market Watch panel">DETAILS</button>
+    </div>
     <header class="topbar">
       <div class="brand"><span class="brand-dot"></span><strong>SAMMY</strong><span class="muted">ETH 5M OPERATOR CONSOLE</span></div>
       <div class="status-row">
@@ -79,6 +84,22 @@
       </aside>
 
       <section class="centercol">
+        <section id="watchPanel" class="panel watch-panel" hidden>
+          <div class="watch-head">
+            <h2>MARKET WATCH</h2><span id="watchPill" class="watch-pill">--</span><small id="watchSince" class="muted"></small>
+            <div class="watch-actions">
+              <button id="watchRefreshBtn" type="button" class="control" title="Ask the AI for a fresh news brief now">REFRESH NEWS</button>
+              <button id="watchNotifyBtn" type="button" class="control" title="Show a desktop notification when the level goes up">DESKTOP ALERTS</button>
+            </div>
+          </div>
+          <div id="watchReasons" class="watch-reasons"></div>
+          <div class="watch-grid">
+            <div><h3>MARKET MOOD</h3><div id="watchMood" class="kv"></div></div>
+            <div><h3>AI NEWS BRIEF</h3><div id="watchBrief" class="watch-brief"></div></div>
+            <div><h3>NEXT EVENTS</h3><div id="watchEvents" class="watch-list"></div></div>
+          </div>
+          <details class="watch-heads"><summary>HEADLINES</summary><div id="watchHeadlines" class="watch-list"></div></details>
+        </section>
         <section class="panel market-panel">
           <div class="market-head">
             <div><h2>LIVE MARKET</h2><div id="marketSlug" class="market-slug">waiting for market...</div></div>
@@ -157,6 +178,16 @@
         <button id="modalConfirm" class="control"></button>
       </div>
     </div>
+  </div>
+  <!-- Market warning: a big box that does NOT block the page, so FLATTEN and the other buttons stay clickable. -->
+  <div id="watchDim" class="watch-dim" hidden></div>
+  <div id="watchPop" class="watch-pop" role="alertdialog" aria-labelledby="watchPopTitle" hidden>
+    <h3 id="watchPopTitle">⚠ MARKET WARNING</h3>
+    <ul id="watchPopReasons"></ul>
+    <p id="watchPopBrief" class="watch-pop-brief"></p>
+    <div id="watchPopEvents" class="kv modal-facts"></div>
+    <p id="watchPopSuggest" class="watch-pop-suggest"></p>
+    <div id="watchPopActions" class="modal-actions"></div>
   </div>
   <script src="/app.js"></script>
 </body>
