@@ -1,5 +1,5 @@
 import "./polymarketUserAgent.js";
-import { createSecureClient, OrderSide, OrderType, type SecureClient } from "@polymarket/client";
+import { createSecureClient, forkEnvironmentConfig, OrderSide, OrderType, type SecureClient } from "@polymarket/client";
 import { builderApiKey } from "@polymarket/client/node";
 import { privateKey } from "@polymarket/client/viem";
 import { http } from "viem";
@@ -53,6 +53,9 @@ export class LiveTrader {
       signer,
       wallet: config.polymarketWalletAddress,
       apiKey: builderAuth,
+      // The SDK's built-in Polygon RPC (polygon.drpc.org) rejects batches of more than 10 calls on its free plan
+      // (HTTP 400 since Nov 4 2026), which broke the startup approvals check. Use POLYGON_RPC_URL, like the signer.
+      environment: forkEnvironmentConfig({ name: "production", rpc: config.polygonRpcUrl }),
     });
     if (!sameAddress(client.account.wallet, config.polymarketWalletAddress)) {
       throw new Error(`SDK wallet mismatch: configured ${mask(config.polymarketWalletAddress)} vs SDK ${mask(client.account.wallet)}`);

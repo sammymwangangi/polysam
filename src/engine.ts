@@ -205,7 +205,15 @@ export class SammyEngine {
       if (!this.liveTrader) throw new Error("Live trader was not initialized");
       await this.liveTrader.connect();
       this.livePilot.setSdk(true, this.liveTrader.maskedWallet);
-      const approvals = await this.liveTrader.approvalState();
+      // A Polygon RPC hiccup must not kill startup: retry the read-only approvals check a few times.
+      let approvals: Awaited<ReturnType<LiveTrader["approvalState"]>> | undefined;
+      for (let attempt = 1; !approvals; attempt++) {
+        try { approvals = await this.liveTrader.approvalState(); } catch (err) {
+          if (attempt >= 4) throw err;
+          console.warn(`[live] approvals check failed (${err instanceof Error ? err.message : String(err)}); retrying ${attempt + 1}/4…`);
+          await sleep(3_000 * attempt);
+        }
+      }
       if (!approvals.isFullyApproved) {
         throw new Error(`Trading approvals are incomplete (ERC20 ${approvals.missingErc20}, ERC1155 ${approvals.missingErc1155}). Run npm run live:setup before starting LIVE mode.`);
       }
