@@ -17,6 +17,12 @@
         <span id="botStatus" class="badge ok">BOT RUNNING</span>
         <span id="apiStatus" class="badge ok">FEEDS OK</span>
         <div class="top-live-controls">
+          <div id="liveSides" class="side-toggle" role="group" aria-label="Which side live may buy" title="Which side LIVE may buy. Paper always trades both. Saved across restarts.">
+            <span>LIVE SIDE</span>
+            <button type="button" class="control" data-sides="Both" aria-pressed="false">BOTH</button>
+            <button type="button" class="control" data-sides="Up" aria-pressed="false">UP</button>
+            <button type="button" class="control" data-sides="Down" aria-pressed="false">DOWN</button>
+          </div>
           <button id="armToggleBtn" class="control arm">ARM LIVE</button>
           <button id="flattenLiveBtn" class="control warn">FLATTEN</button>
           <button id="killToggleBtn" class="control danger">KILL LIVE</button>

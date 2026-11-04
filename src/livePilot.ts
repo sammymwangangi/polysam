@@ -104,6 +104,7 @@ export class LivePilotLedger {
       sdkWallet: this.sdkWallet,
       lastRiskCheck: this.lastRiskCheck ? structuredClone(this.lastRiskCheck) : undefined,
       window: liveWindowStatus(Date.now(), config.liveWindowsEat, config.liveSkipDaysEat),
+      sides: config.liveSides,
       note: this.killSwitch
         ? "LIVE KILL SWITCH ACTIVE. New live entries are blocked; risk-reducing exits remain allowed."
         : this.armed

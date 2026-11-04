@@ -78,6 +78,11 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
   if (url.pathname === "/api/live/flatten" && req.method === "POST") {
     void engine.flattenLive().then((out) => sendJson(res, out.ok ? 200 : 409, out)); return;
   }
+  if (url.pathname === "/api/live/sides" && req.method === "POST") {
+    void readSettingsBody(req).then((body) => { const out = engine.updateLiveSides(body); sendJson(res, out.ok ? 200 : 400, out); })
+      .catch((err) => sendJson(res, 400, { ok: false, message: err instanceof Error ? err.message : String(err), changes: [] }));
+    return;
+  }
   if (url.pathname === "/api/settings" && req.method === "GET") return sendJson(res, 200, engine.getSettings());
   if (url.pathname === "/api/settings" && req.method === "POST") {
     void readSettingsBody(req).then((body) => { const out = engine.updateSettings(body); sendJson(res, out.ok ? 200 : 400, out); })

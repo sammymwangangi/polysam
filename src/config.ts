@@ -1,6 +1,16 @@
 import process from "node:process";
 import { parseLiveWindows, parseSkipDays } from "./liveWindows.js";
+import type { LiveSides } from "./types.js";
 import fs from "node:fs";
+
+/** LIVE_SIDES: Both (default), Up or Down. Any other value stops startup instead of trading both by mistake. */
+export function parseLiveSides(raw: string | undefined): LiveSides {
+  const v = (raw ?? "").trim().toLowerCase();
+  if (!v || v === "both") return "Both";
+  if (v === "up") return "Up";
+  if (v === "down") return "Down";
+  throw new Error(`Invalid LIVE_SIDES "${raw}": use Both, Up or Down`);
+}
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
@@ -84,6 +94,8 @@ export const config = {
   liveWindowsEat: parseLiveWindows(process.env.LIVE_WINDOWS_EAT),
   // Weekdays (EAT) with no new LIVE entries at all, e.g. "Fri". Paper still trades every day.
   liveSkipDaysEat: parseSkipDays(process.env.LIVE_SKIP_DAYS_EAT),
+  // Which side LIVE may buy: Both, Up or Down. The other side keeps trading on paper. Dashboard: LIVE SIDE toggle.
+  liveSides: parseLiveSides(process.env.LIVE_SIDES),
   liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
   liveMinCompletedTrades: Math.max(1, Math.round(num("LIVE_MIN_COMPLETED_TRADES", 50))),
   liveRequirePositivePnl: bool("LIVE_REQUIRE_POSITIVE_PNL", true),

@@ -20,6 +20,7 @@ export function strategySummary(): Record<string, string | number | boolean> {
     }),
     liveWindows: config.liveWindowsEat.length ? config.liveWindowsEat.map((w) => w.label).join(", ") : "any time",
     liveSkipDays: config.liveSkipDaysEat.length ? config.liveSkipDaysEat.map((d) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]).join(", ") : "none",
+    liveSides: config.liveSides === "Both" ? "both" : `${config.liveSides} only`,
     minScore: config.minSammyScore,
     llmEnabled: config.llmEnabled,
   };

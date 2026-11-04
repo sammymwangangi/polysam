@@ -1,4 +1,6 @@
 export type SideName = "Up" | "Down";
+/** Which side LIVE may buy (LIVE_SIDES). Paper always trades both. */
+export type LiveSides = "Both" | SideName;
 export type SessionBucket = "04:00-07:00" | "07:00-10:00" | "10:00-13:00" | "13:00-16:00" | "16:00-19:00" | "19:00-22:00" | "22:00-04:00";
 export type TwapSide = SideName | "Flat";
 export type QuoteSource = "book" | "best_bid_ask" | "price_change";
@@ -366,6 +368,8 @@ export interface LivePilotState {
   armed: boolean;
   /** LIVE_WINDOWS_EAT schedule: whether new live entries are allowed right now. */
   window?: import("./liveWindows.js").LiveWindowStatus;
+  /** LIVE_SIDES: which side live may buy right now. */
+  sides?: LiveSides;
   killSwitch: boolean;
   stakeUsd: number;
   maxDailyLossUsd: number;

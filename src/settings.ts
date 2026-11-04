@@ -1,6 +1,25 @@
 import fs from "node:fs";
-import { config } from "./config.js";
+import { config, parseLiveSides } from "./config.js";
 import { DAY_NAMES, parseLiveWindows, parseSkipDays } from "./liveWindows.js";
+import type { LiveSides } from "./types.js";
+
+export const sidesLabel = (s: LiveSides) => (s === "Both" ? "both sides" : `${s} only`);
+
+/** LIVE SIDE toggle: which side live may buy. Saved to .env first, then applied, so it is all-or-nothing. */
+export function applyLiveSides(input: unknown): { ok: boolean; message: string; changes: string[] } {
+  try {
+    const raw = (input as { sides?: unknown } | null)?.sides;
+    if (typeof raw !== "string") throw new Error("Live side must be Both, Up or Down");
+    const next = parseLiveSides(raw);
+    if (next === config.liveSides) return { ok: true, message: `Live already trades ${sidesLabel(next)}`, changes: [] };
+    const change = `Live sides: ${sidesLabel(config.liveSides)} -> ${sidesLabel(next)}`;
+    writeEnv({ LIVE_SIDES: next });
+    config.liveSides = next;
+    return { ok: true, message: `Saved and applied: ${change}${next === "Both" ? "" : ` (paper still trades both)`}`, changes: [change] };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : String(err), changes: [] };
+  }
+}
 
 /** Live entry slots offered on the dashboard (EAT). Notes come from the Oct 2026 paper reviews. */
 export const WINDOW_SLOTS: { label: string; note: string }[] = [

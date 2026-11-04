@@ -20,7 +20,7 @@ import { SESSION_ANALYTICS_TIME_ZONE, sessionMetadata, sessionPerformance } from
 import { PolymarketClock } from "./marketClock.js";
 import { projectSettlement } from "./settlementProjection.js";
 import { liveWindowStatus } from "./liveWindows.js";
-import { applySettings, currentSettings } from "./settings.js";
+import { applyLiveSides, applySettings, currentSettings, sidesLabel } from "./settings.js";
 import { strategySummary } from "./runtimeStore.js";
 import type { ChartBrain, LivePilotPosition, LiveRiskCheck, LiveShadowIntent, MarketInfo, PaperPosition, PriceTick, SammyDecision, SideName, VolGuardTag } from "./types.js";
 
@@ -61,6 +61,9 @@ function activeExternalPositions(account: import("./types.js").RealAccountSnapsh
 // Stops that fire on a single observation; safe to evaluate on every websocket quote.
 const INSTANT_STOP_GATES = new Set(["dollar_stop", "emergency_stop"]);
 const FAST_STOP_RETRY_MS = 250;
+// Operator FLATTEN keeps retrying a sell that did not fill for this long (or until just before the market ends).
+const FLATTEN_RETRY_WINDOW_MS = 5_000;
+const FLATTEN_RETRY_MS = 200;
 
 /** Lowest acceptable stop-sell price: the triggering bid minus LIVE_STOP_MAX_SLIPPAGE_CENTS. */
 function stopSellFloor(triggerBid: number): number {
@@ -173,6 +176,7 @@ export class SammyEngine {
       ? "Exits: HOLD TO SETTLEMENT (paper + live). No stops or chart exits; FLATTEN is manual only."
       : `Exits: stops + chart exit (paper stop $${config.paperStopLossUsd}, live stop $${config.liveStopLossUsd})`);
     console.log(`Live entry windows (EAT): ${config.liveWindowsEat.length ? config.liveWindowsEat.map((w) => w.label).join(", ") : "any time"}${config.liveSkipDaysEat.length ? ` | no live trading on ${config.liveSkipDaysEat.map((d) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]).join(", ")}` : ""}`);
+    console.log(`Live sides: ${sidesLabel(config.liveSides)}${config.liveSides === "Both" ? "" : " (paper still trades both)"}`);
     console.log(`Volatility guard (LOG ONLY): tags entries when ETH moved > ${config.volGuardMaxMove60mPct}% in the previous 60 minutes`);
     console.log("LIVE always starts DISARMED. The LLM is asynchronous and never blocks emergency exits.\n");
 
@@ -293,6 +297,19 @@ export class SammyEngine {
     return result;
   }
 
+  /** Dashboard LIVE SIDE toggle: Both / Up / Down. Applied now, saved to .env, recorded in the journal. */
+  updateLiveSides(input: unknown): { ok: boolean; message: string; changes: string[] } {
+    const result = applyLiveSides(input);
+    if (result.ok && result.changes.length) {
+      this.store.patch({ strategy: strategySummary() });
+      this.journal.write("settings_change", { version: 9, changes: result.changes });
+      this.store.log({ action: "SETTINGS", reason: result.changes.join("; "), gate: "operator" });
+      console.log(`[settings] ${result.changes.join(" | ")}`);
+      this.publishPortfolio();
+    }
+    return result;
+  }
+
   disarmLive(): { ok: boolean; message: string } {
     this.livePilot.disarm();
     this.publishPortfolio();
@@ -320,9 +337,12 @@ export class SammyEngine {
     if (!this.currentMarket || !this.currentBook || this.currentMarket.slug !== p.market) {
       return { ok: false, message: "Immediate flatten is only available while the position's market is the active market. Use Polymarket manually if exposure must be closed now." };
     }
+    if (this.liveExitInFlight) return { ok: false, message: "A sell is already in progress" };
     const bid = this.currentBook.quotes[p.side].bid;
     const result = await this.executeLiveExit(this.currentMarket, p, bid, "operator emergency flatten", "operator_flatten");
-    return result ? { ok: true, message: "Flatten order matched" } : { ok: false, message: "Flatten did not match; SAMMY will not pretend the position is closed" };
+    return result
+      ? { ok: true, message: "Flatten sold the live position" }
+      : { ok: false, message: `Flatten did not sell: ${this.livePilot.state.lastOrderError ?? "unknown"}. Press FLATTEN again or sell on Polymarket.` };
   }
 
   stop(): void {
@@ -731,6 +751,7 @@ export class SammyEngine {
     const stakeUsd = this.liveStakeAt(this.clock.nowMs());
     const state = this.livePilot.state;
     const reasons: string[] = [];
+    if (config.liveSides !== "Both" && side !== config.liveSides) reasons.push(`live is ${config.liveSides}-only; ${side} stays paper (LIVE SIDE)`);
     if (!state.armed) reasons.push("live pilot is DISARMED");
     if (state.killSwitch) reasons.push("kill switch active");
     if (state.startedPilotTrades >= config.livePilotMaxTrades) reasons.push(`pilot cap ${config.livePilotMaxTrades} reached`);
@@ -1098,6 +1119,7 @@ export class SammyEngine {
     if (this.livePilot.openPosition?.id !== position.id) return false;
     this.liveExitInFlight = true;
     try {
+      if (gate === "operator_flatten") return await this.flattenNowExit(market, position, wsBid, reason, gate);
       if (INSTANT_STOP_GATES.has(gate) && wsBid != null) {
         const restBid = await this.confirmInstantStop(market, position.side, position.actualShares ?? position.estimatedShares, position.requestedStakeUsd, this.liveStopFor(position.requestedStakeUsd), position.openedAt, wsBid, "live");
         if (restBid == null) return false;
@@ -1111,6 +1133,72 @@ export class SammyEngine {
     } finally {
       this.liveExitInFlight = false;
     }
+  }
+
+  /**
+   * Operator FLATTEN: get out now. Wallet shares and the order book are read at the same time, there is no
+   * feed price-agreement check (it rejects sells mid-crash), and a sell that does not fill is retried on a
+   * fresh book every 200ms for up to 5s. The floor is the book level needed for the full size minus
+   * LIVE_STOP_MAX_SLIPPAGE_CENTS, re-read on every try, so it follows a falling price.
+   */
+  private async flattenNowExit(market: MarketInfo, position: LivePilotPosition, wsBid: number | undefined, reason: string, gate: string): Promise<boolean> {
+    const trader = this.liveTrader!;
+    const startedAt = Date.now();
+    const deadline = startedAt + Math.min(FLATTEN_RETRY_WINDOW_MS, market.endSec * 1000 - this.clock.nowMs() - 500);
+    const stored = position.actualShares ?? position.estimatedShares;
+    const [accountShares, firstSell] = await Promise.all([
+      trader.positionShares(position.tokenId).catch(() => 0),
+      simulateTakerSell(market, position.side, stored, wsBid, { skipPriceAgreement: true }).catch(() => undefined),
+    ]);
+    // Round down to 0.01 share: asking to sell even a fraction more than the wallet holds rejects the FOK.
+    const shares = Math.floor((accountShares > 0 ? Math.min(stored, accountShares) : stored) * 100) / 100;
+    if (!(shares > 0)) {
+      this.livePilot.setOrderError("flatten: no live shares to sell");
+      this.store.log({ market: market.slug, side: position.side, action: "LIVE_EXIT_ERROR", reason: "flatten: no live shares to sell", gate });
+      this.publishPortfolio();
+      return false;
+    }
+    let sell = firstSell;
+    let attempts = 0;
+    let lastReason = "";
+    for (;;) {
+      if (sell?.executable) {
+        attempts += 1;
+        const minPrice = Math.max(0.01, sell.lowestBidUsed - config.liveStopMaxSlippageCents / 100);
+        let result: LiveOrderResult;
+        try {
+          result = await trader.placeSell(position.tokenId, shares, minPrice);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          this.livePilot.setOrderError(msg);
+          this.store.log({ market: market.slug, side: position.side, action: "LIVE_EXIT_ERROR", reason: `flatten sell: ${msg}`, gate });
+          this.publishPortfolio();
+          return false;
+        }
+        if (result.ok) {
+          this.recordLiveExit(market, position, shares, result, sell.netProceedsUsd, reason, gate, { flatten: true, attempts, minPrice, latencyMs: Date.now() - startedAt });
+          return true;
+        }
+        if (result.ambiguous) {
+          this.livePilot.setOrderError(result.message ?? "ambiguous flatten sell");
+          this.livePilot.kill();
+          this.publishPortfolio();
+          this.store.log({ market: market.slug, side: position.side, action: "LIVE_SELL_REJECT", reason: result.message ?? "ambiguous flatten sell", gate: "live_ambiguous" });
+          return false;
+        }
+        lastReason = `${result.message ?? result.code ?? "not filled"} (min ${cents(minPrice)})`;
+      } else {
+        lastReason = sell?.reason ?? "order book unavailable";
+      }
+      if (Date.now() + FLATTEN_RETRY_MS > deadline) break;
+      await sleep(FLATTEN_RETRY_MS);
+      sell = await simulateTakerSell(market, position.side, shares, undefined, { skipPriceAgreement: true }).catch(() => undefined);
+    }
+    const msg = `flatten not filled after ${attempts} tries in ${((Date.now() - startedAt) / 1000).toFixed(1)}s: ${lastReason}`;
+    this.livePilot.setOrderError(msg);
+    this.store.log({ market: market.slug, side: position.side, action: "LIVE_SELL_REJECT", reason: msg, gate });
+    this.publishPortfolio();
+    return false;
   }
 
   /** Stop-loss sell with no REST pre-checks. Returns undefined when the careful path should take over. */
@@ -1280,7 +1368,7 @@ export class SammyEngine {
         const feedsOk = this.ref.hasFreshTwap && this.ref.hasFreshRawSpot && Boolean(this.currentBook?.isConnected) && !this.currentBook?.isLagging;
         const news = this.news.check(now);
         return [
-          `${lp.killSwitch ? "🛑 LIVE KILLED" : lp.armed ? "🟢 LIVE ARMED" : "⚪ LIVE DISARMED"} · stake $${(win.stakeUsd ?? config.liveStakeUsd).toFixed(2)}${snap.paused ? " · ⏸ PAUSED" : ""}`,
+          `${lp.killSwitch ? "🛑 LIVE KILLED" : lp.armed ? "🟢 LIVE ARMED" : "⚪ LIVE DISARMED"} · stake $${(win.stakeUsd ?? config.liveStakeUsd).toFixed(2)}${config.liveSides === "Both" ? "" : ` · ${config.liveSides} only`}${snap.paused ? " · ⏸ PAUSED" : ""}`,
           `Window: ${winText}`,
           `Live today: ${sum(live.filter((r) => day(r.t) === today))} · loss room $${lp.dailyLossRemainingUsd.toFixed(2)}`,
           `Cash: ${snap.realAccount?.cashBalanceUsd != null ? `$${snap.realAccount.cashBalanceUsd.toFixed(2)}` : "n/a"}${open ? ` · open: ${open.side} @ ${cents(open.entryPriceEstimate)} (market ${marketEat(open.market)})` : ""}`,

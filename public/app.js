@@ -144,6 +144,7 @@ function renderLivePilot(lp,snapshot){
     ['Today P/L',money(lp.dailyRealizedPnlUsd||0),pnlClass(lp.dailyRealizedPnlUsd||0)],
     ['Loss room',money(lp.dailyLossRemainingUsd||0)],
     ['Open live',lp.openPosition?`${lp.openPosition.side} ${lp.openPosition.status}`:'none'],
+    ['Live side',!lp.sides||lp.sides==='Both'?'both':`${lp.sides} only · other side paper`,lp.sides==='Up'?'side-up':lp.sides==='Down'?'side-down':''],
     ['Live window',!lp.window?.configured?'any time':lp.window.open?`OPEN ${lp.window.current}`:lp.window.skippedDay?`off (${lp.window.skippedDay}), next ${lp.window.next}`:`closed, next ${lp.window.next} (${lp.window.minutesToNext}m)`,!lp.window?.configured?'':lp.window.open?'positive':'negative'],
     ['News',!news?.enabled?'off':news.active?`BLACKOUT until ${eat(news.active.toMs)} · ${news.active.title}`:news.next?`clear · next ${news.next.title} ${day(news.next.atMs)} ${eat(news.next.atMs)}`:news.stale?'calendar unavailable':'clear this week',!news?.enabled?'':news.active||news.stale?'negative':'positive'],
     ['Phone alerts',snapshot?.alertsEnabled?'on (Telegram)':'off',snapshot?.alertsEnabled?'positive':''],
@@ -154,7 +155,7 @@ function renderLivePilot(lp,snapshot){
 }
 
 // Each button shows the action it will take next; clicks pick the endpoint from the same state.
-let liveBusy=false;
+let liveBusy=false, flattening=false;
 function renderLiveButtons(lp){
   const arm=$('armToggleBtn'), kill=$('killToggleBtn'), flat=$('flattenLiveBtn');
   const armed=lp.armed&&!lp.killSwitch;
@@ -166,8 +167,16 @@ function renderLiveButtons(lp){
   kill.className=`control ${lp.killSwitch?'':'danger'}`;
   kill.disabled=liveBusy||!lp.enabled;
   flat.disabled=liveBusy||!lp.enabled||!lp.openPosition;
-  flat.title=lp.openPosition?'':'No real position open';
+  flat.textContent=flattening?'SELLING…':'FLATTEN';
+  flat.classList.toggle('hot',Boolean(lp.openPosition)&&!flat.disabled);
+  flat.title=lp.openPosition?'One click sells the whole real position at the best bids now. No confirm box.':'No real position open';
+  const sides=lp.sides||'Both';
+  document.querySelectorAll('#liveSides button').forEach(b=>{
+    const on=b.dataset.sides===sides;
+    b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on)); b.disabled=liveBusy;
+  });
 }
+const sidesText=(s)=>s==='Both'?'BOTH SIDES':`${s.toUpperCase()} ONLY`;
 
 function renderRealPositions(xs){
   const el=$('realPositions');
@@ -359,6 +368,27 @@ $('settingsForm').addEventListener('submit',async(e)=>{
   }catch(err){ box.textContent=`Settings not saved: ${err}`; box.className='control-msg negative'; }
 });
 
+// LIVE SIDE toggle: which side live may buy (Both / Up / Down). Paper always trades both.
+document.querySelectorAll('#liveSides button').forEach(b=>b.addEventListener('click',async()=>{
+  const next=b.dataset.sides, cur=snap?.livePilot?.sides||'Both';
+  if(next===cur||liveBusy) return;
+  const other=next==='Up'?'Down':'Up';
+  const ok=await confirmModal({ title:'LIVE SIDE', tone:'warn', confirmLabel:`SET ${sidesText(next)}`,
+    body:next==='Both'?'Live may buy both Up and Down again.':`Live will only buy ${next}. ${other} setups keep trading on paper, so you can see when they recover.`,
+    facts:[['Live side',`${sidesText(cur)} → ${sidesText(next)}`],['Paper','both sides (unchanged)'],['Takes effect','now · saved across restarts']] });
+  if(!ok) return;
+  liveBusy=true; renderLiveButtons(snap?.livePilot||{});
+  const box=$('liveControlMsg'); box.textContent='saving live side...'; box.className='control-msg';
+  try{
+    const r=await fetch('/api/live/sides',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sides:next})}); const j=await r.json();
+    box.textContent=j.message; box.className=`control-msg ${j.ok?'positive':'negative'}`;
+  }catch(err){ box.textContent=`Live side not saved: ${err}`; box.className='control-msg negative'; }
+  finally{
+    liveBusy=false;
+    fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>renderLiveButtons(snap?.livePilot||{}));
+  }
+}));
+
 $('armToggleBtn').addEventListener('click',()=>{
   const lp=snap?.livePilot||{}, ra=snap?.realAccount||{};
   if(lp.armed) return liveControl('/api/live/disarm');
@@ -367,6 +397,7 @@ $('armToggleBtn').addEventListener('click',()=>{
     body:'SAMMY may place real-money orders on the next setup that passes the live firewall.',
     facts:[
       ['Stake per trade',money(lp.stakeUsd)],
+      ['Live side',sidesText(lp.sides||'Both'),lp.sides==='Up'?'side-up':lp.sides==='Down'?'side-down':''],
       ['Daily loss cap',money(lp.maxDailyLossUsd)],
       ['Loss room today',money(lp.dailyLossRemainingUsd)],
       ['Wallet cash',money(ra.cashBalanceUsd)],
@@ -386,21 +417,11 @@ $('killToggleBtn').addEventListener('click',()=>{
     body:'Blocks all new real entries until you reset it. An open position is still managed and can still exit.',
   });
 });
-$('flattenLiveBtn').addEventListener('click',()=>{
-  const p=snap?.livePilot?.openPosition;
-  if(!p) return;
-  const spend=Number.isFinite(p.actualSpendUsd)?p.actualSpendUsd:p.requestedStakeUsd;
-  const pnl=Number.isFinite(p.currentValueUsd)?p.currentValueUsd-spend:NaN;
-  liveControl('/api/live/flatten',{
-    title:'FLATTEN REAL POSITION', tone:'warn', confirmLabel:'SELL NOW',
-    body:'Sells the open real position at the current bid. This may lock in a loss.',
-    facts:[
-      ['Position',`${p.side} · ${p.market}`],
-      ['Spent',money(spend)],
-      ['Value now',money(p.currentValueUsd)],
-      ['P/L if sold now',Number.isFinite(pnl)?money(pnl):'--',pnlClass(pnl)],
-    ],
-  });
+// FLATTEN is instant on purpose: no confirm box, because a collapsing price can lose most of its value in seconds.
+$('flattenLiveBtn').addEventListener('click',async()=>{
+  if(!snap?.livePilot?.openPosition||liveBusy) return;
+  flattening=true;
+  try{ await liveControl('/api/live/flatten'); } finally{ flattening=false; renderLiveButtons(snap?.livePilot||{}); }
 });
 window.addEventListener('resize',drawChart);
 if(new URLSearchParams(location.search).get('demo')==='1'){
