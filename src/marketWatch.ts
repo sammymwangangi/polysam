@@ -91,9 +91,11 @@ const toMinutes = (t: string) => { const [h, m] = t.split(":").map(Number); retu
 
 async function binance(symbol: string, interval: "1m" | "5m", startTime: number): Promise<K[]> {
   let last: unknown;
+  // The engine clock can return fractional ms (it is offset-corrected); Binance answers HTTP 400 to "123.5".
+  const start = Math.floor(startTime);
   for (const host of BINANCE) {
     try {
-      const r = await fetch(`${host}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=1000&startTime=${startTime}`,
+      const r = await fetch(`${host}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=1000&startTime=${start}`,
         { signal: AbortSignal.timeout(10_000), headers: { "user-agent": UA } });
       if (!r.ok) throw new Error(`Binance HTTP ${r.status}`);
       const rows = await r.json() as unknown[][];
