@@ -31,7 +31,7 @@ const CARD_FOOTER = "Real money · every trade posted · not financial advice";
 type State = {
   version: 1; seasonKey: string; seasonStartMs: number; postedIds: string[]; lastDailyKey?: string;
   /** The pinned scoreboard message and a hash of what it shows (edited only when that changes). */
-  scoreboard?: { messageId: number; key: string };
+  scoreboard?: { messageId: number; key: string; pinned?: boolean };
 };
 
 export type SeasonTrade = {
@@ -293,6 +293,7 @@ export class PublicChannel {
   /** Images go out one after another, off the posting loop, so a slow upload never holds up a result post. */
   private cardChain: Promise<void> = Promise.resolve();
   private cardsSent = 0;
+  private lastPinTry = 0;
 
   constructor(private positions: () => LivePilotPosition[], private wallet?: string) {}
 
@@ -326,7 +327,7 @@ export class PublicChannel {
       `📣 Channel ${this.handle || config.publicChannelChatId} · ${config.publicSeasonName} since ${eatDay(this.state.seasonStartMs)}`,
       `Season: ${st.n} trades · ${st.wins}W ${st.losses}L · ${winRate(st).toFixed(1)}% · ${signed(st.units, 2)}u · ${signed(st.usd, 2)} USD`,
       `Posts waiting: ${pending} · last post ${this.lastPostAt ? `${eatClock(Date.parse(this.lastPostAt))} EAT` : "none since restart"} · daily summary ${config.publicDailyAtEat || "off"}`,
-      `Scoreboard: ${!config.publicPinScoreboard ? "off" : this.state.scoreboard ? `pinned (message ${this.state.scoreboard.messageId})` : "not posted yet"} · images: ${config.publicCards}${this.ownerCards ? ` (${this.cardsSent} sent since restart)` : ""} · waitlist button: ${config.publicWaitlistUrl ? "on" : "off"}`,
+      `Scoreboard: ${!config.publicPinScoreboard ? "off" : this.state.scoreboard ? `message ${this.state.scoreboard.messageId}, ${this.state.scoreboard.pinned === false ? "NOT pinned yet (retrying)" : "pinned"}` : "not posted yet"} · images: ${config.publicCards}${this.ownerCards ? ` (${this.cardsSent} sent since restart)` : ""} · waitlist button: ${config.publicWaitlistUrl ? "on" : "off"}`,
     ].join("\n");
   }
 
@@ -437,6 +438,11 @@ export class PublicChannel {
     const markup = waitlistMarkup();
     const key = createHash("sha1").update(html).update(JSON.stringify(markup ?? null)).digest("hex").slice(0, 16);
     const sb = state.scoreboard;
+    // A pin that failed (network blip, missing right) is retried every 5 minutes until it sticks.
+    if (sb?.pinned === false && now - this.lastPinTry >= 5 * 60_000) {
+      this.lastPinTry = now;
+      if (await this.pin(sb.messageId)) { sb.pinned = true; this.save(state); }
+    }
     if (sb?.key === key) return;
     const body = { chat_id: config.publicChannelChatId, text: html, parse_mode: "HTML", disable_web_page_preview: true };
     if (sb) {
@@ -454,10 +460,19 @@ export class PublicChannel {
     const r = await tgWithMarkup("sendMessage", { ...body, disable_notification: true }, markup);
     const messageId = r.ok ? Number(r.result?.message_id) : NaN;
     if (!Number.isFinite(messageId)) { warn("scoreboard", `could not post the scoreboard (${r.description || r.status}); retrying quietly`); return; }
-    state.scoreboard = { messageId, key };
+    state.scoreboard = { messageId, key, pinned: false };
     this.save(state);
-    const pin = await tg("pinChatMessage", { chat_id: config.publicChannelChatId, message_id: messageId, disable_notification: true });
-    if (!pin.ok) warn("pin", `posted the scoreboard but could not pin it (${pin.description}); give the bot the "Edit messages" admin right, or pin it by hand`);
+    this.lastPinTry = now;
+    if (await this.pin(messageId)) { state.scoreboard.pinned = true; this.save(state); }
+  }
+
+  private async pin(messageId: number): Promise<boolean> {
+    const r = await tg("pinChatMessage", { chat_id: config.publicChannelChatId, message_id: messageId, disable_notification: true });
+    if (r.ok) return true;
+    warn("pin", r.status === 0
+      ? `could not pin the scoreboard yet (network: ${r.description}); retrying every 5 minutes`
+      : `could not pin the scoreboard (${r.description}); give the bot the "Edit messages" admin right, or pin it by hand. Retrying every 5 minutes`);
+    return false;
   }
 
   private queueOwnerCard(svg: () => string, fileName: string, caption: string): void {
