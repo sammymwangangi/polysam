@@ -6,6 +6,7 @@ import { ReferenceFeed } from "./rtds.js";
 import { Journal, cleanUpJournals } from "./journal.js";
 import { NewsCalendar } from "./newsCalendar.js";
 import { MarketWatch } from "./marketWatch.js";
+import { PublicChannel } from "./publicChannel.js";
 import { alerts } from "./alerts.js";
 import { startTelegramCommands } from "./telegramCommands.js";
 import { config } from "./config.js";
@@ -136,6 +137,8 @@ export class SammyEngine {
   private llm = new AsyncLlmAnalyst();
   private liveAccount = new LiveAccountMonitor();
   private livePilot = new LivePilotLedger();
+  // Public results channel: reads the live ledger on its own timer; never touches orders.
+  private publicChannel = new PublicChannel(() => this.livePilot.allPositions(), config.polymarketWalletAddress || undefined);
   private liveTrader = config.realAccountMode === "live" ? new LiveTrader() : undefined;
   private news = new NewsCalendar();
   private clock = new PolymarketClock();
@@ -184,6 +187,7 @@ export class SammyEngine {
     console.log(`Dashboard: http://${config.dashboardHost}:${config.dashboardPort}`);
     console.log(`Paper stake $${config.stakeUsd.toFixed(2)} | LIVE stake $${config.liveStakeUsd.toFixed(2)} | entry band ${(config.entryMinPrice * 100).toFixed(0)}-${(config.entryMaxPrice * 100).toFixed(0)}c`);
     console.log(`Real account mode: ${config.realAccountMode}${config.polymarketWalletAddress ? ` | ${config.polymarketWalletAddress.slice(0, 6)}…${config.polymarketWalletAddress.slice(-4)}` : ""}`);
+    console.log(`Builder code: ${config.polymarketBuilderCode ? `ON (${config.polymarketBuilderCode.slice(0, 6)}…${config.polymarketBuilderCode.slice(-4)}), live orders are attributed to your builder profile` : "off (set POLYMARKET_BUILDER_CODE to attribute live orders)"}`);
     console.log(config.holdToSettlement
       ? "Exits: HOLD TO SETTLEMENT (paper + live). No stops or chart exits; FLATTEN is manual only."
       : `Exits: stops + chart exit (paper stop $${config.paperStopLossUsd}, live stop $${config.liveStopLossUsd})`);
@@ -241,6 +245,7 @@ export class SammyEngine {
     void this.logCleanupLoop();
     if (alerts.enabled) console.log(`[alerts] Telegram alerts on as "${alerts.name}"`);
     startTelegramCommands((cmd, arg) => this.telegramCommand(cmd, arg));
+    this.publicChannel.start();
     alerts.send(config.realAccountMode === "live"
       ? `▶️ Started. LIVE is DISARMED: send /arm (or press ARM LIVE on the dashboard). Windows ${config.liveWindowsEat.map((w) => w.label).join(", ") || "any time"}.`
       : "▶️ Started (paper only).");
@@ -388,6 +393,7 @@ export class SammyEngine {
     this.stopped = true;
     this.ref.close();
     this.livePilot.disarm();
+    this.publicChannel.stop();
     void this.liveTrader?.close();
     this.store.patch({ running: false });
   }
@@ -1399,6 +1405,7 @@ export class SammyEngine {
           "/pnl – live and paper P/L: today, 7 days, all time",
           "/today – today's trades and losses",
           "/trades – last 10 live trades",
+          "/channel – public results channel: season so far, posts waiting",
           "/arm – arm LIVE (asks for a code)",
           "/disarm – stop new live entries",
           "/kill – kill switch (blocks live until reset)",
@@ -1456,6 +1463,8 @@ export class SammyEngine {
         const last = live.slice(-10).reverse();
         return last.length ? ["Last live trades:", ...last.map((r) => `  ${day(r.t).slice(5)} ${hhmm(r.t)} ${r.p.side} @ ${cents(r.p.entryPriceEstimate)} ${r.won ? "won" : "LOST"} ${usd(r.pnl)}`)].join("\n") : "No live trades yet.";
       }
+      case "/channel":
+        return this.publicChannel.status();
       case "/arm": {
         const r = await this.armLive();
         if (r.ok) this.store.log({ action: "LIVE_ARM", reason: "armed from Telegram", gate: "operator" });

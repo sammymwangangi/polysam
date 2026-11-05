@@ -4,6 +4,7 @@ import { builderApiKey } from "@polymarket/client/node";
 import { privateKey } from "@polymarket/client/viem";
 import { http } from "viem";
 import { config } from "./config.js";
+import { alerts } from "./alerts.js";
 
 export type LiveOrderResult = {
   ok: boolean;
@@ -27,14 +28,38 @@ function isExplicitFokNotFilled(error: unknown): boolean {
   return message.includes("couldn't be fully filled") && message.includes("FOK");
 }
 
+/** A venue rejection that names the builder code: the order was refused, so it is safe to retry without one. */
+function isBuilderCodeRejection(code?: string, message?: string): boolean {
+  return /builder/i.test(`${code ?? ""} ${message ?? ""}`);
+}
+
+/** A thrown error that proves the order was never accepted (client-side check or a 4xx refusal) and names the builder code. */
+function thrownBuilderCodeRejection(error: unknown): { code?: string; message: string } | undefined {
+  const e = error as { name?: string; status?: number; code?: string; message?: string } | undefined;
+  const refused = e?.name === "UserInputError" || (e?.name === "RequestRejectedError" && Number(e.status) >= 400 && Number(e.status) < 500 && e.status !== 408 && e.status !== 429);
+  return refused && isBuilderCodeRejection(e?.code, e?.message) ? { code: e?.code, message: String(e?.message) } : undefined;
+}
+
 export class LiveTrader {
   /** Date.now() of the last order sent; background pre-checks fetched before it are discarded. */
   lastOrderSentAt = 0;
   private client?: SecureClient;
   private signerAddress?: string;
   private walletAddress?: string;
+  /** POLYMARKET_BUILDER_CODE, until Polymarket refuses it once; then orders go out untagged for this run. */
+  private builderCode: string | undefined = config.polymarketBuilderCode || undefined;
 
   get connected(): boolean { return Boolean(this.client); }
+  get builderCodeActive(): boolean { return Boolean(this.builderCode); }
+
+  /** Turns the builder code off after a refusal so attribution can never cost more than the one refused order. */
+  private dropBuilderCode(code?: string, message?: string): void {
+    if (!this.builderCode) return;
+    this.builderCode = undefined;
+    const why = `${code ?? ""} ${message ?? ""}`.trim();
+    console.warn(`[builder] Polymarket refused an order with the builder code (${why}); sending orders WITHOUT it until restart`);
+    alerts.send(`⚠️ Polymarket refused the builder code (${why.slice(0, 200)}). Orders now go out without it until restart: check POLYMARKET_BUILDER_CODE.`);
+  }
   get maskedSigner(): string | undefined { return mask(this.signerAddress); }
   get maskedWallet(): string | undefined { return mask(this.walletAddress); }
 
@@ -94,8 +119,16 @@ export class LiveTrader {
         maxSpend: stakeUsd,
         maxPrice,
         orderType: OrderType.FOK,
+        ...(this.builderCode ? { builderCode: this.builderCode } : {}),
       });
-      if (!response.ok) return { ok: false, code: response.code, message: response.message, ambiguous: false };
+      if (!response.ok) {
+        // Refused (never matched): drop the builder code and send the same order once more without it.
+        if (this.builderCode && isBuilderCodeRejection(response.code, response.message)) {
+          this.dropBuilderCode(response.code, response.message);
+          return this.placeBuy(assetId, stakeUsd, maxPrice);
+        }
+        return { ok: false, code: response.code, message: response.message, ambiguous: false };
+      }
       if (response.status !== "matched") {
         if (response.status === "live") {
           try { await client.cancelOrder({ orderId: response.orderId }); } catch { /* fail closed in caller */ }
@@ -126,6 +159,11 @@ export class LiveTrader {
           ambiguous: false,
         };
       }
+      const builderRefusal = this.builderCode ? thrownBuilderCodeRejection(error) : undefined;
+      if (builderRefusal) {
+        this.dropBuilderCode(builderRefusal.code, builderRefusal.message);
+        return this.placeBuy(assetId, stakeUsd, maxPrice);
+      }
       // Any other failure (timeout, network, venue error) may have matched after submission: an untracked
       // position would have no stop-loss, so report it as ambiguous and let the caller fail closed.
       return {
@@ -148,14 +186,26 @@ export class LiveTrader {
         shares,
         minPrice,
         orderType: OrderType.FOK,
+        ...(this.builderCode ? { builderCode: this.builderCode } : {}),
       });
     } catch (error) {
       if (isExplicitFokNotFilled(error)) {
         return { ok: false, code: "fok_not_filled", message: error instanceof Error ? error.message : String(error), ambiguous: false };
       }
+      const builderRefusal = this.builderCode ? thrownBuilderCodeRejection(error) : undefined;
+      if (builderRefusal) {
+        this.dropBuilderCode(builderRefusal.code, builderRefusal.message);
+        return this.placeSell(assetId, shares, minPrice);
+      }
       throw error;
     }
-    if (!response.ok) return { ok: false, code: response.code, message: response.message };
+    if (!response.ok) {
+      if (this.builderCode && isBuilderCodeRejection(response.code, response.message)) {
+        this.dropBuilderCode(response.code, response.message);
+        return this.placeSell(assetId, shares, minPrice);
+      }
+      return { ok: false, code: response.code, message: response.message };
+    }
     if (response.status !== "matched") {
       if (response.status === "live") {
         try { await client.cancelOrder({ orderId: response.orderId }); } catch { /* fail closed in caller */ }

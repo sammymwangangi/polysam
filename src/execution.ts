@@ -1,5 +1,6 @@
 import { config } from "./config.js";
 import type {
+  AskDepth,
   BookLevel,
   ExecutionRejectCategory,
   ExecutionSimulation,
@@ -46,6 +47,18 @@ async function getJson(url: string): Promise<any> {
   }
 }
 
+/** Ask liquidity summary from an ascending ask list (no extra request: reuses the entry's book). */
+function askDepth(asks: BookLevel[], cap: number): AskDepth | undefined {
+  if (!asks.length) return undefined;
+  const top = asks[0].price;
+  const usdUpTo = (limit: number) => asks.reduce((sum, l) => (l.price <= limit + 1e-9 ? sum + l.price * l.size : sum), 0);
+  const r = (v: number) => Math.round(v * 100) / 100;
+  return {
+    topAsk: top, usdAtTop: r(usdUpTo(top)), usdPlus1c: r(usdUpTo(top + 0.01)), usdPlus2c: r(usdUpTo(top + 0.02)),
+    usdPlus3c: r(usdUpTo(top + 0.03)), usdToCap: r(usdUpTo(cap)), usdTo99c: r(usdUpTo(0.99)), cap, levels: asks.length,
+  };
+}
+
 function tokenForSide(market: MarketInfo, side: SideName): string {
   return side === "Up" ? market.upTokenId : market.downTokenId;
 }
@@ -84,6 +97,7 @@ function reject(
     snapshotTimestampMs: base.snapshotTimestampMs ?? 0,
     bookAssetId: base.bookAssetId,
     bookConditionId: base.bookConditionId,
+    depth: base.depth,
   };
 }
 
@@ -157,7 +171,7 @@ export async function simulateTakerBuy(
     }
 
     const topAsk = asks[0].price;
-    const withTop = { ...common, topAsk, highestAskUsed: topAsk };
+    const withTop = { ...common, topAsk, highestAskUsed: topAsk, depth: askDepth(asks, band.max) };
 
     if (restAskPrice != null) {
       const restBookPriceDivergence = Math.abs(restAskPrice - topAsk);

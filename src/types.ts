@@ -141,6 +141,21 @@ export interface ExecutionSimulation {
   snapshotTimestampMs: number;
   bookAssetId?: string;
   bookConditionId?: string;
+  /** Ask liquidity in the same REST book (capacity research: how many copy-traders a market could fill). */
+  depth?: AskDepth;
+}
+
+/** USD of asks for sale at or below each price: the top ask, +1c, +2c, +3c, the entry cap, and 99c. */
+export interface AskDepth {
+  topAsk: number;
+  usdAtTop: number;
+  usdPlus1c: number;
+  usdPlus2c: number;
+  usdPlus3c: number;
+  usdToCap: number;
+  usdTo99c: number;
+  cap: number;
+  levels: number;
 }
 
 export interface SellSimulation {

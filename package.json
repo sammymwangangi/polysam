@@ -16,6 +16,8 @@
     "live:setup": "tsx src/liveSetup.ts",
     "session:report": "tsx src/sessionReport.ts",
     "report:experiments": "tsx src/experimentsReport.ts",
+    "report:capacity": "tsx src/capacityReport.ts",
+    "channel": "tsx src/publicChannelCli.ts",
     "paper:reset-cash": "node scripts/reset-paper-cash.mjs",
     "alerts:setup": "node scripts/alerts-setup.mjs",
     "mm": "tsx src/mm/mmServer.ts",

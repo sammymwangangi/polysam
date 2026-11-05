@@ -30,6 +30,20 @@ function bool(name: string, fallback: boolean): boolean {
 function list(name: string, fallback: string): string[] {
   return (process.env[name] ?? fallback).split(",").map((s) => s.trim()).filter(Boolean);
 }
+/** POLYMARKET_BUILDER_CODE: 32-byte hex from the builder profile. A malformed code is ignored (warned), never sent. */
+function builderCode(): string {
+  const raw = (process.env.POLYMARKET_BUILDER_CODE ?? "").trim();
+  if (!raw) return "";
+  if (/^0x[0-9a-fA-F]{64}$/.test(raw)) return raw;
+  console.warn("[builder] POLYMARKET_BUILDER_CODE is not a 0x-prefixed 32-byte hex code; orders are sent WITHOUT a builder code");
+  return "";
+}
+/** "HH:MM" EAT, or "" (off). */
+function clockTime(name: string, fallback: string): string {
+  const raw = (process.env[name] ?? fallback).trim();
+  if (raw && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(raw)) throw new Error(`${name}: invalid time "${raw}" (use HH:MM, e.g. 23:10)`);
+  return raw;
+}
 function hourWindow(name: string, fallback: string): { startHour: number; endHour: number } | undefined {
   const raw = (process.env[name] ?? fallback).trim();
   if (raw === "" || raw.toLowerCase() === "off") return undefined;
@@ -49,6 +63,8 @@ export const config = {
   polymarketBuilderApiKey:process.env.POLYMARKET_BUILDER_API_KEY ?? "",
   polymarketBuilderSecret:process.env.POLYMARKET_BUILDER_SECRET ?? "",
   polymarketBuilderPassphrase:process.env.POLYMARKET_BUILDER_PASSPHRASE ?? "",
+  // Builders Program attribution: tags every live order with this builder profile's code (volume, rewards, fees).
+  polymarketBuilderCode: builderCode(),
   realAccountPollSeconds: num("REAL_ACCOUNT_POLL_SECONDS", 15),
 
   // Trading time is calibrated against Polymarket CLOB server time and then
@@ -244,6 +260,25 @@ export const config = {
   // Daily summary time in EAT ("" = off).
   alertDailySummaryEat: process.env.ALERT_DAILY_SUMMARY_EAT ?? "23:05",
 
+  // PUBLIC RESULTS CHANNEL: posts every settled LIVE trade of this bot's wallet (wins and losses, never entries)
+  // and a daily summary to a public Telegram channel. Off while PUBLIC_CHANNEL_CHAT_ID is empty.
+  // The TELEGRAM_BOT_TOKEN bot must be an admin of the channel.
+  publicChannelChatId: (process.env.PUBLIC_CHANNEL_CHAT_ID ?? "").trim(),
+  // Season start (EAT): "2026-11-06" or "2026-11-06 10:30". Empty = the moment the channel is first switched on.
+  publicSeasonStart: (process.env.PUBLIC_SEASON_START ?? "").trim(),
+  publicSeasonName: process.env.PUBLIC_SEASON_NAME || "Season 1",
+  publicBrand: process.env.PUBLIC_BRAND || "SAMMY ETH 5M",
+  // "units" (no dollar amounts shown) or "usd". 1 unit = PUBLIC_UNIT_USD dollars (default LIVE_STAKE_USD), so the
+  // unit result always has the same sign and shape as the dollar result, even when window stakes differ.
+  publicUnits: (process.env.PUBLIC_UNITS || "units").toLowerCase(),
+  publicUnitUsd: num("PUBLIC_UNIT_USD", num("LIVE_STAKE_USD", 5)),
+  publicDailyAtEat: clockTime("PUBLIC_DAILY_AT_EAT", "23:10"),
+  // Optional link printed under the daily summary (full record, sign-up page ...).
+  publicLink: (process.env.PUBLIC_LINK ?? "").trim(),
+  // Show the wallet's Polymarket profile so anyone can verify the trades on-chain.
+  publicShowWallet: bool("PUBLIC_SHOW_WALLET", false),
+  publicFooter: process.env.PUBLIC_FOOTER ?? "Trading involves risk. Past results don't guarantee future returns. Not financial advice.",
+
   // Journal housekeeping: gzip shadow-*.ndjson older than N days (about 10x smaller, nothing is lost);
   // optionally delete compressed logs older than M days (0 = keep forever).
   logCompressAfterDays: Math.max(1, num("LOG_COMPRESS_AFTER_DAYS", 2)),
@@ -298,4 +333,6 @@ if (!(config.marketWatchMove1hAmberPct > 0 && config.marketWatchMove1hRedPct > c
 if (config.logDeleteAfterDays > 0 && config.logDeleteAfterDays <= config.logCompressAfterDays) throw new Error("LOG_DELETE_AFTER_DAYS must be 0 (keep) or greater than LOG_COMPRESS_AFTER_DAYS");
 if (config.liveMaxPriceToleranceCents < 0 || config.liveMaxPriceToleranceCents > 3) throw new Error("LIVE_MAX_PRICE_TOLERANCE_CENTS must be between 0 and 3");
 if (config.liveMaxSlippageCents < 0 || config.liveMaxSlippageCents > 20) throw new Error("LIVE_MAX_SLIPPAGE_CENTS must be between 0 and 20");
+if (!["units", "usd"].includes(config.publicUnits)) throw new Error('PUBLIC_UNITS must be "units" or "usd"');
+if (config.publicSeasonStart && !/^\d{4}-\d{2}-\d{2}( \d{1,2}:\d{2})?$/.test(config.publicSeasonStart)) throw new Error('PUBLIC_SEASON_START must look like 2026-11-06 or "2026-11-06 10:30" (EAT)');
 if (config.liveFokRetryDelayMs > config.liveFokRetryMaxTotalMs && config.liveFokRetryCount > 0) throw new Error("LIVE_FOK_RETRY_DELAY_MS cannot exceed LIVE_FOK_RETRY_MAX_TOTAL_MS when retries are enabled");

@@ -209,7 +209,22 @@ npm run live:check   authenticated live readiness check; zero market orders
 npm run live:setup   approval setup only; requires LIVE_SETUP_APPROVALS=true
 npm run reconcile    reconcile paper + live ledger with official outcomes
 npm run report       paper + real pilot report with EAT hour/session analytics
+npm run channel      preview the public results channel (add -- --send-test to post a setup test)
+npm run report:capacity  copy-trading capacity from logged order-book depth (-- --stake=30 --since=2026-11-06)
 ```
+
+## Public results channel, builder code, capacity
+
+- **Public results channel** (`PUBLIC_CHANNEL_*` in `.env.example`): after each LIVE trade settles, the bot posts
+  WIN/LOSS, entry price and result (units or dollars) plus the season record to a Telegram channel, and a daily
+  summary at `PUBLIC_DAILY_AT_EAT` (weekly line on Sundays). Entries are never posted. It reads the live ledger
+  on its own 20 s timer, so it cannot delay an order. `/channel` on your phone shows the season and posts waiting.
+  State: `data/public-channel-state.json` (which trades were posted; delete it to re-initialise).
+- **Builder code** (`POLYMARKET_BUILDER_CODE`): attached to every live buy and sell for Builders Program
+  attribution. A malformed code is ignored at startup; a refused order is re-sent once without it.
+- **Capacity research**: every paper entry now logs `execution.depth` (USD of asks at the top ask, +1c, +2c,
+  +3c and up to the entry cap, from the book the entry already fetched). `npm run report:capacity` turns that
+  into how many copy-traders at a given stake could fill within 1-3c of the bot, overall and inside the live windows.
 
 ## Important pilot behavior
 
