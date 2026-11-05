@@ -258,7 +258,7 @@ export const config = {
   // Let the AI search the web for upcoming events (falls back to headlines only if the model refuses the tool).
   marketWatchWebSearch: bool("MARKET_WATCH_WEB_SEARCH", true),
   marketWatchLlmEveryHours: Math.max(1, num("MARKET_WATCH_LLM_EVERY_HOURS", 3)),
-  marketWatchLlmMaxPerDay: Math.max(1, Math.round(num("MARKET_WATCH_LLM_MAX_PER_DAY", 12))),
+  marketWatchLlmMaxPerDay: Math.max(1, Math.round(num("MARKET_WATCH_LLM_MAX_PER_DAY", 20))),
   marketWatchLlmTimeoutMs: Math.max(10_000, num("MARKET_WATCH_LLM_TIMEOUT_MS", 120_000)),
 
   // Phone alerts via a Telegram bot: token from @BotFather, chat id from `npm run alerts:setup`.
