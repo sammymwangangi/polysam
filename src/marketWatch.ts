@@ -358,8 +358,11 @@ export class MarketWatch {
     const b1 = mood.btcMove1hPct;
     if (b1 != null && Math.abs(b1) >= config.marketWatchBtcMove1hRedPct) R.push({ level: "RED", kind: "market", text: `Bitcoin moved ${signed(b1, 1)} in the last hour` });
     else if (b1 != null && Math.abs(b1) >= config.marketWatchBtcMove1hAmberPct) R.push({ level: "AMBER", kind: "market", text: `Bitcoin moved ${signed(b1, 1)} in the last hour` });
+    const reversing: SideName[] = [];
     for (const [s, c] of [["Up", mood.snapUp], ["Down", mood.snapDown]] as const) {
-      if (c && c.n >= 15 && c.lost / c.n >= 0.2) R.push({ level: "AMBER", kind: "market", text: `${s === "Up" ? "Rises" : "Drops"} are reversing at the last minute: ${c.lost} of ${c.n} in 6 hours (normal about 1 in 10)` });
+      if (!c || c.n < 15 || c.lost / c.n < 0.2) continue;
+      reversing.push(s);
+      R.push({ level: "AMBER", kind: "market", text: `${s === "Up" ? "Rises" : "Drops"} are reversing at the last minute: ${c.lost} of ${c.n} in 6 hours (normal about 1 in 10)` });
     }
     // The AI alone gives AMBER; its "high" turns RED only when prices or the calendar also show stress.
     const brief = this.brief;
@@ -396,7 +399,8 @@ export class MarketWatch {
     else if (this.shown === "AMBER") suggestion = "Watch the next trades closely.";
 
     this.status = this.build(now, reasons, mood, form, ev.rows, {
-      rawLevel: raw, suggestion, suggestSide, badSides: bad,
+      // Sides the buttons must not offer: losing in paper, or reversing at the last minute.
+      rawLevel: raw, suggestion, suggestSide, badSides: [...new Set([...bad, ...reversing])],
       calmingUntil: this.lowerSince ? new Date(this.lowerSince + config.marketWatchCooldownMin * MIN).toISOString() : undefined,
     });
     this.deps.publish(this.status);
