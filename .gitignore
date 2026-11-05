@@ -12,3 +12,6 @@ data/live-pilot-state.json
 data/market-watch.json
 # Paper lab run folders (settings copies, data, logs): npm run lab
 lab/run/
+# Public channel runtime state and saved result images (npm run channel -- --cards)
+data/public-channel-state.json
+data/cards/

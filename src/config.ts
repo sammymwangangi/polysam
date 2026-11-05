@@ -38,6 +38,21 @@ function builderCode(): string {
   console.warn("[builder] POLYMARKET_BUILDER_CODE is not a 0x-prefixed 32-byte hex code; orders are sent WITHOUT a builder code");
   return "";
 }
+/** An http(s) link, or "" when empty or malformed (warned, never sent: Telegram refuses posts with a bad button link). */
+function urlOrEmpty(name: string): string {
+  const raw = (process.env[name] ?? "").trim();
+  if (!raw || /^https?:\/\/\S+$/.test(raw)) return raw;
+  console.warn(`[config] ${name} is not an http(s) link; ignored`);
+  return "";
+}
+/** One of `allowed` (lower case); anything else is warned and replaced by `fallback`. */
+function oneOf(name: string, allowed: string[], fallback: string): string {
+  const raw = (process.env[name] ?? "").trim().toLowerCase();
+  if (!raw) return fallback;
+  if (allowed.includes(raw)) return raw;
+  console.warn(`[config] ${name}="${raw}" is not one of ${allowed.join(", ")}; using ${fallback}`);
+  return fallback;
+}
 /** "HH:MM" EAT, or "" (off). */
 function clockTime(name: string, fallback: string): string {
   const raw = (process.env[name] ?? fallback).trim();
@@ -278,6 +293,18 @@ export const config = {
   // Show the wallet's Polymarket profile so anyone can verify the trades on-chain.
   publicShowWallet: bool("PUBLIC_SHOW_WALLET", false),
   publicFooter: process.env.PUBLIC_FOOTER ?? "Trading involves risk. Past results don't guarantee future returns. Not financial advice.",
+  // Pinned scoreboard: one channel message, pinned once, edited after every trade (record, result, streak, today).
+  publicPinScoreboard: bool("PUBLIC_PIN_SCOREBOARD", true),
+  // Result images (1080x1920) for TikTok / WhatsApp status. "owner": each win and each daily summary are sent to
+  // your private TELEGRAM_CHAT_ID as files ready to post. "both": also post the daily summary in the channel as an
+  // image. "off": no images.
+  publicCards: oneOf("PUBLIC_CARDS", ["owner", "both", "off"], "owner"),
+  // Name printed at the bottom of the images, e.g. t.me/eth5m_official. Empty = the channel's own @username.
+  publicHandle: (process.env.PUBLIC_HANDLE ?? "").trim(),
+  // Button under the scoreboard and the daily summary, e.g. a VIP channel invite link with "Request admin approval"
+  // turned on, so every tap lands in that channel's join requests (your waitlist). Empty = no button.
+  publicWaitlistUrl: urlOrEmpty("PUBLIC_WAITLIST_URL"),
+  publicWaitlistText: process.env.PUBLIC_WAITLIST_TEXT || "⭐ Join the VIP waitlist",
 
   // Journal housekeeping: gzip shadow-*.ndjson older than N days (about 10x smaller, nothing is lost);
   // optionally delete compressed logs older than M days (0 = keep forever).

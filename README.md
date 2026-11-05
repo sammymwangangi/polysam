@@ -209,7 +209,7 @@ npm run live:check   authenticated live readiness check; zero market orders
 npm run live:setup   approval setup only; requires LIVE_SETUP_APPROVALS=true
 npm run reconcile    reconcile paper + live ledger with official outcomes
 npm run report       paper + real pilot report with EAT hour/session analytics
-npm run channel      preview the public results channel (add -- --send-test to post a setup test)
+npm run channel      preview the public results channel (-- --send-test posts a setup test, -- --cards saves the images)
 npm run report:capacity  copy-trading capacity from logged order-book depth (-- --stake=30 --since=2026-11-06)
 ```
 
@@ -220,6 +220,13 @@ npm run report:capacity  copy-trading capacity from logged order-book depth (-- 
   summary at `PUBLIC_DAILY_AT_EAT` (weekly line on Sundays). Entries are never posted. It reads the live ledger
   on its own 20 s timer, so it cannot delay an order. `/channel` on your phone shows the season and posts waiting.
   State: `data/public-channel-state.json` (which trades were posted; delete it to re-initialise).
+- **Pinned scoreboard** (`PUBLIC_PIN_SCOREBOARD`): one pinned channel message with the season record, result,
+  streaks, today and the last trade, edited after every trade (silent, no notification).
+- **Result images** (`PUBLIC_CARDS`): a 1080x1920 image for each win and each trading day, sent to your private
+  chat as a file ready for TikTok / WhatsApp status; `both` also posts the daily summary in the channel as an
+  image. Rendered off the main thread (resvg + bundled Inter font); if the renderer is missing, text posts go on.
+- **Waitlist button** (`PUBLIC_WAITLIST_URL`): a button under the scoreboard and the daily summary, e.g. a VIP
+  channel invite link with "Request admin approval" on, so the join requests are your waitlist.
 - **Builder code** (`POLYMARKET_BUILDER_CODE`): attached to every live buy and sell for Builders Program
   attribution. A malformed code is ignored at startup; a refused order is re-sent once without it.
 - **Capacity research**: every paper entry now logs `execution.depth` (USD of asks at the top ask, +1c, +2c,
