@@ -476,6 +476,8 @@ export interface DashboardSnapshot {
     pendingSettlementUsd: number;
     equityUsd: number;
     realizedPnlUsd: number;
+    /** Realized P/L of paper positions closed today (LIVE_DAILY_TIMEZONE day, like live Today P/L). */
+    dailyRealizedPnlUsd: number;
     wins: number;
     losses: number;
     trades: number;

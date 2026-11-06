@@ -49,6 +49,7 @@ export class RuntimeStore {
         pendingSettlementUsd: 0,
         equityUsd: config.bankrollUsd,
         realizedPnlUsd: 0,
+        dailyRealizedPnlUsd: 0,
         wins: 0, losses: 0, trades: 0,
         maxDrawdownUsd: 0,
         dailyLossRemainingUsd: config.maxDailyLossUsd,

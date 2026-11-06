@@ -416,6 +416,7 @@ export class SammyEngine {
         pendingSettlementUsd: this.portfolio.pendingSettlementUsd,
         equityUsd: this.portfolio.equityUsd,
         realizedPnlUsd: this.portfolio.realizedPnlUsd,
+        dailyRealizedPnlUsd: this.portfolio.dailyRealizedPnlUsd,
         wins: stats.wins, losses: stats.losses, trades: stats.trades,
         maxDrawdownUsd: this.portfolio.maxDrawdownUsd,
         dailyLossRemainingUsd: Math.max(0, config.maxDailyLossUsd + Math.min(0, this.portfolio.dailyRealizedPnlUsd)),
