@@ -234,15 +234,65 @@ function renderLog(xs){
 function drawChart(){
   if(!snap)return; const canvas=$('chart'); const rect=canvas.getBoundingClientRect(); const dpr=window.devicePixelRatio||1; canvas.width=Math.max(300,Math.floor(rect.width*dpr)); canvas.height=Math.max(220,Math.floor(rect.height*dpr)); const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr); const w=rect.width,h=rect.height;
   ctx.clearRect(0,0,w,h); ctx.fillStyle='#080c10'; ctx.fillRect(0,0,w,h);
-  const series=[...(snap.rawSeries||[]),...(snap.twapSeries||[])]; if(!series.length)return;
-  const minT=Math.min(...series.map(x=>x.tsMs)), maxT=Math.max(...series.map(x=>x.tsMs)); let vals=series.map(x=>x.value); if(Number.isFinite(snap.openTwap)) vals.push(snap.openTwap); let minV=Math.min(...vals),maxV=Math.max(...vals); const pad=(maxV-minV||1)*.12;minV-=pad;maxV+=pad;
-  const x=t=>35+(t-minT)/(maxT-minT||1)*(w-55); const y=v=>15+(maxV-v)/(maxV-minV)*(h-40);
-  ctx.strokeStyle='#18212a';ctx.lineWidth=1; for(let i=0;i<6;i++){const yy=15+i*(h-40)/5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
-  if(Number.isFinite(snap.openTwap)){ctx.strokeStyle='#6b7480';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(0,y(snap.openTwap));ctx.lineTo(w,y(snap.openTwap));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8994a1';ctx.fillText(`strike ${snap.openTwap.toFixed(2)}`,6,y(snap.openTwap)-5)}
-  const line=(arr,color,width)=>{if(arr.length<2)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();arr.forEach((p,i)=>{const xx=x(p.tsMs),yy=y(p.value);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();};
-  line(snap.rawSeries||[],'#64a7ff',1.4);line(snap.twapSeries||[],'#e6b85c',2.1);
-  const cs=(snap.candles15s||[]).slice(-28); const cw=Math.max(4,(w-55)/Math.max(30,cs.length)*.55); for(const c of cs){const xx=x(c.startMs+7500); const yo=y(c.open),yc=y(c.close),yh=y(c.high),yl=y(c.low); const up=c.close>=c.open; ctx.strokeStyle=up?'#46d98b':'#ff6573';ctx.fillStyle=up?'#46d98b':'#ff6573';ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(yo,yc),cw,Math.max(1,Math.abs(yc-yo)));}
-  ctx.fillStyle='#64a7ff';ctx.fillText('RAW',w-120,18);ctx.fillStyle='#e6b85c';ctx.fillText('TWAP',w-68,18);
+  ctx.font='11px ui-monospace,Consolas,monospace'; ctx.textBaseline='middle';
+  // One market, start to end, like Polymarket: the thick line is the 60 s average that decides the result,
+  // the thin line is the live ETH price, the dashed line is the price to beat.
+  const GREEN='#46d98b', RED='#ff6573', m=snap.market||{}, strike=snap.openTwap, now=Date.parse(snap.now)||Date.now();
+  let t0=(m.startSec||0)*1000, t1=(m.endSec||0)*1000;
+  const all=[...(snap.rawSeries||[]),...(snap.twapSeries||[])];
+  if(!(t1>t0)){ if(!all.length)return; t0=Math.min(...all.map(p=>p.tsMs)); t1=Math.max(...all.map(p=>p.tsMs)); }
+  const inMarket=p=>p.tsMs>=t0&&p.tsMs<=t1+1000;
+  const live=(snap.rawSeries||[]).filter(inMarket), avg=(snap.twapSeries||[]).filter(inMarket);
+  const vals=[...live,...avg].map(p=>p.value); if(Number.isFinite(strike)) vals.push(strike);
+  if(!vals.length){ctx.fillStyle='#6b7480';ctx.fillText('waiting for prices…',16,24);return;}
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(hi-lo<2){const c=(hi+lo)/2;lo=c-1;hi=c+1;} // at least $2 tall, so tiny wiggles don't look like crashes
+  const pad=(hi-lo)*.12; lo-=pad; hi+=pad;
+  const L=8, RM=86, T=24, B=22, pr=w-RM, pb=h-B;
+  const x=t=>L+(Math.min(Math.max(t,t0),t1)-t0)/(t1-t0)*(pr-L), y=v=>T+(hi-v)/(hi-lo)*(pb-T);
+  const above=v=>!Number.isFinite(strike)||v>=strike;
+  // Up zone above the price to beat, Down zone below.
+  if(Number.isFinite(strike)){
+    const ys=Math.max(T,Math.min(pb,y(strike)));
+    ctx.fillStyle='rgba(70,217,139,.07)';ctx.fillRect(L,T,pr-L,ys-T);
+    ctx.fillStyle='rgba(255,101,115,.07)';ctx.fillRect(L,ys,pr-L,pb-ys);
+    ctx.fillStyle='rgba(70,217,139,.6)';ctx.fillText('▲ UP wins if it ends above',L+6,T+10);
+    ctx.fillStyle='rgba(255,101,115,.6)';ctx.fillText('▼ DOWN wins if it ends below',L+6,pb-10);
+  }
+  // When the bot is allowed to buy (from the strategy's entry window, e.g. "T-110 to T-12").
+  const ew=/T-(\d+)\D+T-(\d+)/.exec(snap.strategy?.entryWindow||'');
+  if(ew){const a=x(t1-Number(ew[1])*1000), b=x(t1-Number(ew[2])*1000);ctx.fillStyle='rgba(230,184,92,.06)';ctx.fillRect(a,T,b-a,pb-T);ctx.fillStyle='rgba(230,184,92,.55)';ctx.textAlign='center';ctx.fillText('bot buys here',(a+b)/2,T+10);ctx.textAlign='left';}
+  // Price grid with labels on the right.
+  const raw=(hi-lo)/5, mag=10**Math.floor(Math.log10(raw)), step=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=raw);
+  ctx.lineWidth=1; const tagYs=[strike,avg[avg.length-1]?.value].filter(Number.isFinite).map(y);
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#18212a';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(pr,yy);ctx.stroke();if(tagYs.some(t=>Math.abs(t-yy)<14))continue;ctx.fillStyle='#6b7480';ctx.fillText(`$${v.toFixed(step<1?2:0)}`,pr+8,yy);}
+  // Minute marks along the bottom (your clock).
+  ctx.textAlign='center';
+  for(let t=t0;t<=t1;t+=60000){const xx=Math.round(x(t))+.5;ctx.strokeStyle='#141b22';ctx.beginPath();ctx.moveTo(xx,T);ctx.lineTo(xx,pb);ctx.stroke();ctx.fillStyle='#6b7480';ctx.textAlign=t===t0?'left':t+60000>t1?'right':'center';ctx.fillText(new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}),xx,pb+12);}
+  ctx.textAlign='left';
+  if(now>t0&&now<t1){const xx=Math.round(x(now))+.5;ctx.strokeStyle='#3a4552';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(xx,T);ctx.lineTo(xx,pb);ctx.stroke();ctx.setLineDash([]);}
+  // Price to beat.
+  if(Number.isFinite(strike)){const yy=Math.round(y(strike))+.5;ctx.strokeStyle='#aab4c0';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(pr,yy);ctx.stroke();ctx.setLineDash([]);}
+  // Lines break at feed gaps instead of drawing a straight jump across them.
+  const segs=arr=>{const out=[];let cur=[];for(const p of arr){if(cur.length&&p.tsMs-cur[cur.length-1].tsMs>5000){out.push(cur);cur=[];}cur.push(p);}if(cur.length)out.push(cur);return out;};
+  ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(143,180,255,.55)';ctx.lineWidth=1.2;
+  for(const s of segs(live)){if(s.length<2)continue;ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(x(p.tsMs),y(p.value)):ctx.moveTo(x(p.tsMs),y(p.value)));ctx.stroke();}
+  ctx.lineWidth=2.6;
+  for(const s of segs(avg)) for(let i=1;i<s.length;i++){ctx.strokeStyle=above(s[i].value)?GREEN:RED;ctx.beginPath();ctx.moveTo(x(s[i-1].tsMs),y(s[i-1].value));ctx.lineTo(x(s[i].tsMs),y(s[i].value));ctx.stroke();}
+  // Where the bot bought in this market (paper and real).
+  const marks=[[snap.openPosition,'PAPER'],[snap.livePilot?.openPosition,'REAL']].filter(([p])=>p&&Date.parse(p.openedAt)>=t0&&Date.parse(p.openedAt)<=t1);
+  for(const [p,who] of marks){const t=Date.parse(p.openedAt), near=avg.reduce((b,q)=>Math.abs(q.tsMs-t)<Math.abs((b?.tsMs??Infinity)-t)?q:b,undefined);if(!near)continue;
+    const xx=x(t),yy=y(near.value),c=p.side==='Up'?GREEN:RED;ctx.fillStyle=c;ctx.beginPath();if(p.side==='Up'){ctx.moveTo(xx,yy-12);ctx.lineTo(xx-6,yy-3);ctx.lineTo(xx+6,yy-3);}else{ctx.moveTo(xx,yy+12);ctx.lineTo(xx-6,yy+3);ctx.lineTo(xx+6,yy+3);}ctx.fill();
+    const px=p.entryAveragePrice??p.entryPriceEstimate; ctx.fillText(`${who} BUY ${p.side}${Number.isFinite(px)?` ${Math.round(px*100)}c`:''}`,xx+8,p.side==='Up'?yy-14:yy+14);}
+  // Value tags on the right axis: price to beat, and the 60 s average now.
+  const tag=(v,bg,fg,label)=>{const yy=Math.max(T+8,Math.min(pb-8,y(v)));ctx.fillStyle=bg;ctx.fillRect(pr+2,yy-9,RM-4,18);ctx.fillStyle=fg;ctx.fillText(`${label}${v.toFixed(2)}`,pr+6,yy);};
+  if(Number.isFinite(strike)) tag(strike,'#2a313a','#d5dce4','');
+  const last=avg[avg.length-1]; if(last){const c=above(last.value)?GREEN:RED;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x(last.tsMs),y(last.value),4,0,7);ctx.fill();tag(last.value,c,'#06110b','');}
+  // Legend.
+  ctx.lineWidth=2.6;ctx.strokeStyle=GREEN;ctx.beginPath();ctx.moveTo(L+4,11);ctx.lineTo(L+22,11);ctx.stroke();ctx.fillStyle='#c9d1da';ctx.fillText('60s average — decides the result',L+28,11);
+  ctx.lineWidth=1.2;ctx.strokeStyle='rgba(143,180,255,.8)';ctx.beginPath();ctx.moveTo(L+262,11);ctx.lineTo(L+280,11);ctx.stroke();ctx.fillText('live ETH price',L+286,11);
+  ctx.strokeStyle='#aab4c0';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(L+400,11);ctx.lineTo(L+418,11);ctx.stroke();ctx.setLineDash([]);ctx.fillText('price to beat',L+424,11);
 }
 
 // ---- MARKET WATCH: top bar, warning box and panel. News and AI text come from outside, so all of it is escaped. ----
@@ -594,6 +644,7 @@ if(new URLSearchParams(location.search).get('demo')==='1'){
   const rawSeries=Array.from({length:150},(_,i)=>({tsMs:now-(149-i)*1000,value:2441.4+i*0.025+Math.sin(i/8)*0.55+(i>115?(i-115)*0.045:0)}));
   const twapSeries=rawSeries.map((p,i)=>({tsMs:p.tsMs,value:2441.0+i*0.014+Math.sin(i/14)*0.22}));
   const demo={version:9,mode:'paper',running:true,paused:false,now:new Date().toISOString(),market:{slug:'eth-updown-5m-DEMO',conditionId:'demo',startSec:0,endSec:0,upTokenId:'up',downTokenId:'down',tickSize:.01,negRisk:false},remainingSeconds:67,openTwap:2441.72,currentTwap:2443.18,currentRaw:2446.11,rawOpen:2444.59,quotes:{Up:{bid:.89,ask:.90},Down:{bid:.10,ask:.11}},chartBrain:{side:'Up',scoreUp:8.7,scoreDown:-3.1,preferredSide:'Up',preferredScore:8.7,reasons:['TWAP is on the Up side','strong bullish candle','30s trend agrees','strike safety is healthy'],warnings:[],structure15s:'HH/HL bullish',trend30s:'Up',trend60s:'Up',safetyRatio:2.14,expectedMoveUsd:.68,strikeDistanceUsd:1.46,recentVolBps:.6,current15s:{label:'strong_bullish'},previous15s:{label:'bullish_rejection'},candles15s:[]},llmOpinion:{generatedAt:new Date().toISOString(),market:'demo',bias:'Up',quality:'strong',regime:'bullish continuation after rejected pullback',reason:'Large impulse held, pullback rejected, and current structure remains HH/HL.',invalidation:'lose the most recent higher low',latencyMs:740},decision:{action:'PAPER_BUY_UP',side:'Up',score:8.7,ask:.90,reason:'Up late-confirmation setup passed Sammy chart rules',gate:'candidate'},feedHealth:{clobConnected:true,twapFresh:true,rawFresh:true,twapAgeMs:210,rawAgeMs:85,watchdogTrips:1},paper:{startingBankrollUsd:100,cashUsd:95,openValueUsd:5.16,pendingSettlementUsd:0,equityUsd:100.16,realizedPnlUsd:1.35,dailyRealizedPnlUsd:.84,wins:4,losses:1,trades:5,maxDrawdownUsd:1.12,dailyLossRemainingUsd:15},openPosition:{id:'demo',market:'demo',conditionId:'demo',side:'Up',openedAt:new Date().toISOString(),remainingAtEntry:74,stakeUsd:5,shares:5.49,entryAveragePrice:.90,entryEffectivePrice:.91,entryFeeUsd:.05,entryScore:8.7,safetyRatio:2.14,chartBrain:{},status:'OPEN',currentBid:.94,currentValueUsd:5.16,unrealizedPnlUsd:.16},recentTrades:[{market:'prev',side:'Down',entryAveragePrice:.89,exitPrice:1,realizedPnlUsd:.53,exitReason:'official_resolution',status:'CLOSED'},{market:'prev2',side:'Up',entryAveragePrice:.91,exitPrice:.82,realizedPnlUsd:-.49,exitReason:'position value stop',status:'CLOSED'}],decisionLog:[{ts:new Date().toISOString(),remaining:67,side:'Up',ask:.90,action:'BUY_UP',reason:'strong body + rejection support + strike safety 2.14x'},{ts:new Date(now-5000).toISOString(),remaining:72,side:'Up',ask:.89,action:'WAIT',reason:'confirming Up setup 1/2'},{ts:new Date(now-12000).toISOString(),remaining:79,side:'Up',ask:.88,action:'WAIT',reason:'chart score below threshold'}],rawSeries,twapSeries,candles15s:[],strategy:{style:'SAMMY late-confirmation momentum',entryBand:'85-95c',entryWindow:'T-110 to T-12',stakeUsd:5,stopValueRatio:.90,minScore:5.5,llmEnabled:true},realAccount:{mode:'shadow',configured:true,connected:true,wallet:'0x123',maskedWallet:'0x1234…abcd',portfolioValueUsd:12.34,positions:[],recentActivity:[],geoblock:{blocked:false,country:'KE'}},liveShadowIntents:[],liveReadiness:{requiredTrades:50,completedTrades:5,tradesReady:false,positivePnlRequired:true,realizedPnlUsd:1.35,pnlReady:true,accountConnected:true,geoblockClear:true,readyForTinyLivePilot:false,note:'demo'},livePilot:{enabled:true,armed:false,killSwitch:false,stakeUsd:5,maxDailyLossUsd:5,maxOpenPositions:1,maxPilotTrades:10,startedPilotTrades:0,completedPilotTrades:0,realizedPnlUsd:0,dailyRealizedPnlUsd:0,dailyLossRemainingUsd:5,recentPositions:[],sdkConnected:true,note:'demo'},counters:{price_band:640,too_early:410,chart_score:98,indecision:41,confirmation_reset:13,paper_entry:5}};
+  demo.market.startSec=Math.floor(now/1000)-233; demo.market.endSec=demo.market.startSec+300; demo.strategy.entryWindow='normal T-110 to T-12';
   demo.marketWatch={enabled:true,level:'RED',rawLevel:'RED',since:new Date(now-12*60e3).toISOString(),key:'demo-red',
     reasons:[{level:'RED',kind:'market',text:'ETH moved +2.6% in the last hour'},{level:'AMBER',kind:'market',text:'ETH is swinging 2.1× more than normal'},{level:'AMBER',kind:'event',text:'Congressional Elections (Tue 18:16 EAT): markets can be jumpy until Wed 18:16'},{level:'AMBER',kind:'form',text:'Up trades lost 4 of their last 15 (paper, 3 days; break-even is about 1 in 12)'}],
     suggestion:'Consider DISARM until it calms down, or keep only the side that is winning.',suggestSide:'Down',badSides:['Up'],

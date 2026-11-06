@@ -697,8 +697,9 @@ export class SammyEngine {
           twapAgeMs: diag.twapAgeMs, rawAgeMs: diag.rawSpotAgeMs, watchdogTrips: diag.watchdogTripCount,
         },
         openPosition: this.portfolio.openPosition, recentTrades: this.portfolio.recent(),
-        rawSeries: rawHist.slice(-360).map((x) => ({ tsMs: x.tsMs, value: x.value })),
-        twapSeries: twapHist.slice(-360).map((x) => ({ tsMs: x.tsMs, value: x.value })),
+        // Chart: this market only (start to now), so the price to beat line matches the prices drawn.
+        rawSeries: rawHist.filter((x) => x.tsMs >= market.startSec * 1000).slice(-420).map((x) => ({ tsMs: x.tsMs, value: x.value })),
+        twapSeries: twapHist.filter((x) => x.tsMs >= market.startSec * 1000).slice(-420).map((x) => ({ tsMs: x.tsMs, value: x.value })),
         candles15s: brain?.candles15s ?? [], livePilot: this.livePilot.state,
       });
 
