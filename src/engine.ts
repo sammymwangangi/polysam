@@ -406,6 +406,7 @@ export class SammyEngine {
     const accountConnected = config.realAccountMode !== "off" && account.connected;
     const geoblockClear = account.geoblock?.blocked === false;
     const ready = tradesReady && pnlReady && accountConnected && geoblockClear;
+    const paperToday = this.portfolio.dailyRealizedPnlUsd;
     this.store.patch({
       openPosition: this.portfolio.openPosition,
       recentTrades: this.portfolio.recent(),
@@ -416,10 +417,10 @@ export class SammyEngine {
         pendingSettlementUsd: this.portfolio.pendingSettlementUsd,
         equityUsd: this.portfolio.equityUsd,
         realizedPnlUsd: this.portfolio.realizedPnlUsd,
-        dailyRealizedPnlUsd: this.portfolio.dailyRealizedPnlUsd,
+        dailyRealizedPnlUsd: paperToday,
         wins: stats.wins, losses: stats.losses, trades: stats.trades,
         maxDrawdownUsd: this.portfolio.maxDrawdownUsd,
-        dailyLossRemainingUsd: Math.max(0, config.maxDailyLossUsd + Math.min(0, this.portfolio.dailyRealizedPnlUsd)),
+        dailyLossRemainingUsd: Math.max(0, config.maxDailyLossUsd + Math.min(0, paperToday)),
       },
       realAccount: account,
       liveReadiness: {
