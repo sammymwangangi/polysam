@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAMMY · Real-money bot for Polymarket 5-minute crypto markets</title>
+  <meta name="description" content="SAMMY trades Polymarket's 5-minute ETH markets with real money and posts every win and every loss. Live record, free terminal, copy bot waitlist.">
+  <meta property="og:title" content="SAMMY · Real money. Every trade public.">
+  <meta property="og:description" content="An automated trader for Polymarket's 5-minute crypto markets. Every win and every loss posted.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <div class="ticker" aria-label="Latest settled trades"><div class="ticker-track" id="ticker"><span class="ticker-item">Loading the live record…</span></div></div>
+
+  <nav class="nav">
+    <div class="wrap">
+      <a class="logo" href="/"><span class="logo-mark">S</span><span>SAMMY <small>ETH 5M</small></span></a>
+      <div class="nav-links">
+        <a href="#record">Record</a><a href="#how">How it works</a><a href="#rules">Rules</a><a href="#products">Products</a><a href="#faq">FAQ</a>
+      </div>
+      <a class="btn btn-gold btn-sm" data-link="channel" href="https://t.me/eth5m_official">Join the channel</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Real money · every trade public</span>
+        <h1>A trading bot that<br>shows its <span class="gold">losses</span> too.</h1>
+        <p class="lead">SAMMY trades Polymarket's 5-minute Ethereum markets with real money, inside fixed daily windows, and posts every win and every loss the moment a market settles. No screenshots picked after the fact.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" data-link="channel" href="https://t.me/eth5m_official">See the live record →</a>
+          <a class="btn" href="/terminal">Open the terminal</a>
+        </div>
+        <div class="hero-note">Free · no sign-up · results in units (1u = one standard stake)</div>
+      </div>
+
+      <div class="card score" id="record">
+        <div class="score-head">
+          <div><div class="score-title" id="season-title">Season 1</div><div class="muted mono" style="font-size:12px" id="season-since">Live record</div></div>
+          <span id="watch-badge"></span>
+        </div>
+        <div class="score-big">
+          <div class="stat"><div class="stat-k">Record</div><div class="stat-v" id="s-record">–</div></div>
+          <div class="stat"><div class="stat-k">Win rate</div><div class="stat-v" id="s-rate">–</div></div>
+          <div class="stat"><div class="stat-k">Result</div><div class="stat-v" id="s-result">–</div></div>
+          <div class="stat"><div class="stat-k">Today</div><div class="stat-v" id="s-today">–</div></div>
+        </div>
+        <div class="score-curve" id="s-curve"></div>
+        <div class="score-foot"><span id="s-streak"></span><span class="mono">updated after every trade</span></div>
+        <div class="mini-trades" id="s-last"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="strip">
+      <div><div class="v" id="k-trades">–</div><div class="k">Season trades</div></div>
+      <div><div class="v" id="k-rate">–</div><div class="k">Win rate</div></div>
+      <div><div class="v" id="k-result">–</div><div class="k">Result</div></div>
+      <div><div class="v" id="k-days">–</div><div class="k">Days live</div></div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <span class="eyebrow">How it works</span>
+      <h2>Wait. Pick. Settle.</h2>
+      <p class="lead">Polymarket runs a new "Ethereum Up or Down" market every 5 minutes. SAMMY watches every one of them and acts on very few.</p>
+      <div class="grid3" style="margin-top:28px">
+        <div class="card step"><div class="step-n">1</div><h3>Wait for the right moment</h3><p>It only trades inside fixed daily windows, rests on Fridays and stands aside around big news like inflation data, Fed decisions and jobs reports.</p><div class="step-bg">01</div></div>
+        <div class="card step"><div class="step-n">2</div><h3>Pick the clear side</h3><p>Near the end of a market it buys the side that is clearly ahead, and only when the live price and its checks agree. No guessing at the start.</p><div class="step-bg">02</div></div>
+        <div class="card step"><div class="step-n">3</div><h3>Settle and post</h3><p>It holds to settlement. The result goes to the public channel automatically, win or loss, with the season record updated.</p><div class="step-bg">03</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules" style="padding-top:20px">
+    <div class="wrap">
+      <span class="eyebrow">The rules</span>
+      <h2>Rules first. Profits second.</h2>
+      <p class="lead">Most losses come from trading at the wrong time. These rules run before every single trade.</p>
+      <div class="grid3" style="margin-top:28px">
+        <div class="card rule"><div class="rule-ico">⏱</div><div><h3>Fixed windows</h3><p>Trades only in set hours that have held up best. Outside them it just watches.</p></div></div>
+        <div class="card rule"><div class="rule-ico">☾</div><div><h3>Rest day</h3><p>No trading on Fridays. Fewer trades, cleaner record.</p></div></div>
+        <div class="card rule"><div class="rule-ico">⚑</div><div><h3>News blackout</h3><p>Stands aside around high-impact releases: CPI, Fed, jobs and similar.</p></div></div>
+        <div class="card rule"><div class="rule-ico">◉</div><div><h3>Market Watch</h3><p>A green, amber or red light from price swings, the event calendar and an AI news reader. Amber and red days are the dangerous ones.</p></div></div>
+        <div class="card rule"><div class="rule-ico">⛨</div><div><h3>Daily loss limit</h3><p>A bad day is capped. The bot stops for the day when the limit is hit.</p></div></div>
+        <div class="card rule"><div class="rule-ico">✓</div><div><h3>Every result public</h3><p>Every settled trade is posted automatically. Nothing is deleted, nothing is cherry-picked.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="products" style="padding-top:20px">
+    <div class="wrap">
+      <span class="eyebrow">Products</span>
+      <h2>Watch it, use the tools, or copy it.</h2>
+      <div class="grid3" style="margin-top:28px">
+        <div class="card product">
+          <span class="pill pill-live"><span class="dot"></span>Live now</span>
+          <h3>Results channel</h3>
+          <div class="price">Free</div>
+          <ul><li>Every real-money trade, win or loss</li><li>Daily summary and pinned scoreboard</li><li>Season record you can follow from day one</li></ul>
+          <a class="btn btn-gold" data-link="channel" href="https://t.me/eth5m_official">Join on Telegram</a>
+        </div>
+        <div class="card product product-hot">
+          <span class="pill pill-gold">Free beta</span>
+          <h3>SAMMY Terminal</h3>
+          <div class="price">Free <span class="muted" style="font-size:15px;font-weight:600">during beta</span></div>
+          <ul><li>All Up/Down markets: BTC, ETH, SOL, XRP, DOGE, BNB</li><li>Price to beat vs live settlement price</li><li>Live odds and order book depth</li><li>Market Watch light, news calendar, AI brief</li></ul>
+          <a class="btn btn-green" href="/terminal">Open the terminal</a>
+        </div>
+        <div class="card product">
+          <span class="pill">Waitlist</span>
+          <h3>Copy bot</h3>
+          <div class="price">Limited seats</div>
+          <ul><li>Copies SAMMY's trades automatically</li><li>Your money stays in your own wallet</li><li>Seats are capped: these markets only hold so much money near the bot's price</li></ul>
+          <a class="btn" data-link="waitlist" href="https://t.me/eth5m_official">Join the waitlist</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:20px">
+    <div class="wrap">
+      <span class="eyebrow">Latest trades</span>
+      <h2>The last 10, straight from the ledger.</h2>
+      <div class="card table-wrap" style="margin-top:24px">
+        <table class="trades">
+          <thead><tr><th>Result</th><th>Market</th><th>Window (EAT)</th><th>Bought at</th><th>Return</th><th>Units</th></tr></thead>
+          <tbody id="t-body"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div style="text-align:center"><span class="eyebrow">FAQ</span><h2>Straight answers.</h2></div>
+      <div class="faq" style="margin-top:24px">
+        <details class="card"><summary>Is it risk-free?</summary><p>No. SAMMY buys at high prices (often 85–95¢) so it wins most trades, but a single loss costs about as much as 10 or more wins. That is why the rules, the windows and the public record matter. Never trade money you can't afford to lose.</p></details>
+        <details class="card"><summary>Do you hold my money?</summary><p>No. The channel and the terminal are free and need no deposit. The copy bot is designed so your money stays in your own Polymarket wallet.</p></details>
+        <details class="card"><summary>Why units instead of dollars?</summary><p>1 unit is one standard stake. Units show the real shape of the results, wins and losses alike, without making the record about one account's size.</p></details>
+        <details class="card"><summary>Can I copy the trades by hand from the channel?</summary><p>Not really. SAMMY enters seconds before a 5-minute market closes, which is too fast to follow by hand. That is what the copy bot is for.</p></details>
+        <details class="card"><summary>Is Polymarket available where I live?</summary><p>It depends on your country. Check Polymarket's own list of restricted regions before you deposit, and follow your local rules.</p></details>
+        <details class="card"><summary>Is this financial advice?</summary><p>No. It is a public record of one automated strategy and a set of free tools. Past results don't guarantee future results.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="card cta-box">
+      <span class="eyebrow">Season 1 is live</span>
+      <h2>Follow it from day one.</h2>
+      <p class="lead" style="margin:0 auto 24px">The record builds in public, one trade at a time. Join now and see every result as it happens.</p>
+      <div class="hero-cta" style="justify-content:center"><a class="btn btn-gold" data-link="channel" href="https://t.me/eth5m_official">Join the channel</a><a class="btn" href="/terminal">Open the terminal</a></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="logo"><span class="logo-mark">S</span><span>SAMMY <small>ETH 5M</small></span></div>
+      <div>Trading involves risk. Past results don't guarantee future returns. Nothing here is financial advice. SAMMY is an independent project and is not affiliated with Polymarket. Market data: Polymarket, Chainlink (via Polymarket) and Binance.</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/landing.js"></script>
+</body>
+</html>

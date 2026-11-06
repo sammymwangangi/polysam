@@ -3,6 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { config } from "./config.js";
 import { dailyCardSvg, renderPng, winCardSvg, type CardRecord, type DailyCardInput, type WinCardInput } from "./resultCards.js";
+import type { MarketWatchStatus } from "./marketWatch.js";
 import type { LivePilotPosition } from "./types.js";
 
 /**
@@ -151,6 +152,16 @@ export function dailyPost(dayKey: string, all: SeasonTrade[], seasonStartMs: num
   return lines.join("\n");
 }
 
+/** "3 wins in a row · best 27 wins" (trades in settlement order, at least one). */
+function streakText(trades: SeasonTrade[]): string {
+  let cur = 0, best = 0, run = 0;
+  const lastWon = trades.at(-1)!.pnl > 0;
+  for (let i = trades.length - 1; i >= 0 && trades[i].pnl > 0 === lastWon; i--) cur++;
+  for (const t of trades) { run = t.pnl > 0 ? run + 1 : 0; best = Math.max(best, run); }
+  const kind = lastWon ? "win" : "loss";
+  return `${cur} ${cur === 1 ? kind : `${kind === "win" ? "wins" : "losses"} in a row`}${best >= 2 ? ` · best ${best} wins` : ""}`;
+}
+
 /** The pinned scoreboard: season record, result, streaks, today and the last trade. No clock time in it, so it
  *  only changes (and is only edited) when a trade settles or the day turns. */
 export function scoreboardPost(trades: SeasonTrade[], seasonStartMs: number, now: number): string {
@@ -167,12 +178,7 @@ export function scoreboardPost(trades: SeasonTrade[], seasonStartMs: number, now
   } else {
     lines.push(`Record: <b>${st.wins}W ${st.losses}L</b> · ${winRate(st).toFixed(1)}% win rate`);
     lines.push(`Result: <b>${money(st)}</b>${config.publicUnits === "usd" ? "" : " (1u = one standard stake)"}`);
-    let cur = 0, best = 0, run = 0;
-    const lastWon = trades.at(-1)!.pnl > 0;
-    for (let i = trades.length - 1; i >= 0 && trades[i].pnl > 0 === lastWon; i--) cur++;
-    for (const t of trades) { run = t.pnl > 0 ? run + 1 : 0; best = Math.max(best, run); }
-    const kind = lastWon ? "win" : "loss";
-    lines.push(`Streak: ${cur} ${cur === 1 ? kind : `${kind === "win" ? "wins" : "losses"} in a row`}${best >= 2 ? ` · best ${best} wins` : ""}`);
+    lines.push(`Streak: ${streakText(trades)}`);
     const todayKey = eatDay(now), dow = new Date(`${todayKey}T00:00:00Z`).getUTCDay();
     const today = trades.filter((t) => eatDay(t.openedMs) === todayKey);
     if (today.length) { const ts = stats(today); lines.push(`Today: ${ts.wins}W ${ts.losses}L · ${money(ts)}`); }
@@ -221,6 +227,64 @@ export function dailyCardInput(dayKey: string, all: SeasonTrade[], handle: strin
     record: cardRecord(stats(upToToday)),
     curve: [0, ...upToToday.map((t) => (cum += t.pnl / unit))],
   };
+}
+
+// ---------- website snapshots (served by `npm run site`) ----------
+
+const SITE_DIR = path.resolve("data", "site");
+
+/** The season as the website shows it: the same public facts as the channel (no wallet unless PUBLIC_SHOW_WALLET). */
+export function siteResults(trades: SeasonTrade[], seasonStartMs: number, now: number, links: { channelUrl?: string; wallet?: string }) {
+  const st = stats(trades);
+  const unit = config.publicUnits === "usd" ? 1 : config.publicUnitUsd;
+  const todayKey = eatDay(now);
+  const today = stats(trades.filter((t) => eatDay(t.openedMs) === todayKey));
+  let cum = 0;
+  return {
+    brand: config.publicBrand, season: config.publicSeasonName,
+    seasonStart: new Date(seasonStartMs).toISOString(), seasonStartLabel: `${dayLabel(eatDay(seasonStartMs), true)}, ${eatClock(seasonStartMs)} EAT`,
+    units: config.publicUnits, restDays: restDays(),
+    channelUrl: links.channelUrl ?? "", waitlistUrl: config.publicWaitlistUrl, waitlistText: config.publicWaitlistText,
+    wallet: links.wallet ?? "",
+    stats: {
+      trades: st.n, wins: st.wins, losses: st.losses, winRatePct: Number(winRate(st).toFixed(1)),
+      result: st.n ? money(st) : "", resultValue: Number((st.usd / unit).toFixed(4)),
+      streak: st.n ? streakText(trades) : "",
+      today: { trades: today.n, wins: today.wins, losses: today.losses, result: today.n ? money(today) : "" },
+    },
+    curve: [0, ...trades.map((t) => Number((cum += t.pnl / unit).toFixed(4)))],
+    trades: trades.slice(-100).reverse().map((t) => ({
+      at: new Date(t.closedMs).toISOString(), day: dayLabel(eatDay(t.openedMs)), window: marketWindow(t.market),
+      asset: config.asset, side: t.side, entryCents: Math.round(t.entryPrice * 100),
+      returnPct: Number(((t.pnl / t.spend) * 100).toFixed(1)), won: t.pnl > 0, early: t.early,
+      result: money({ units: t.pnl / config.publicUnitUsd, usd: t.pnl }),
+    })),
+  };
+}
+
+/** Market Watch for the website: level, market/event/news reasons (not the bot's own form or live losses),
+ *  upcoming events and the AI brief. */
+export function siteWatch(s: MarketWatchStatus | undefined) {
+  if (!s?.enabled) return { enabled: false };
+  return {
+    enabled: true, level: s.level, since: s.since,
+    reasons: s.reasons.filter((r) => r.kind === "market" || r.kind === "event" || r.kind === "news").map((r) => ({ level: r.level, kind: r.kind, text: r.text })),
+    events: s.events.slice(0, 8).map((e) => ({ when: e.when, title: e.title, impact: e.impact, at: new Date(e.atMs).toISOString(), active: Boolean(e.active) })),
+    brief: s.brief ? { at: s.brief.at, risk: s.brief.risk, title: s.brief.title, summary: s.brief.summary, watch: s.brief.watch } : undefined,
+  };
+}
+
+const siteHashes = new Map<string, string>();
+/** Writes data/site/<name> atomically, only when its content (ignoring updatedAt) changed. */
+export function writeSiteFile(name: string, data: object): void {
+  const body = JSON.stringify(data);
+  const hash = createHash("sha1").update(body).digest("hex");
+  if (siteHashes.get(name) === hash) return;
+  fs.mkdirSync(SITE_DIR, { recursive: true });
+  const file = path.join(SITE_DIR, name);
+  fs.writeFileSync(`${file}.tmp`, JSON.stringify({ updatedAt: new Date().toISOString(), ...data }));
+  fs.renameSync(`${file}.tmp`, file);
+  siteHashes.set(name, hash);
 }
 
 // ---------- Telegram ----------
@@ -295,7 +359,7 @@ export class PublicChannel {
   private cardsSent = 0;
   private lastPinTry = 0;
 
-  constructor(private positions: () => LivePilotPosition[], private wallet?: string) {}
+  constructor(private positions: () => LivePilotPosition[], private wallet?: string, private watch?: () => MarketWatchStatus | undefined) {}
 
   get enabled(): boolean { return Boolean(config.publicChannelChatId && config.telegramBotToken); }
   private get ownerCards(): boolean { return config.publicCards !== "off" && Boolean(config.telegramChatId); }
@@ -401,7 +465,16 @@ export class PublicChannel {
           this.lastPostAt = new Date().toISOString();
         }
       }
-      if (config.publicPinScoreboard) await this.updateScoreboard(all.filter((t) => posted.has(t.id)), now);
+      const shown = all.filter((t) => posted.has(t.id));
+      if (config.publicPinScoreboard) await this.updateScoreboard(shown, now);
+      if (config.publicSiteExport) {
+        const handle = this.handle;
+        writeSiteFile("results.json", siteResults(shown, state.seasonStartMs, now, {
+          channelUrl: handle ? `https://${handle.replace(/^https?:\/\//, "")}` : undefined,
+          wallet: config.publicShowWallet ? this.wallet : undefined,
+        }));
+        writeSiteFile("watch.json", siteWatch(this.watch?.()));
+      }
     } catch (err) {
       console.warn(`[public] tick failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {

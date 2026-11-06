@@ -210,6 +210,7 @@ npm run live:setup   approval setup only; requires LIVE_SETUP_APPROVALS=true
 npm run reconcile    reconcile paper + live ledger with official outcomes
 npm run report       paper + real pilot report with EAT hour/session analytics
 npm run channel      preview the public results channel (-- --send-test posts a setup test, -- --cards saves the images)
+npm run site         website: landing page + SAMMY Terminal on 127.0.0.1:8090 (deploy/site/README.md)
 npm run report:capacity  copy-trading capacity from logged order-book depth (-- --stake=30 --since=2026-11-06)
 ```
 
@@ -227,6 +228,9 @@ npm run report:capacity  copy-trading capacity from logged order-book depth (-- 
   image. Rendered off the main thread (resvg + bundled Inter font); if the renderer is missing, text posts go on.
 - **Waitlist button** (`PUBLIC_WAITLIST_URL`): a button under the scoreboard and the daily summary, e.g. a VIP
   channel invite link with "Request admin approval" on, so the join requests are your waitlist.
+- **Website** (`npm run site`, `site/`): a landing page with the live Season record and SAMMY Terminal, a read-only
+  live view of every Polymarket crypto Up/Down market (price to beat, live Chainlink average, odds, depth, Market
+  Watch, AI brief). Separate process from the bot; the bot only writes `data/site/*.json`. See `deploy/site/README.md`.
 - **Builder code** (`POLYMARKET_BUILDER_CODE`): attached to every live buy and sell for Builders Program
   attribution. A malformed code is ignored at startup; a refused order is re-sent once without it.
 - **Capacity research**: every paper entry now logs `execution.depth` (USD of asks at the top ask, +1c, +2c,

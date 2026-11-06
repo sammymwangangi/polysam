@@ -23,7 +23,8 @@
     "mm": "tsx src/mm/mmServer.ts",
     "mm:report": "tsx src/mm/mmReport.ts",
     "lab": "node scripts/lab.mjs",
-    "lab:report": "node scripts/lab.mjs report"
+    "lab:report": "node scripts/lab.mjs report",
+    "site": "tsx src/siteServer.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

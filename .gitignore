@@ -15,3 +15,5 @@ lab/run/
 # Public channel runtime state and saved result images (npm run channel -- --cards)
 data/public-channel-state.json
 data/cards/
+# Website snapshots written by the bot (npm run site serves them)
+data/site/

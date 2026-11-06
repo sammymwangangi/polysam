@@ -138,7 +138,7 @@ export class SammyEngine {
   private liveAccount = new LiveAccountMonitor();
   private livePilot = new LivePilotLedger();
   // Public results channel: reads the live ledger on its own timer; never touches orders.
-  private publicChannel = new PublicChannel(() => this.livePilot.allPositions(), config.polymarketWalletAddress || undefined);
+  private publicChannel = new PublicChannel(() => this.livePilot.allPositions(), config.polymarketWalletAddress || undefined, () => (config.marketWatchEnabled ? this.watch.snapshot : undefined));
   private liveTrader = config.realAccountMode === "live" ? new LiveTrader() : undefined;
   private news = new NewsCalendar();
   private clock = new PolymarketClock();

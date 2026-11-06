@@ -305,6 +305,17 @@ export const config = {
   // turned on, so every tap lands in that channel's join requests (your waitlist). Empty = no button.
   publicWaitlistUrl: urlOrEmpty("PUBLIC_WAITLIST_URL"),
   publicWaitlistText: process.env.PUBLIC_WAITLIST_TEXT || "⭐ Join the VIP waitlist",
+  // Website snapshots: the bot writes data/site/results.json (season record, same facts as the channel) and
+  // data/site/watch.json (Market Watch light, events, AI brief) for `npm run site`. Small files, only on change.
+  publicSiteExport: bool("PUBLIC_SITE_EXPORT", true),
+
+  // WEBSITE (`npm run site`, a separate process from the bot): landing page + SAMMY Terminal. Listens on
+  // SITE_HOST:SITE_PORT (127.0.0.1 by default: put Caddy or a Cloudflare tunnel in front to make it public).
+  siteHost: (process.env.SITE_HOST ?? "127.0.0.1").trim(),
+  sitePort: num("SITE_PORT", 8090),
+  // Up/Down markets shown in the terminal (Polymarket has btc, eth, sol, xrp, doge, bnb at 5 and 15 minutes).
+  siteCoins: list("SITE_COINS", "btc,eth,sol,xrp,doge,bnb").map((c) => c.toLowerCase()),
+  siteWindows: list("SITE_WINDOWS", "5,15").map(Number).filter((m) => m === 5 || m === 15),
 
   // Journal housekeeping: gzip shadow-*.ndjson older than N days (about 10x smaller, nothing is lost);
   // optionally delete compressed logs older than M days (0 = keep forever).
