@@ -1,0 +1,28 @@
+{
+  "study": "USDJPY Tokyo fixing — prospective paper observation v1",
+  "purpose": "Observe the recent calendar hypothesis forward. The original strategy remains rejected for live deployment after its failed older-period test.",
+  "symbol": "USDJPY",
+  "virtualLots": 0.03,
+  "entryUtc": "00:55",
+  "entryWindowMinutes": 10,
+  "holdMinutesFromSignal": 25,
+  "stopPips": 20,
+  "maximumSignalSpreadPips": 1.5,
+  "captureStartUtc": "00:53:30",
+  "captureEndUtc": "01:40:00",
+  "captureEverySeconds": 1,
+  "archiveWatermarkLagSeconds": 2,
+  "maximumObservedPollGapSeconds": 10,
+  "checkpointCandidateSessions": 30,
+  "cohorts": "Japanese gotobi/month-end business dates are candidate sessions; other Japanese business days are controls. All sessions after study start are accounted for, including missed and partial sessions.",
+  "scenarios": [
+    {"name":"higher_fee","label":"Costed paper","commissionRoundTripUsdPerLot":10,"adverseSlippagePipsPerFill":0.1,"latencyMilliseconds":250},
+    {"name":"stress","label":"Stress","commissionRoundTripUsdPerLot":10,"adverseSlippagePipsPerFill":0.5,"latencyMilliseconds":1000},
+    {"name":"severe","label":"Severe","commissionRoundTripUsdPerLot":10,"adverseSlippagePipsPerFill":1,"latencyMilliseconds":2000}
+  ],
+  "fees": "USDJPY commission is unverified. $10 per lot round trip and adverse slippage/latency are explicit assumptions, not observed trade execution costs.",
+  "restartPolicy": "Persist every capture batch and watermark in SQLite. Rebuild simulated positions from frozen rules and saved quotes, retaining their original entry and exit deadline. Mark resumed/backfilled intervals as recovered; keep their estimates visible separately from uninterrupted observation.",
+  "coveragePolicy": "Do not import quotes before this observer started or retrospectively create earlier trades. No-quote/missed windows are unknown, never zero-return trades. API quote history recovered after downtime is labelled recovered, not uninterrupted prospective observation. Open positions with insufficient exit data remain unresolved.",
+  "checkpointPolicy": "30 fully observed candidate sessions is an initial review checkpoint, not proof of profitability or authority to enable live trading. Recording continues after the checkpoint. No martingale, compounding, historical tuning or paper-loss halt.",
+  "runtime": "MT5 and this local observer must remain running with the computer awake and connected. No Windows auto-login, boot task, power-setting change or live-order capability is installed. Dashboard binds to 127.0.0.1 only."
+}

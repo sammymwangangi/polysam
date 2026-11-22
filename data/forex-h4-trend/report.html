@@ -1,0 +1,208 @@
+<!doctype html><html><head><meta charset="utf-8"><title>H4/daily trend research</title><style>body{font:16px system-ui;max-width:1100px;margin:30px auto;padding:15px}td,th{padding:8px;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;background:#f4f6f8;padding:12px}img{width:100%}</style></head><body><p id="broker-cost-correction" style="padding:16px;background:#fff0bd;border:1px solid #c89525"><strong>Cost correction, 16 November 2026:</strong> subsequent account inspection established $5/lot round-trip commission for four observed EURUSD positions; this study assumed $10/lot. Current broker spreads and direction-specific swaps also differ from some modelling assumptions. These are assumption-based scenarios, not final FundedNext account-specific verdicts. Results have not been recalculated. <a href="../forex-broker-review/report.html">Read the measured-cost audit and its limitations.</a></p><h1>H4/daily trend experiment</h1><p><strong>Decision: fails_screen_no_deployment</strong>. Historical simulation, no account connection. Exploratory data already seen in earlier studies; no claim of untouched confirmation. Each individual row is separate; only the portfolio enforces one position across all four pairs.</p><img src="equity.png"><table><tr><th>Run</th><th>Costs</th><th>Trades</th><th>Net</th><th>PF</th><th>Intraday drawdown</th><th>Swap debits</th></tr><tr><td>EURUSD</td><td>base</td><td>39</td><td>$-110.13</td><td>0.49</td><td>$144.09</td><td>$30.80</td></tr><tr><td>EURUSD</td><td>stress</td><td>39</td><td>$-150.32</td><td>0.37</td><td>$175.89</td><td>$60.20</td></tr><tr><td>GBPUSD</td><td>base</td><td>44</td><td>$-80.74</td><td>0.66</td><td>$153.00</td><td>$22.50</td></tr><tr><td>GBPUSD</td><td>stress</td><td>44</td><td>$-124.69</td><td>0.53</td><td>$188.55</td><td>$42.60</td></tr><tr><td>AUDUSD</td><td>base</td><td>30</td><td>$+21.30</td><td>1.12</td><td>$121.44</td><td>$27.60</td></tr><tr><td>AUDUSD</td><td>stress</td><td>31</td><td>$-41.76</td><td>0.80</td><td>$136.66</td><td>$55.20</td></tr><tr><td>NZDUSD</td><td>base</td><td>25</td><td>$+96.66</td><td>2.10</td><td>$67.39</td><td>$24.90</td></tr><tr><td>NZDUSD</td><td>stress</td><td>28</td><td>$+2.27</td><td>1.01</td><td>$88.53</td><td>$47.20</td></tr><tr><td>portfolio</td><td>base</td><td>73</td><td>$-51.62</td><td>0.87</td><td>$150.13</td><td>$55.50</td></tr><tr><td>portfolio</td><td>stress</td><td>75</td><td>$-177.88</td><td>0.63</td><td>$217.52</td><td>$106.00</td></tr></table><p>Curves continue after hypothetical breach. An actual challenge would have ended at its first loss breach. Assumed swaps are scenarios, not measured FundedNext charges. Daily dates are broker server dates.</p><h2>Checks</h2><pre>[
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;sample&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;net positive&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;profit factor&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;drawdown &lt;=250&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;no breach&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;weekly confidence&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;positive 2025&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;positive 2026&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;sample&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;net positive&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;profit factor&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;drawdown &lt;=250&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;no breach&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;weekly confidence&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;positive 2025&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;positive 2026&quot;,
+    &quot;passed&quot;: false
+  }
+]</pre><h2>Frozen rules, costs and limitations</h2><pre>{
+  &quot;version&quot;: &quot;h4-daily-trend-v1&quot;,
+  &quot;executionEnabled&quot;: false,
+  &quot;symbols&quot;: [
+    &quot;EURUSD&quot;,
+    &quot;GBPUSD&quot;,
+    &quot;AUDUSD&quot;,
+    &quot;NZDUSD&quot;
+  ],
+  &quot;period&quot;: [
+    &quot;2025-07-01&quot;,
+    &quot;2026-11-14&quot;
+  ],
+  &quot;evidenceStatus&quot;: &quot;Exploratory: dates and pairs already examined under other strategies. Not an untouched holdout. Freeze before computing this strategy; no parameter search.&quot;,
+  &quot;rules&quot;: {
+    &quot;h4BreakoutBars&quot;: 20,
+    &quot;h4ExitBars&quot;: 10,
+    &quot;dailyEmaBars&quot;: 50,
+    &quot;atrBars&quot;: 14,
+    &quot;initialStopAtr&quot;: 2,
+    &quot;trailingStopAtr&quot;: 3,
+    &quot;minimumStopPips&quot;: 15,
+    &quot;maximumStopPips&quot;: 200,
+    &quot;entryHoursUtc&quot;: [
+      8,
+      12,
+      16
+    ],
+    &quot;fridayLastEntryHourUtc&quot;: 12,
+    &quot;fridayFlatHourUtc&quot;: 20,
+    &quot;target&quot;: &quot;None: ride trend until trailing stop or opposite 10-bar channel close; no averaging, grid or Martingale&quot;,
+    &quot;signal&quot;: &quot;Completed H4 close crosses prior 20 active H4 highs/lows; most recently completed UTC daily close must agree with EMA50; decisions execute at next M1 open. Daily EMA requires 50 active days.&quot;,
+    &quot;trailing&quot;: &quot;At completed H4 bars, long stop may rise to H4 close minus 3 ATR14; short stop may fall to close plus 3 ATR14. Never loosen stop.&quot;
+  },
+  &quot;portfolio&quot;: {
+    &quot;maximumPositions&quot;: 1,
+    &quot;maximumEntriesPerServerDay&quot;: 2,
+    &quot;riskUsd&quot;: 15,
+    &quot;internalDailyLossStopUsd&quot;: 30,
+    &quot;leverage&quot;: 100,
+    &quot;maximumMarginFraction&quot;: 0.2,
+    &quot;tieBreak&quot;: &quot;Strongest breakout distance divided by ATR, then alphabetical symbol&quot;,
+    &quot;account&quot;: {
+      &quot;initialEquityUsd&quot;: 5941.81,
+      &quot;floorUsd&quot;: 5400,
+      &quot;dailyLossUsd&quot;: 300,
+      &quot;targetEquityUsd&quot;: 6480
+    }
+  },
+  &quot;costs&quot;: {
+    &quot;base&quot;: {
+      &quot;spreadPips&quot;: {
+        &quot;EURUSD&quot;: 0.8,
+        &quot;GBPUSD&quot;: 1.0,
+        &quot;AUDUSD&quot;: 1.0,
+        &quot;NZDUSD&quot;: 1.4
+      },
+      &quot;spreadMultiplier&quot;: 1,
+      &quot;slippagePips&quot;: 0.2,
+      &quot;commissionRoundTripPerLotUsd&quot;: 10,
+      &quot;debitPerLotRolloverUsd&quot;: 10
+    },
+    &quot;stress&quot;: {
+      &quot;spreadPips&quot;: {
+        &quot;EURUSD&quot;: 1.6,
+        &quot;GBPUSD&quot;: 2.0,
+        &quot;AUDUSD&quot;: 2.0,
+        &quot;NZDUSD&quot;: 2.8
+      },
+      &quot;spreadMultiplier&quot;: 2,
+      &quot;slippagePips&quot;: 0.5,
+      &quot;commissionRoundTripPerLotUsd&quot;: 10,
+      &quot;debitPerLotRolloverUsd&quot;: 20
+    }
+  },
+  &quot;financing&quot;: &quot;Assumed debit on both sides at each broker-midnight rollover; Wednesday rollover charged 3x. Europe/Athens UTC+2/+3 approximates broker clock. These are conservative scenarios, NOT measured or historical FundedNext swaps. Actual account rates/specifications must be verified. No weekend positions.&quot;,
+  &quot;decision&quot;: {
+    &quot;minimumPortfolioTrades&quot;: 50,
+    &quot;minimumProfitFactor&quot;: 1.1,
+    &quot;maximumIntradayDrawdownUsd&quot;: 250,
+    &quot;requirements&quot;: &quot;Portfolio positive in base and stress, positive in both 2025H2 and 2026 for both cost cases, no account loss breach, 95% four-week block-bootstrap lower bound for mean weekly P&amp;L &gt;0. If passed, only eligible for fresh validation, never automatic deployment.&quot;
+  },
+  &quot;limitations&quot;: [
+    &quot;Historical prices are Dukascopy reference quotes, not FundedNext execution&quot;,
+    &quot;All four pairs share USD exposure; one-position limit prevents stacking but does not create independent macro evidence&quot;,
+    &quot;Weekday-only cached data omits Sunday opening bars; portfolio is flat over the weekend, but indicator paths differ from a complete broker feed&quot;,
+    &quot;H4/daily strategy is not a replication of published 12-month multi-asset time-series momentum research&quot;,
+    &quot;M1 stop/target ordering and fill assumptions are approximate; adverse gaps can exceed $15 planned stop risk&quot;,
+    &quot;Daily loss uses cash balance at broker midnight versus current marked equity, including financing and closing costs&quot;,
+    &quot;Research continues after hypothetical breach to assess strategy, while a challenge would have ended&quot;,
+    &quot;No news filter; no claimed sub-30-second Quick Strike compliance&quot;
+  ],
+  &quot;sources&quot;: [
+    &quot;https://www.dukascopy.com/swiss/english/marketwatch/historical/&quot;,
+    &quot;https://fundednext.com/general-rules/cfds/symbols-and-conditions&quot;,
+    &quot;https://www.aqr.com/insights/research/journal-article/time-series-momentum&quot;
+  ]
+}</pre><h2>Quote provenance</h2><pre>[
+  {
+    &quot;symbol&quot;: &quot;EURUSD&quot;,
+    &quot;rows&quot;: 1078560,
+    &quot;first&quot;: &quot;2024-01-02 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;sha256&quot;: &quot;da538d58675bc0fe82ca58ff958ef5b21925b608e35a3c026e6f752220d11cd7&quot;
+  },
+  {
+    &quot;symbol&quot;: &quot;GBPUSD&quot;,
+    &quot;rows&quot;: 1078560,
+    &quot;first&quot;: &quot;2024-01-02 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;sha256&quot;: &quot;dd138c31b8a205d70a823846476f41f62bee5aea77ae2df590967bd8806fa1f0&quot;
+  },
+  {
+    &quot;symbol&quot;: &quot;AUDUSD&quot;,
+    &quot;rows&quot;: 518400,
+    &quot;first&quot;: &quot;2025-06-30 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;sha256&quot;: &quot;777f5bd0a0ccaf5ee41204681f9693c3c0aacb3f968f37de3edc6b6b82e2718b&quot;
+  },
+  {
+    &quot;symbol&quot;: &quot;NZDUSD&quot;,
+    &quot;rows&quot;: 518400,
+    &quot;first&quot;: &quot;2025-06-30 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;sha256&quot;: &quot;c4f1b92f8175fa86a060c50827793c63ffc58463365e0d9846ca4f52f6760fd6&quot;
+  }
+]</pre><p>Files: <a href="comparison.csv">comparison</a>, <a href="trades.csv">fills</a>, <a href="report.json">complete results and audit</a>, <a href="frozen-plan.json">frozen plan</a>.</p></body></html>

@@ -194,6 +194,7 @@ export interface VolGuardTag {
 }
 
 export interface PaperPosition {
+  settlementEntry?: import("./settlementEntryModel.js").SettlementEntryAssessment;
   id: string;
   market: string;
   conditionId: string;
@@ -441,6 +442,7 @@ export interface TimeSyncHealth {
 }
 
 export interface DashboardSnapshot {
+  settlementEntry?: import("./settlementEntryModel.js").SettlementEntryAssessment;
   version: 9;
   mode: "paper";
   running: boolean;

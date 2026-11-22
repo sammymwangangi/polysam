@@ -1,0 +1,116 @@
+{
+  "checkedAt": "2026-11-16T19:26:09.992067+00:00",
+  "status": "passed",
+  "financialRowsReconciled": 4303,
+  "uniqueHashedSessionFiles": 1120,
+  "quoteRecordsInRequestedSessions": 9652657,
+  "weekendClockChecks": 26,
+  "independentlyRebuiltCombinedTickDrawdownUsd": 229.78657964259128,
+  "scenarios": [
+    {
+      "analysis": "original_higher_fee",
+      "trades": 181,
+      "netUsd": 113.38139228282627
+    },
+    {
+      "analysis": "original_stress",
+      "trades": 180,
+      "netUsd": 87.57493267516269
+    },
+    {
+      "analysis": "original_severe",
+      "trades": 180,
+      "netUsd": 43.51428734858491
+    },
+    {
+      "analysis": "older_higher_fee",
+      "trades": 258,
+      "netUsd": -203.9157899805065
+    },
+    {
+      "analysis": "combined_higher_fee",
+      "trades": 439,
+      "netUsd": -90.5343976976802
+    },
+    {
+      "analysis": "older_stress",
+      "trades": 257,
+      "netUsd": -259.2577089527294
+    },
+    {
+      "analysis": "combined_stress",
+      "trades": 437,
+      "netUsd": -171.68277627756683
+    },
+    {
+      "analysis": "older_severe",
+      "trades": 257,
+      "netUsd": -329.510896302264
+    },
+    {
+      "analysis": "combined_severe",
+      "trades": 437,
+      "netUsd": -285.9966089536788
+    },
+    {
+      "analysis": "timing_-60",
+      "trades": 168,
+      "netUsd": -72.47965944049376
+    },
+    {
+      "analysis": "timing_-5",
+      "trades": 176,
+      "netUsd": 60.41634555311982
+    },
+    {
+      "analysis": "timing_-1",
+      "trades": 181,
+      "netUsd": 105.44637099766578
+    },
+    {
+      "analysis": "timing_0",
+      "trades": 181,
+      "netUsd": 113.38139228282627
+    },
+    {
+      "analysis": "timing_1",
+      "trades": 180,
+      "netUsd": 42.313296475153024
+    },
+    {
+      "analysis": "timing_5",
+      "trades": 180,
+      "netUsd": 7.416629882527564
+    },
+    {
+      "analysis": "timing_60",
+      "trades": 181,
+      "netUsd": -22.75185146067681
+    },
+    {
+      "analysis": "nonpayment_control",
+      "trades": 430,
+      "netUsd": -250.88147807349702
+    }
+  ],
+  "terminalSafety": {
+    "checkedAt": "2026-11-16T19:26:09.992034+00:00",
+    "connected": true,
+    "algoTradingEnabled": false,
+    "openPositions": 0,
+    "pendingOrders": 0
+  },
+  "sourceSha256": {
+    "forex-tokyo-deep-plan.json": "d610268bbfe971f5791b6deb0eeac783fb8882a92b80575125196e7785b79fda",
+    "forex-tokyo-deep-data.py": "ca9492b58b6dd0846de6f776258ba35a3ad2e1b9db164e039eba38952e276001",
+    "forex-tokyo-execution.py": "66544e239cdf96c5a8908e10e3a09a8c45e2d92c7de73bc1db75a7d0725ff3f3",
+    "forex-tokyo-deep.py": "cf258d405e9495203ea4cd2563956958ff6aa88ad082e5cd7f0c056f4d624990",
+    "forex-tokyo-clock-audit.py": "84addc58c01381732d8d180baaba3f97dbde9d18a705fde1f00e81863f6b4dd8",
+    "forex-tokyo-deep-audit.py": "5368a96e60df48021ece8d82694cbe0ad4777c5cf8a460e065f69b15d1fa5d81"
+  },
+  "reportSha256": "4169e8bfdd808252e358d5d696ef8a726192a73f5a4f5530356ea2bae2fb7aeb",
+  "tradesCsvSha256": "c04c31dcc52ff174a398416d0ced20ff95f33a74e87ddad04dadae326aa133fc",
+  "ordersPlaced": false,
+  "sammyModified": false,
+  "limits": "Arithmetic, causality and data-integrity reconciliation does not independently establish archived quote provenance, real fills, historical commission or future profitability."
+}

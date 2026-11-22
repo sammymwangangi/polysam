@@ -2,6 +2,7 @@ MM_LABEL=v2 (4 changes)
 MM_ASSETS=eth,btc
 MM_PORT=8494
 MM_PAPER_BANKROLL_USD=10000
+MM_DAILY_LOSS_LIMIT_USD=1000
 REAL_ACCOUNT_MODE=off
 # Change 1: close the leftover at the ask instead of holding it (20+ shares after 10s; any 5+ in the last 30s).
 MM_HEDGE_ENABLED=true

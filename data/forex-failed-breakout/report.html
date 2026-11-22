@@ -1,0 +1,182 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Failed breakout research</title><style>body{font:16px system-ui;max-width:1100px;margin:30px auto;padding:15px}td,th{padding:8px;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;background:#f4f6f8;padding:12px}img{width:100%}</style></head><body><p id="broker-cost-correction" style="padding:16px;background:#fff0bd;border:1px solid #c89525"><strong>Cost correction, 16 November 2026:</strong> subsequent account inspection established $5/lot round-trip commission for four observed EURUSD positions; this study assumed $10/lot. Current broker spreads and direction-specific swaps also differ from some modelling assumptions. These are assumption-based scenarios, not final FundedNext account-specific verdicts. Results have not been recalculated. <a href="../forex-broker-review/report.html">Read the measured-cost audit and its limitations.</a></p><h1>Failed-breakout reversal experiment</h1><p><strong>fails_screen_no_deployment</strong>. Historical simulation, July 2025 through 13 November 2026. Previously viewed data: exploratory evidence only. No orders or account connection.</p><img src="equity.png"><table><tr><th>Run</th><th>Costs</th><th>Trades</th><th>Net</th><th>PF</th><th>Intraday drawdown</th></tr><tr><td>EURUSD</td><td>base</td><td>170</td><td>$-544.81</td><td>0.66</td><td>$755.00</td></tr><tr><td>EURUSD</td><td>stress</td><td>66</td><td>$-197.86</td><td>0.66</td><td>$289.51</td></tr><tr><td>GBPUSD</td><td>base</td><td>312</td><td>$-1198.33</td><td>0.62</td><td>$1273.54</td></tr><tr><td>GBPUSD</td><td>stress</td><td>75</td><td>$-219.53</td><td>0.66</td><td>$230.03</td></tr><tr><td>AUDUSD</td><td>base</td><td>131</td><td>$-473.56</td><td>0.60</td><td>$490.82</td></tr><tr><td>AUDUSD</td><td>stress</td><td>7</td><td>$+10.21</td><td>1.22</td><td>$48.15</td></tr><tr><td>NZDUSD</td><td>base</td><td>22</td><td>$+27.37</td><td>1.19</td><td>$91.16</td></tr><tr><td>NZDUSD</td><td>stress</td><td>1</td><td>$-14.22</td><td>0.00</td><td>$16.88</td></tr><tr><td>portfolio</td><td>base</td><td>419</td><td>$-1332.21</td><td>0.67</td><td>$1418.87</td></tr><tr><td>portfolio</td><td>stress</td><td>128</td><td>$-292.71</td><td>0.73</td><td>$331.29</td></tr></table><p>Each individual-pair run is separate. The portfolio allows one position total and two daily entries. Research continues after hypothetical breaches; an actual challenge would end at its first breach. Daily curve is realized end-of-session cash; intraday marked drawdown is reported separately.</p><h2>Decision checks</h2><pre>[
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;sample&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;net positive&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;profit factor&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;drawdown&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;no breach&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;weekly confidence&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;positive 2025&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;check&quot;: &quot;positive 2026&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;sample&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;net positive&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;profit factor&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;drawdown&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;no breach&quot;,
+    &quot;passed&quot;: true
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;weekly confidence&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;positive 2025&quot;,
+    &quot;passed&quot;: false
+  },
+  {
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;check&quot;: &quot;positive 2026&quot;,
+    &quot;passed&quot;: false
+  }
+]</pre><h2>Frozen plan</h2><pre>{
+  &quot;version&quot;: &quot;failed-breakout-reversal-v1&quot;,
+  &quot;executionEnabled&quot;: false,
+  &quot;symbols&quot;: [
+    &quot;EURUSD&quot;,
+    &quot;GBPUSD&quot;,
+    &quot;AUDUSD&quot;,
+    &quot;NZDUSD&quot;
+  ],
+  &quot;period&quot;: [
+    &quot;2025-07-01&quot;,
+    &quot;2026-11-14&quot;
+  ],
+  &quot;evidence&quot;: &quot;Exploratory: these dates and symbols were previously viewed under other strategies. No untouched holdout or verified future edge claimed.&quot;,
+  &quot;signal&quot;: {
+    &quot;rangeStartUtcMinute&quot;: 0,
+    &quot;rangeEndUtcMinute&quot;: 360,
+    &quot;entryStartUtcMinute&quot;: 360,
+    &quot;entryEndUtcMinute&quot;: 600,
+    &quot;minimumRangePips&quot;: 15,
+    &quot;maximumRangePips&quot;: 100,
+    &quot;minimumSweepPips&quot;: 1,
+    &quot;stopBufferPips&quot;: 1,
+    &quot;minimumStopPips&quot;: 5,
+    &quot;maximumStopPips&quot;: 30,
+    &quot;minimumNetRewardToRisk&quot;: 1,
+    &quot;rule&quot;: &quot;Establish 00:00-06:00 UTC high/low from complete active M5 candles. A completed 06:00-10:00 M5 candle sweeps at least 1 pip beyond a boundary, then closes strictly inside the established range with candle body pointing inward. Reject bars sweeping both boundaries. Enter next M1 open; stop 1 pip beyond sweep extreme; target opposite range boundary, frozen. No grid, averaging down or Martingale.&quot;
+  },
+  &quot;execution&quot;: {
+    &quot;riskBudgetUsdPerTrade&quot;: 15,
+    &quot;maxOpenPositionsPortfolio&quot;: 1,
+    &quot;maxEntriesPerUtcDayPortfolio&quot;: 2,
+    &quot;internalDailyLossStopUsd&quot;: 30,
+    &quot;maximumHoldMinutes&quot;: 120,
+    &quot;forceFlatUtcMinute&quot;: 720,
+    &quot;entry&quot;: &quot;Next M1 open after completed M5 reversal, between 06:00 and 10:00 UTC; flat at 12:00 UTC&quot;,
+    &quot;exit&quot;: &quot;Bid for long, ask for short. Stop first if both barriers occur within one M1 candle; gap stops filled at adverse open, target gaps capped at target. Time exits use current executable quote with slippage. Never wait for an artificial minimum hold to avoid Quick Strike.&quot;,
+    &quot;tieBreak&quot;: &quot;If flat and multiple symbols signal at the same minute, highest net reward/risk wins, then alphabetical symbol. No entries on a minute where a position was already open at its start.&quot;,
+    &quot;lotStep&quot;: 0.01,
+    &quot;contractUnits&quot;: 100000,
+    &quot;referenceLeverage&quot;: 100,
+    &quot;maximumMarginFraction&quot;: 0.2,
+    &quot;costs&quot;: {
+      &quot;base&quot;: {
+        &quot;spreadFloorPips&quot;: {
+          &quot;EURUSD&quot;: 0.8,
+          &quot;GBPUSD&quot;: 1.0,
+          &quot;AUDUSD&quot;: 1.0,
+          &quot;NZDUSD&quot;: 1.4
+        },
+        &quot;observedSpreadMultiplier&quot;: 1,
+        &quot;slippagePips&quot;: 0.2,
+        &quot;roundTripCommissionPerLotUsd&quot;: 10
+      },
+      &quot;stress&quot;: {
+        &quot;spreadFloorPips&quot;: {
+          &quot;EURUSD&quot;: 1.6,
+          &quot;GBPUSD&quot;: 2.0,
+          &quot;AUDUSD&quot;: 2.0,
+          &quot;NZDUSD&quot;: 2.8
+        },
+        &quot;observedSpreadMultiplier&quot;: 2,
+        &quot;slippagePips&quot;: 0.5,
+        &quot;roundTripCommissionPerLotUsd&quot;: 10
+      }
+    },
+    &quot;costSource&quot;: &quot;https://fundednext.com/general-rules/cfds/symbols-and-conditions&quot;,
+    &quot;costLimit&quot;: &quot;Spread floors and slippage are explicit research assumptions, not measured FundedNext fills. General rules publish $5 per side, hence $10 round trip; confirm the specific account&#x27;s deal charges and symbol specifications before deployment.&quot;,
+    &quot;noGridOrAveragingDown&quot;: true,
+    &quot;noMartingale&quot;: true,
+    &quot;noOvernightPositions&quot;: true,
+    &quot;newsFilter&quot;: &quot;None; includes economic-release days&quot;
+  },
+  &quot;accountReplay&quot;: {
+    &quot;initialEquityUsd&quot;: 5941.81,
+    &quot;staticLossFloorUsd&quot;: 5400,
+    &quot;dailyLossAllowanceUsd&quot;: 300,
+    &quot;phaseOneTargetEquityUsd&quot;: 6480,
+    &quot;note&quot;: &quot;Historical replay from screenshot equity, not current account access or a forecast. Positions are flat before broker midnight, so UTC session-day loss accounting has the same daily opening balance for this schedule.&quot;
+  },
+  &quot;decision&quot;: {
+    &quot;minimumPortfolioTrades&quot;: 100,
+    &quot;minimumProfitFactor&quot;: 1.1,
+    &quot;maximumIntradayDrawdownUsd&quot;: 250,
+    &quot;requirements&quot;: &quot;Portfolio net positive in base and stress; both calendar years positive; no challenge breach; 95% four-week block-bootstrap lower bound &gt;0. Passing only permits fresh validation.&quot;
+  },
+  &quot;limitations&quot;: [
+    &quot;No tick ordering or proof of sub-30-second Quick Strike compliance&quot;,
+    &quot;No broker-specific rejects, stop-distance, fill latency, swap or symbol specification verification; no rollover is intentionally held&quot;,
+    &quot;Mid highs/lows are averages of separate bid/ask candle extremes, not simultaneous tick midpoints&quot;,
+    &quot;Two confirmation pairs share USD exposure and the same dates; confirmation is not proof of independence or future returns&quot;,
+    &quot;Conservative M1 worst-case equity ordering can overstate drawdown; minute data can still miss executable-price dynamics&quot;,
+    &quot;No economic-calendar filter or claims to copy proprietary EA code&quot;,
+    &quot;Four USD pairs are correlated; portfolio permits only one position total and two entries per UTC day&quot;,
+    &quot;Parameter choices are hypotheses. No optimization on this exploratory period. Future research needs fresh reserved data.&quot;
+  ],
+  &quot;sources&quot;: [
+    &quot;https://fundednext.com/general-rules/cfds/symbols-and-conditions&quot;,
+    &quot;https://www.dukascopy.com/swiss/english/marketwatch/historical/&quot;
+  ]
+}</pre><h2>Execution audit</h2><p>1331 simulated fills reconciled to cash, reference quotes, risk and position limits.</p><p>Files: <a href="report.json">complete results and rejection counts</a>, <a href="comparison.csv">comparison</a>, <a href="trades.csv">fills</a>, <a href="frozen-plan.json">frozen plan</a>.</p></body></html>

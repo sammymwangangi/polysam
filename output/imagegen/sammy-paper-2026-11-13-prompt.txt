@@ -1,0 +1,17 @@
+Use case: ads-marketing.
+Asset type: finished vertical TikTok performance poster, 9:16 portrait, ideally 1080x1920 or higher matching aspect ratio.
+Create a sophisticated SAMMY ETH 5M trading-bot daily PAPER performance poster. This is a clearly disclosed simulated-results poster, with a strong editorial financial-terminal design: deep charcoal-black background, restrained amber-gold SAMMY branding, luminous mint-green positive profit, white and cool grey typography, subtle fine grid and architectural hairline dividers. Crisp exceptional typography, generous whitespace, confident hierarchy. No phone/browser frame, photographs, money piles, people or stock icons. A beautiful polished visual suitable to post as a single full-screen TikTok image.
+Keep all content in a generous central safe area, leaving approximately 12% blank space above and 16% below and 10% side margins for TikTok overlays. Make the giant profit figure the focal point, with a restrained thin mint glow, not gaudy. Surround with elegantly aligned metric tiles, fine strokes, and very subtle abstract geometry. No fabricated equity or price chart.
+Render these exact texts, spelled perfectly and legibly:
+Top branding: "SAMMY"
+Subheading: "ETH 5M · POLYMARKET"
+Date: "FRIDAY 13 NOV 2026"
+Prominent high-contrast outlined badge near the heading: "PAPER TRADING · SIMULATED"
+Huge central profit: "+$482.51"
+Directly underneath: "NET PAPER PROFIT"
+Main score tiles: "61 WINS" and "2 LOSSES"
+Secondary metrics: "96.8% WIN RATE" and "63 CLOSED TRADES"
+Small but clear sizing line: "$150 simulated stake per trade"
+Clear disclosure above the bottom safe-area margin: "Simulated results. No live trades were placed."
+Risk footer, readable, not microscopic: "Trading involves risk. Past results do not guarantee future returns."
+Do not add slogans or any other claims. Do not describe the results as live, funded, verified live, cash withdrawn, guaranteed, income or ROI. Do not imply that $150 was the account balance. Both the PAPER badge and disclosure must be plainly visible; they are essential. All USD amounts and metrics above are exact ledger-verified numbers. Deliver one complete aesthetically refined poster.

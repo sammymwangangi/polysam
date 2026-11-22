@@ -12,8 +12,30 @@ data/live-pilot-state.json
 data/market-watch.json
 # Paper lab run folders (settings copies, data, logs): npm run lab
 lab/run/
+lab/archive/
+lab/mm-supervisor.*.log
+lab/mm-supervisor.pid
+lab/sammy-research.*.log
+lab/sammy-research.pid
+lab/sammy-settlement.*.log
+lab/sammy-settlement.pid
 # Public channel runtime state and saved result images (npm run channel -- --cards)
 data/public-channel-state.json
 data/cards/
 # Website snapshots written by the bot (npm run site serves them)
 data/site/
+
+# Isolated forex research dependencies and downloaded public price files
+.venv-forex/
+data/forex-research/cache/
+data/forex-research/*.parquet
+data/forex-range-reversion/cache/
+data/forex-broker-review/ticks/
+data/forex-tokyo-fix/ticks/
+data/forex-tokyo-deep/ticks/
+data/forex-tokyo-forward/
+
+# Local Python bytecode and research report dependencies
+__pycache__/
+*.py[cod]
+data/jjavi-study/vendor/

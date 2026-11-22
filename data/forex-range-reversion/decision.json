@@ -1,0 +1,144 @@
+{
+  "status": "not_eligible_for_broker_demo_promotion",
+  "checks": [
+    {
+      "check": "base: portfolio trade count",
+      "passed": false,
+      "observed": 4
+    },
+    {
+      "check": "base: portfolio net positive",
+      "passed": true,
+      "observed": 24.555833333329247
+    },
+    {
+      "check": "base: weekly block confidence lower bound positive",
+      "passed": false,
+      "observed": [
+        -0.1508750000000162,
+        0.8381597222221444
+      ]
+    },
+    {
+      "check": "base: intraday drawdown within $250",
+      "passed": true,
+      "observed": 17.780000000005202
+    },
+    {
+      "check": "base: no challenge loss breach",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "base: positive confirmation 2025",
+      "passed": true,
+      "observed": 14.75999999999749
+    },
+    {
+      "check": "base: positive confirmation 2026",
+      "passed": true,
+      "observed": 9.795833333331757
+    },
+    {
+      "check": "base: AUDUSD trade count",
+      "passed": false,
+      "observed": 4
+    },
+    {
+      "check": "base: AUDUSD net positive",
+      "passed": true,
+      "observed": 24.555833333329247
+    },
+    {
+      "check": "base: NZDUSD trade count",
+      "passed": false,
+      "observed": 0
+    },
+    {
+      "check": "base: NZDUSD net positive",
+      "passed": false,
+      "observed": 0.0
+    },
+    {
+      "check": "stress: portfolio trade count",
+      "passed": false,
+      "observed": 0
+    },
+    {
+      "check": "stress: portfolio net positive",
+      "passed": false,
+      "observed": 0.0
+    },
+    {
+      "check": "stress: weekly block confidence lower bound positive",
+      "passed": false,
+      "observed": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "check": "stress: intraday drawdown within $250",
+      "passed": true,
+      "observed": 0.0
+    },
+    {
+      "check": "stress: no challenge loss breach",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "stress: positive confirmation 2025",
+      "passed": false,
+      "observed": 0.0
+    },
+    {
+      "check": "stress: positive confirmation 2026",
+      "passed": false,
+      "observed": 0.0
+    },
+    {
+      "check": "stress: AUDUSD trade count",
+      "passed": false,
+      "observed": 0
+    },
+    {
+      "check": "stress: AUDUSD net positive",
+      "passed": false,
+      "observed": 0.0
+    },
+    {
+      "check": "stress: NZDUSD trade count",
+      "passed": false,
+      "observed": 0
+    },
+    {
+      "check": "stress: NZDUSD net positive",
+      "passed": false,
+      "observed": 0.0
+    },
+    {
+      "check": "base: portfolio profit factor at least 1.10",
+      "passed": true,
+      "observed": 5.54737654320866
+    }
+  ],
+  "failedChecks": [
+    "base: portfolio trade count",
+    "base: weekly block confidence lower bound positive",
+    "base: AUDUSD trade count",
+    "base: NZDUSD trade count",
+    "base: NZDUSD net positive",
+    "stress: portfolio trade count",
+    "stress: portfolio net positive",
+    "stress: weekly block confidence lower bound positive",
+    "stress: positive confirmation 2025",
+    "stress: positive confirmation 2026",
+    "stress: AUDUSD trade count",
+    "stress: AUDUSD net positive",
+    "stress: NZDUSD trade count",
+    "stress: NZDUSD net positive"
+  ],
+  "executionEnabled": false,
+  "note": "One frozen version, with no search over parameters. Do not interpret failure as a test of every range-reversion strategy. Do not retune against this now-viewed confirmation period."
+}

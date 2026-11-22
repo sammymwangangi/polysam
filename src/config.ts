@@ -70,6 +70,7 @@ function hourWindow(name: string, fallback: string): { startHour: number; endHou
 
 export const config = {
   mode: process.env.MODE ?? "paper",
+  settlementResearchModel: process.env.SETTLEMENT_RESEARCH_MODEL ?? "",
   realAccountMode: (process.env.REAL_ACCOUNT_MODE ?? "off").toLowerCase(),
   /** Paper-only pause (dashboard PAUSE PAPER): no new paper trades, live keeps trading on the same signals. Saved to .env. */
   paperPaused: bool("PAPER_PAUSED", false),
@@ -141,6 +142,8 @@ export const config = {
 
   entryMinPrice: num("SAMMY_ENTRY_MIN_PRICE", 0.85),
   entryMaxPrice: num("SAMMY_ENTRY_MAX_PRICE", 0.95),
+  // Opt-in paper-only research. Zero leaves the existing SAMMY strategy unchanged.
+  researchMinEffectiveEntryPrice: num("RESEARCH_MIN_EFFECTIVE_ENTRY_PRICE", 0),
   maxSecondsRemaining: num("SAMMY_MAX_SECONDS_REMAINING", 110),
   minSecondsRemaining: num("SAMMY_MIN_SECONDS_REMAINING", 12),
   confirmTicks: Math.max(1, Math.round(num("SAMMY_CONFIRM_TICKS", 2))),
@@ -341,6 +344,9 @@ export const config = {
 
 if (config.mode !== "paper") throw new Error("MODE remains paper: SAMMY keeps a parallel paper ledger even when REAL_ACCOUNT_MODE=live.");
 if (!["off", "readonly", "shadow", "live"].includes(config.realAccountMode)) throw new Error("REAL_ACCOUNT_MODE must be off, readonly, shadow, or live");
+if (config.settlementResearchModel && (config.realAccountMode !== "off" || config.asset !== "ETH" || config.windowSeconds !== 300 || !config.holdToSettlement || config.researchMinEffectiveEntryPrice !== 0)) {
+  throw new Error("Settlement research requires paper-only ETH 5m, hold to settlement, and no separate price-floor filter");
+}
 if (config.realAccountMode === "live" && !config.liveTradingEnabled) {
   throw new Error("REAL_ACCOUNT_MODE=live requires LIVE_TRADING_ENABLED=true. Runtime still starts DISARMED and requires operator arming in the dashboard.");
 }
@@ -353,6 +359,8 @@ if (config.realAccountMode !== "off" && !/^0x[a-fA-F0-9]{40}$/.test(config.polym
 if (config.entryMinPrice <= 0 || config.entryMaxPrice >= 1 || config.entryMinPrice >= config.entryMaxPrice) {
   throw new Error("Invalid Sammy entry price band");
 }
+if (config.researchMinEffectiveEntryPrice < 0 || config.researchMinEffectiveEntryPrice >= 1) throw new Error("Invalid RESEARCH_MIN_EFFECTIVE_ENTRY_PRICE");
+if (config.researchMinEffectiveEntryPrice > 0 && config.realAccountMode !== "off") throw new Error("Research entry floor is paper-only: REAL_ACCOUNT_MODE must be off");
 
 if (!["ETH", "BTC", "SOL", "XRP"].includes(config.asset)) throw new Error("ASSET must be ETH, BTC, SOL or XRP");
 if (![300, 900].includes(config.windowSeconds)) throw new Error("WINDOW_SECONDS must be 300 (5m) or 900 (15m)");

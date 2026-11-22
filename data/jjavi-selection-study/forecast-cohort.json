@@ -1,0 +1,314 @@
+[
+  {
+    "event_key": "daily high|London|2026-06-01",
+    "city": "London",
+    "date": "2026-06-01",
+    "event_id": "540071",
+    "event_slug": "highest-temperature-in-london-on-june-1-2026",
+    "first_meaningful_cluster_at": 1780250427,
+    "first_meaningful_cluster_cash": 11.132646999999999,
+    "first_cluster_tokens": [
+      "59497040111225484127517260790508650460439515560912046718168981972103399090911"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|London|2026-06-17",
+    "city": "London",
+    "date": "2026-06-17",
+    "event_id": "596343",
+    "event_slug": "highest-temperature-in-london-on-june-17-2026",
+    "first_meaningful_cluster_at": 1781658622,
+    "first_meaningful_cluster_cash": 12.35,
+    "first_cluster_tokens": [
+      "91141724606469263772116268918233426038743725353184347839622405552857397516313",
+      "50114777450094243943323718999813738962459475242167831903851478408223789000106"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|London|2026-07-01",
+    "city": "London",
+    "date": "2026-07-01",
+    "event_id": "646482",
+    "event_slug": "highest-temperature-in-london-on-july-1-2026",
+    "first_meaningful_cluster_at": 1782846251,
+    "first_meaningful_cluster_cash": 363.44409900000005,
+    "first_cluster_tokens": [
+      "53600987334351912275360792442663377051440184739730246673086738168939235451972",
+      "1876487156461390087614084468096446077368777732032702724705236471940580403855"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|London|2026-07-16",
+    "city": "London",
+    "date": "2026-07-16",
+    "event_id": "701547",
+    "event_slug": "highest-temperature-in-london-on-july-16-2026",
+    "first_meaningful_cluster_at": 1784125360,
+    "first_meaningful_cluster_cash": 207.791669,
+    "first_cluster_tokens": [
+      "21392349861821607577966510028052759662946857510808127158072199062675118645957"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|London|2026-08-01",
+    "city": "London",
+    "date": "2026-08-01",
+    "event_id": "771068",
+    "event_slug": "highest-temperature-in-london-on-august-1-2026",
+    "first_meaningful_cluster_at": 1785536930,
+    "first_meaningful_cluster_cash": 88.12426,
+    "first_cluster_tokens": [
+      "3879261295476422555125463943329968000524890142303321919690291108754964310753"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|London|2026-08-11",
+    "city": "London",
+    "date": "2026-08-11",
+    "event_id": "819137",
+    "event_slug": "highest-temperature-in-london-on-august-11-2026",
+    "first_meaningful_cluster_at": 1786316209,
+    "first_meaningful_cluster_cash": 197.012226,
+    "first_cluster_tokens": [
+      "32757646869726090962528616594949579700642961578189186050146177774007035199303",
+      "7437407582407982993556238989294712567031894344427510100945004012141884215012"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Munich|2026-06-02",
+    "city": "Munich",
+    "date": "2026-06-02",
+    "event_id": "543479",
+    "event_slug": "highest-temperature-in-munich-on-june-2-2026",
+    "first_meaningful_cluster_at": 1780265925,
+    "first_meaningful_cluster_cash": 14.443306,
+    "first_cluster_tokens": [
+      "8042635782601299895181927611004139473572182582183427636869794340991749042561",
+      "104952266691530712219667030871752959225997598051122788876156515809101418709528",
+      "465370609270205432582479266287263851755055850491456420567626268843846981184"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Munich|2026-06-17",
+    "city": "Munich",
+    "date": "2026-06-17",
+    "event_id": "596348",
+    "event_slug": "highest-temperature-in-munich-on-june-17-2026",
+    "first_meaningful_cluster_at": 1781657003,
+    "first_meaningful_cluster_cash": 43.21197,
+    "first_cluster_tokens": [
+      "99019810494284075717509209548696317881101504861133349314112499518693124246677",
+      "33159316511103199262209646332416640702615408253591991606330326190209528745301"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Munich|2026-07-01",
+    "city": "Munich",
+    "date": "2026-07-01",
+    "event_id": "646487",
+    "event_slug": "highest-temperature-in-munich-on-july-1-2026",
+    "first_meaningful_cluster_at": 1782867437,
+    "first_meaningful_cluster_cash": 608.706538,
+    "first_cluster_tokens": [
+      "7799899357488301097173120417596737182842278760437561945593420102875379736977",
+      "62979186546812900116694990993070069177393100687264064473467019323537386701267"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Munich|2026-07-19",
+    "city": "Munich",
+    "date": "2026-07-19",
+    "event_id": "712621",
+    "event_slug": "highest-temperature-in-munich-on-july-19-2026",
+    "first_meaningful_cluster_at": 1784420269,
+    "first_meaningful_cluster_cash": 58.27782,
+    "first_cluster_tokens": [
+      "31858608595264727770576515308418841003312300049777600713521325815086348717687"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Munich|2026-08-01",
+    "city": "Munich",
+    "date": "2026-08-01",
+    "event_id": "771081",
+    "event_slug": "highest-temperature-in-munich-on-august-1-2026",
+    "first_meaningful_cluster_at": 1785514358,
+    "first_meaningful_cluster_cash": 103.973329,
+    "first_cluster_tokens": [
+      "6368874017592018847072513085674822297013900678101920974550488924216482102567"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Munich|2026-08-10",
+    "city": "Munich",
+    "date": "2026-08-10",
+    "event_id": "814307",
+    "event_slug": "highest-temperature-in-munich-on-august-10-2026",
+    "first_meaningful_cluster_at": 1786310926,
+    "first_meaningful_cluster_cash": 44.10099,
+    "first_cluster_tokens": [
+      "95927231936637419135376011409153086577455940473706598510924335319892771658907"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Paris|2026-06-01",
+    "city": "Paris",
+    "date": "2026-06-01",
+    "event_id": "540072",
+    "event_slug": "highest-temperature-in-paris-on-june-1-2026",
+    "first_meaningful_cluster_at": 1780322278,
+    "first_meaningful_cluster_cash": 22.29458,
+    "first_cluster_tokens": [
+      "76773743979125522008198708363664848092567825616618330032281982021494111853162"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Paris|2026-06-18",
+    "city": "Paris",
+    "date": "2026-06-18",
+    "event_id": "599983",
+    "event_slug": "highest-temperature-in-paris-on-june-18-2026",
+    "first_meaningful_cluster_at": 1781788525,
+    "first_meaningful_cluster_cash": 30.004673,
+    "first_cluster_tokens": [
+      "48491730576806600903789491728745146742839706655700498447359093231706178413053"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Paris|2026-07-01",
+    "city": "Paris",
+    "date": "2026-07-01",
+    "event_id": "646483",
+    "event_slug": "highest-temperature-in-paris-on-july-1-2026",
+    "first_meaningful_cluster_at": 1782860734,
+    "first_meaningful_cluster_cash": 225.331579,
+    "first_cluster_tokens": [
+      "105223410529973636462546117063553975459144571182603360928664151778611223472947",
+      "19890494975475930787079440693579769121042139889402161016238356244127173663148",
+      "90922979704707003598530685335677031970991753679743752720953912468462625669861",
+      "61021411711052442333399466240640871957191982967254259233124622762380922845143"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Paris|2026-07-17",
+    "city": "Paris",
+    "date": "2026-07-17",
+    "event_id": "705198",
+    "event_slug": "highest-temperature-in-paris-on-july-17-2026",
+    "first_meaningful_cluster_at": 1784218238,
+    "first_meaningful_cluster_cash": 261.86825,
+    "first_cluster_tokens": [
+      "114480374231055365729982370679513021151256200999548488270344605538968615032022"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Paris|2026-08-01",
+    "city": "Paris",
+    "date": "2026-08-01",
+    "event_id": "771077",
+    "event_slug": "highest-temperature-in-paris-on-august-1-2026",
+    "first_meaningful_cluster_at": 1785542855,
+    "first_meaningful_cluster_cash": 55.101969,
+    "first_cluster_tokens": [
+      "9050720185957489840509952429544996209007471642610502736248677637522274136152"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|Paris|2026-08-10",
+    "city": "Paris",
+    "date": "2026-08-10",
+    "event_id": "814304",
+    "event_slug": "highest-temperature-in-paris-on-august-10-2026",
+    "first_meaningful_cluster_at": 1786344990,
+    "first_meaningful_cluster_cash": 132.94364,
+    "first_cluster_tokens": [
+      "33562091920028891432220136061577758412542317198192059527766527133088408292344"
+    ],
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+  },
+  {
+    "event_key": "daily high|London|2026-06-23",
+    "city": "London",
+    "date": "2026-06-23",
+    "event_id": "617557",
+    "event_slug": "highest-temperature-in-london-on-june-23-2026",
+    "first_meaningful_cluster_at": 1782061247,
+    "first_meaningful_cluster_cash": 18.804,
+    "first_cluster_tokens": [
+      "80917936840074550831742163978351836133515190833673648387011154453574030845745",
+      "106212798612841185827586949871610678257212929145257532795694568505091692920823"
+    ],
+    "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+  },
+  {
+    "event_key": "daily high|Munich|2026-08-06",
+    "city": "Munich",
+    "date": "2026-08-06",
+    "event_id": "794521",
+    "event_slug": "highest-temperature-in-munich-on-august-6-2026",
+    "first_meaningful_cluster_at": 1785889239,
+    "first_meaningful_cluster_cash": 125.744349,
+    "first_cluster_tokens": [
+      "69222633636300263837122875338568407631293874538091797104463646064294588993443",
+      "43447157130281828387761650320534397625617794724267365224384168735557962224186"
+    ],
+    "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+  },
+  {
+    "event_key": "daily high|London|2026-08-13",
+    "city": "London",
+    "date": "2026-08-13",
+    "event_id": "831658",
+    "event_slug": "highest-temperature-in-london-on-august-13-2026",
+    "first_meaningful_cluster_at": 1786553881,
+    "first_meaningful_cluster_cash": 1053.22186,
+    "first_cluster_tokens": [
+      "8620642113559895709163847628273413079422176663718071883058620723503334081607",
+      "2682034404499742617138480044828057751011349540086074682497927334570030876432"
+    ],
+    "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+  },
+  {
+    "event_key": "daily high|Paris|2026-08-18",
+    "city": "Paris",
+    "date": "2026-08-18",
+    "event_id": "857500",
+    "event_slug": "highest-temperature-in-paris-on-august-18-2026",
+    "first_meaningful_cluster_at": 1786921606,
+    "first_meaningful_cluster_cash": 340.818899,
+    "first_cluster_tokens": [
+      "2770548510544423228999406853051486660259733726956082501947944885151400640183"
+    ],
+    "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+  },
+  {
+    "event_key": "daily high|Milan|2026-08-14",
+    "city": "Milan",
+    "date": "2026-08-14",
+    "event_id": "837164",
+    "event_slug": "highest-temperature-in-milan-on-august-14-2026",
+    "first_meaningful_cluster_at": 1786574769,
+    "first_meaningful_cluster_cash": 2068.884889,
+    "first_cluster_tokens": [
+      "15228725629263934717479788436942687039339593902683620496215464813648268741120"
+    ],
+    "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+  }
+]

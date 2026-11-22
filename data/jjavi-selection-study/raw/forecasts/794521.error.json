@@ -1,0 +1,6 @@
+{
+  "url": "https://single-runs-api.open-meteo.com/v1/forecast?latitude=48.348&longitude=11.813&elevation=445&run=2026-08-04T12%3A00&hourly=temperature_2m&models=ecmwf_ifs%2Cgfs_global&forecast_days=5&timezone=GMT&timeformat=unixtime",
+  "status": 429,
+  "error": "{\"reason\":\"Too many concurrent requests\",\"error\":true}",
+  "at": "2026-11-11T18:58:02.034412+00:00"
+}

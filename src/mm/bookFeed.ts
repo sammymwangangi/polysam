@@ -18,6 +18,7 @@ export class BookFeed {
   readonly books = new Map<string, TokenBook>();
   onTrade?: (t: Trade) => void;
   onChange?: () => void;
+  onRawMessage?: (raw: string) => void;
   lagMs = 0;
   connected = false;
   lastMessageAt = 0;
@@ -25,6 +26,7 @@ export class BookFeed {
   private stopped = false;
   private heartbeat?: ReturnType<typeof setInterval>;
   private retry = 0;
+  private tickSizes = new Map<string, number>();
 
   constructor(private assetIds: string[]) {
     for (const id of assetIds) this.books.set(id, { bids: new Map(), asks: new Map(), updatedAt: 0 });
@@ -48,6 +50,8 @@ export class BookFeed {
   bidSizeAt(assetId: string, price: number): number {
     return this.books.get(assetId)?.bids.get(pk(price)) ?? 0;
   }
+
+  tickSize(assetId: string): number | undefined { return this.tickSizes.get(assetId); }
 
   /** Ask levels of `assetId`, cheapest first (what a taker BUY walks through). */
   askLevels(assetId: string): Array<{ price: number; size: number }> {
@@ -88,6 +92,7 @@ export class BookFeed {
 
   private onMessage(raw: string): void {
     if (raw === "PONG") return;
+    this.onRawMessage?.(raw);
     let msg: any;
     try { msg = JSON.parse(raw); } catch { return; }
     this.lastMessageAt = Date.now();
@@ -96,6 +101,7 @@ export class BookFeed {
       const type = String(m?.event_type ?? "");
       const ts = Number(m?.timestamp);
       if (type === "book") {
+        if (Number.isFinite(ts)) this.noteLag(Date.now() - ts);
         const b = this.books.get(String(m.asset_id)); if (!b) continue;
         b.bids.clear(); b.asks.clear();
         for (const l of m.bids ?? []) { const s = Number(l.size); if (s > 0) b.bids.set(pk(Number(l.price)), s); }
@@ -113,8 +119,13 @@ export class BookFeed {
           b.bestBid = bb > 0 ? bb : undefined; b.bestAsk = ba > 0 && ba < 1 ? ba : undefined;
           b.updatedAt = Date.now(); changed = true;
         }
+      } else if (type === "tick_size_change") {
+        const tick = Number(m.new_tick_size);
+        if (this.books.has(String(m.asset_id)) && Number.isFinite(tick) && tick > 0 && tick < 1) this.tickSizes.set(String(m.asset_id), tick);
+        changed = true;
       } else if (type === "last_trade_price") {
-        const t: Trade = { tsMs: Number.isFinite(ts) ? ts : Date.now(), assetId: String(m.asset_id), side: m.side === "SELL" ? "SELL" : "BUY", price: Number(m.price), size: Number(m.size) };
+        if (!Number.isFinite(ts) || !["SELL", "BUY"].includes(m.side)) continue;
+        const t: Trade = { tsMs: ts, assetId: String(m.asset_id), side: m.side, price: Number(m.price), size: Number(m.size) };
         if (this.books.has(t.assetId) && t.size > 0 && t.price > 0) this.onTrade?.(t);
       }
     }

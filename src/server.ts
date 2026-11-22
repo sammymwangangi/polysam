@@ -7,19 +7,15 @@ import { config } from "./config.js";
 import { RuntimeStore } from "./runtimeStore.js";
 import { SammyEngine } from "./engine.js";
 import { writeEnv } from "./settings.js";
+import { DashboardStream, sendDashboardSnapshot } from "./dashboardStream.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, "../public");
 const store = new RuntimeStore();
 const engine = new SammyEngine(store);
 
-const clients = new Set<ServerResponse>();
-store.subscribe((snapshot) => {
-  const payload = `data: ${JSON.stringify(snapshot)}\n\n`;
-  for (const client of clients) {
-    try { client.write(payload); } catch { clients.delete(client); }
-  }
-});
+const dashboardStream = new DashboardStream(() => store.snapshot());
+store.subscribe(() => dashboardStream.changed());
 
 function sendJson(res: ServerResponse, status: number, data: unknown) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -45,12 +41,10 @@ function serveFile(res: ServerResponse, filename: string, type: string) {
 
 const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
-  if (url.pathname === "/api/snapshot" && req.method === "GET") return sendJson(res, 200, store.snapshot());
+  if (url.pathname === "/api/snapshot" && req.method === "GET") return sendDashboardSnapshot(req, res, store.snapshot());
   if (url.pathname === "/api/account" && req.method === "GET") return sendJson(res, 200, store.snapshot().realAccount);
   if (url.pathname === "/api/events" && req.method === "GET") {
-    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", connection: "keep-alive", "x-accel-buffering": "no" });
-    res.write(`data: ${JSON.stringify(store.snapshot())}\n\n`);
-    clients.add(res); req.on("close", () => clients.delete(res)); return;
+    dashboardStream.add(req, res, { patches: url.searchParams.get("patches") === "1" }); return;
   }
   if (url.pathname === "/api/control/pause" && req.method === "POST") {
     store.setPaused(true); store.log({ action: "PAUSE", reason: "operator paused new entries", gate: "operator" });
@@ -109,6 +103,7 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
   }
   if (url.pathname === "/styles.css") return serveFile(res, "styles.css", "text/css; charset=utf-8");
   if (url.pathname === "/app.js") return serveFile(res, "app.js", "text/javascript; charset=utf-8");
+  if (url.pathname === "/dashboard-state.js") return serveFile(res, "dashboard-state.js", "text/javascript; charset=utf-8");
   if (url.pathname === "/" || url.pathname === "/index.html") return serveFile(res, "index.html", "text/html; charset=utf-8");
   res.writeHead(404); res.end("Not found");
 });
@@ -130,5 +125,5 @@ for (const ev of ["uncaughtException", "unhandledRejection"] as const) {
     void alerts.flush(4_000).finally(() => process.exit(1));
   });
 }
-process.on("SIGINT", () => { alerts.send("⏹ Stopped (Ctrl+C)."); engine.stop(); void alerts.flush(2_000).finally(() => server.close(() => process.exit(0))); });
-process.on("SIGTERM", () => { engine.stop(); server.close(() => process.exit(0)); });
+process.on("SIGINT", () => { alerts.send("⏹ Stopped (Ctrl+C)."); dashboardStream.close(); engine.stop(); void alerts.flush(2_000).finally(() => server.close(() => process.exit(0))); });
+process.on("SIGTERM", () => { dashboardStream.close(); engine.stop(); server.close(() => process.exit(0)); });

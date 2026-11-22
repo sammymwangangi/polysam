@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "simulatedFillsAudited": 17,
+  "checks": [
+    "Independent price/volume/commission cash reconciliation",
+    "Entries reconcile to reference bid/ask and declared costs",
+    "Planned stop risk <= $15, volume rounded down to 0.01 lot",
+    "No overlap across portfolio symbols; at most two entries per UTC day",
+    "Session and 60-minute holding limits; no overnight positions",
+    "Comparison totals reconcile to trades and daily cash"
+  ]
+}

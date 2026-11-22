@@ -21,6 +21,9 @@ import { LiveTrader, type LiveOrderResult } from "./liveTrader.js";
 import { SESSION_ANALYTICS_TIME_ZONE, sessionMetadata, sessionPerformance } from "./sessionAnalytics.js";
 import { PolymarketClock } from "./marketClock.js";
 import { projectSettlement } from "./settlementProjection.js";
+import fs from "node:fs";
+import { assessSettlementEntry, validateSettlementCalibration, type SettlementCalibration, type SettlementEntryAssessment } from "./settlementEntryModel.js";
+import { researchEntryGate } from "./researchEntryGate.js";
 import { liveWindowStatus } from "./liveWindows.js";
 import { applyLiveSides, applySettings, currentSettings, sidesLabel } from "./settings.js";
 import { strategySummary } from "./runtimeStore.js";
@@ -130,6 +133,12 @@ class Waker {
 }
 
 export class SammyEngine {
+  private settlementModel: SettlementCalibration | undefined = (() => {
+    if (!config.settlementResearchModel) return undefined;
+    const model: unknown = JSON.parse(fs.readFileSync(config.settlementResearchModel, "utf8"));
+    validateSettlementCalibration(model);
+    return model;
+  })();
   private journal = new Journal();
   private portfolio = new PaperPortfolio();
   /** ETH TWAP samples for the log-only volatility guard; the reference feed itself keeps only ~15 minutes. */
@@ -479,6 +488,7 @@ export class SammyEngine {
     }
 
     this.journal.write("market_start", { version: 9, ...market });
+    if (this.settlementModel) this.store.patch({ settlementEntry: undefined });
     this.store.patch({ market, remainingSeconds: market.endSec - this.clock.nowSec(), timeSync: this.clock.status });
 
     while (!this.stopped) {
@@ -603,6 +613,33 @@ export class SammyEngine {
             if (liveEntered) this.publishPortfolio();
           } else {
           const exec = await simulateTakerBuy(market, side, config.stakeUsd, decision.ask);
+          let settlementEntry: SettlementEntryAssessment | undefined;
+          if (exec.executable) {
+            const gate = researchEntryGate(exec.effectivePricePerNetShare, config.researchMinEffectiveEntryPrice);
+            if (!gate.allowed) { exec.executable = false; exec.reason = gate.reason; exec.rejectCategory = "entry_price"; }
+          }
+          if (exec.executable) {
+            if (this.settlementModel) {
+              // Recompute after the REST request. Never substitute Binance spot or reuse a pre-request forecast.
+              const assessmentAt = this.clock.nowMs();
+              const twap = this.ref.latestTwap;
+              const projection = openTick ? projectSettlement({
+                chainlinkTicks: this.ref.history(5 * 60_000, "chainlink_spot").filter(t => t.tsMs <= assessmentAt),
+                strike: openTick.value, endMs: market.endSec * 1000, nowMs: assessmentAt, latestTwap: twap,
+              }) : undefined;
+              settlementEntry = assessmentAt < Date.parse(this.settlementModel.trainedBefore)
+                ? { allowed: false, reason: "calibration contains outcomes not yet available at decision time" }
+                : assessSettlementEntry({ side, effectivePrice: exec.effectivePricePerNetShare,
+                  projection, latestTwap: twap, nowMs: assessmentAt, endMs: market.endSec * 1000, model: this.settlementModel });
+              this.store.patch({ settlementEntry });
+              this.journal.write("settlement_entry_assessment", { market: market.slug, side, atMs: assessmentAt,
+                assessment: settlementEntry, projection, latestTwap: twap, execution: exec,
+                modelVersion: this.settlementModel.version, calibrationInput: this.settlementModel.inputSha256 });
+              if (!settlementEntry.allowed) {
+                exec.executable = false; exec.reason = settlementEntry.reason; exec.rejectCategory = "entry_price";
+              }
+            }
+          }
           if (exec.executable) {
             const position: PaperPosition = {
               id: positionId(market.slug, side), market: market.slug, conditionId: market.conditionId,
@@ -615,6 +652,7 @@ export class SammyEngine {
               volGuard: this.volGuardTag(),
               newsBlackout: this.news.check(this.clock.nowMs()).reason,
               watchLevel: this.watch.level,
+              ...(settlementEntry ? { settlementEntry } : {}),
             };
             this.portfolio.enter(position);
             this.journal.write("paper_entry", { version: 9, ...position, execution: exec });

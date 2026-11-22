@@ -1,0 +1,18 @@
+[
+  {
+    "report": "forex-research",
+    "originalHtmlSha256": "0c2f36c52a691ffdaf25a70253fd6869dae68b364c288a7fb529d3e0715134ce"
+  },
+  {
+    "report": "forex-range-reversion",
+    "originalHtmlSha256": "cff1d676197089ff734105aa1f670da57bd01c28ff050dcd7d5d8d366fe9b073"
+  },
+  {
+    "report": "forex-h4-trend",
+    "originalHtmlSha256": "65cbbb6152ed4f36428493b2032ad9248aef18ea0cfe981d78b41dc8defe1446"
+  },
+  {
+    "report": "forex-failed-breakout",
+    "originalHtmlSha256": "ca2038c116dfc1120bea2291b6a195dc3eb5f995fed0cb2babd61d36d08d3971"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "fetched_at": "2026-11-11T18:14:01.159524+00:00",
+  "url": "https://data-api.polymarket.com/v2/value?user=0x6ff2cb14da8be7eb57541d250a0196c5f295f140",
+  "response": {
+    "data": {
+      "proxy_wallet": "0x6ff2cb14da8be7eb57541d250a0196c5f295f140",
+      "value": 0.0
+    }
+  }
+}

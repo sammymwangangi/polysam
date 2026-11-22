@@ -1,0 +1,174 @@
+{
+  "generatedAt": "2026-11-16T18:28:01.951029+00:00",
+  "status": "read_only_snapshot",
+  "ordersPlaced": false,
+  "accountIdentifiersIncluded": false,
+  "account": {
+    "currency": "USD",
+    "balance": 5941.81,
+    "equity": 5941.81,
+    "leverage": 100,
+    "tradeModeEnum": 2,
+    "marginModeEnum": 2
+  },
+  "symbolSpecifications": [
+    {
+      "requestedSymbol": "EURUSD",
+      "symbol": "EURUSD",
+      "specifications": {
+        "digits": 5,
+        "point": 1e-05,
+        "trade_contract_size": 100000.0,
+        "trade_tick_size": 1e-05,
+        "trade_tick_value": 1.0,
+        "trade_tick_value_profit": 1.0,
+        "trade_tick_value_loss": 1.0,
+        "volume_min": 0.01,
+        "volume_max": 40.0,
+        "volume_step": 0.01,
+        "trade_stops_level": 0,
+        "trade_freeze_level": 0,
+        "trade_mode": 4,
+        "swap_mode": 1,
+        "swap_long": -13.472,
+        "swap_short": 0.107,
+        "swap_rollover3days": 3,
+        "currency_base": "EUR",
+        "currency_profit": "USD",
+        "currency_margin": "EUR"
+      },
+      "quoteSnapshot": {
+        "timeEpoch": 1794860881,
+        "bid": 1.09945,
+        "ask": 1.09953,
+        "spreadPrice": 7.999999999985796e-05
+      }
+    },
+    {
+      "requestedSymbol": "GBPUSD",
+      "symbol": "GBPUSD",
+      "specifications": {
+        "digits": 5,
+        "point": 1e-05,
+        "trade_contract_size": 100000.0,
+        "trade_tick_size": 1e-05,
+        "trade_tick_value": 1.0,
+        "trade_tick_value_profit": 1.0,
+        "trade_tick_value_loss": 1.0,
+        "volume_min": 0.01,
+        "volume_max": 40.0,
+        "volume_step": 0.01,
+        "trade_stops_level": 0,
+        "trade_freeze_level": 0,
+        "trade_mode": 4,
+        "swap_mode": 1,
+        "swap_long": -17.13,
+        "swap_short": -2.977,
+        "swap_rollover3days": 3,
+        "currency_base": "GBP",
+        "currency_profit": "USD",
+        "currency_margin": "GBP"
+      },
+      "quoteSnapshot": {
+        "timeEpoch": 1794860881,
+        "bid": 1.31825,
+        "ask": 1.31827,
+        "spreadPrice": 2.0000000000131024e-05
+      }
+    },
+    {
+      "requestedSymbol": "AUDUSD",
+      "symbol": "AUDUSD",
+      "specifications": {
+        "digits": 5,
+        "point": 1e-05,
+        "trade_contract_size": 100000.0,
+        "trade_tick_size": 1e-05,
+        "trade_tick_value": 1.0,
+        "trade_tick_value_profit": 1.0,
+        "trade_tick_value_loss": 1.0,
+        "volume_min": 0.01,
+        "volume_max": 40.0,
+        "volume_step": 0.01,
+        "trade_stops_level": 0,
+        "trade_freeze_level": 0,
+        "trade_mode": 4,
+        "swap_mode": 1,
+        "swap_long": -6.87,
+        "swap_short": -2.16,
+        "swap_rollover3days": 3,
+        "currency_base": "AUD",
+        "currency_profit": "USD",
+        "currency_margin": "AUD"
+      },
+      "quoteSnapshot": {
+        "timeEpoch": 1794860881,
+        "bid": 0.67361,
+        "ask": 0.67369,
+        "spreadPrice": 7.999999999996898e-05
+      }
+    },
+    {
+      "requestedSymbol": "NZDUSD",
+      "symbol": "NZDUSD",
+      "specifications": {
+        "digits": 5,
+        "point": 1e-05,
+        "trade_contract_size": 100000.0,
+        "trade_tick_size": 1e-05,
+        "trade_tick_value": 1.0,
+        "trade_tick_value_profit": 1.0,
+        "trade_tick_value_loss": 1.0,
+        "volume_min": 0.01,
+        "volume_max": 40.0,
+        "volume_step": 0.01,
+        "trade_stops_level": 0,
+        "trade_freeze_level": 0,
+        "trade_mode": 4,
+        "swap_mode": 1,
+        "swap_long": 1.3439999999999999,
+        "swap_short": -2.428,
+        "swap_rollover3days": 3,
+        "currency_base": "NZD",
+        "currency_profit": "USD",
+        "currency_margin": "NZD"
+      },
+      "quoteSnapshot": {
+        "timeEpoch": 1794860881,
+        "bid": 0.55008,
+        "ask": 0.55017,
+        "spreadPrice": 9.00000000000345e-05
+      }
+    }
+  ],
+  "observedCommissions90Days": [
+    {
+      "symbol": "EURUSD",
+      "dealEntryEnum": 0,
+      "observedDeals": 4,
+      "commissionPerLotAccountCurrencyMedian": 5.0,
+      "commissionPerLotAccountCurrencyMin": 5.0,
+      "commissionPerLotAccountCurrencyMax": 5.0,
+      "totalCommissionAccountCurrency": -0.2,
+      "totalAdditionalFeesAccountCurrency": 0.0
+    },
+    {
+      "symbol": "EURUSD",
+      "dealEntryEnum": 1,
+      "observedDeals": 4,
+      "commissionPerLotAccountCurrencyMedian": -0.0,
+      "commissionPerLotAccountCurrencyMin": -0.0,
+      "commissionPerLotAccountCurrencyMax": -0.0,
+      "totalCommissionAccountCurrency": 0.0,
+      "totalAdditionalFeesAccountCurrency": 0.0
+    }
+  ],
+  "dealHistoryStatus": "available",
+  "limitations": [
+    "Commission observations are per executed deal, not automatically round trip. Entry/exit enum and separate fee bookings must be reconciled.",
+    "No observed deals does not establish zero commission.",
+    "Spread is a quote snapshot, not typical spread or historical execution cost; inspect tick history before strategy validation.",
+    "Swap values retain broker mode and native units. Do not interpret them automatically as USD per night.",
+    "No login credentials or identifiers are exported. This is an account data snapshot, not a profitability claim."
+  ]
+}

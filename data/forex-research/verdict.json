@@ -1,0 +1,10 @@
+{
+  "status": "reject_all_first_screen_candidates_for_challenge_deployment",
+  "heldOutPositiveBaseCases": 0,
+  "heldOutCases": 6,
+  "baseCasesCrossingStaticOrDailyLimit": 5,
+  "baseCasesReachingTarget": 0,
+  "important": "These are three fixed intraday candidates, not a test of all forex strategies or a faithful replication of proprietary commercial bots or long-horizon institutional trend following. All cost assumptions still require broker verification.",
+  "nextEvidence": "Investigate a distinct strategy family with documented rules and independently reserved data. Do not retune these rules against the now-seen holdout or deploy the least-bad loser.",
+  "ordersPlaced": false
+}

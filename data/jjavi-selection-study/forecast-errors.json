@@ -1,0 +1,149 @@
+[
+  {
+    "cohort": {
+      "event_key": "daily high|Paris|2026-06-18",
+      "city": "Paris",
+      "date": "2026-06-18",
+      "event_id": "599983",
+      "event_slug": "highest-temperature-in-paris-on-june-18-2026",
+      "first_meaningful_cluster_at": 1781788525,
+      "first_meaningful_cluster_cash": 30.004673,
+      "first_cluster_tokens": [
+        "48491730576806600903789491728745146742839706655700498447359093231706178413053"
+      ],
+      "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+    },
+    "error": "forecasts/599983: HTTP 429: {\"error\":true,\"reason\":\"Too many concurrent requests\"}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|Paris|2026-07-17",
+      "city": "Paris",
+      "date": "2026-07-17",
+      "event_id": "705198",
+      "event_slug": "highest-temperature-in-paris-on-july-17-2026",
+      "first_meaningful_cluster_at": 1784218238,
+      "first_meaningful_cluster_cash": 261.86825,
+      "first_cluster_tokens": [
+        "114480374231055365729982370679513021151256200999548488270344605538968615032022"
+      ],
+      "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+    },
+    "error": "forecasts/705198: HTTP 429: {\"error\":true,\"reason\":\"Too many concurrent requests\"}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|Paris|2026-08-01",
+      "city": "Paris",
+      "date": "2026-08-01",
+      "event_id": "771077",
+      "event_slug": "highest-temperature-in-paris-on-august-1-2026",
+      "first_meaningful_cluster_at": 1785542855,
+      "first_meaningful_cluster_cash": 55.101969,
+      "first_cluster_tokens": [
+        "9050720185957489840509952429544996209007471642610502736248677637522274136152"
+      ],
+      "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+    },
+    "error": "forecasts/771077: HTTP 429: {\"reason\":\"Too many concurrent requests\",\"error\":true}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|Paris|2026-08-10",
+      "city": "Paris",
+      "date": "2026-08-10",
+      "event_id": "814304",
+      "event_slug": "highest-temperature-in-paris-on-august-10-2026",
+      "first_meaningful_cluster_at": 1786344990,
+      "first_meaningful_cluster_cash": 132.94364,
+      "first_cluster_tokens": [
+        "33562091920028891432220136061577758412542317198192059527766527133088408292344"
+      ],
+      "selection_reason": "first/middle chronological eligible city-month; P&L not used"
+    },
+    "error": "forecasts/814304: HTTP 429: {\"error\":true,\"reason\":\"Too many concurrent requests\"}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|London|2026-06-23",
+      "city": "London",
+      "date": "2026-06-23",
+      "event_id": "617557",
+      "event_slug": "highest-temperature-in-london-on-june-23-2026",
+      "first_meaningful_cluster_at": 1782061247,
+      "first_meaningful_cluster_cash": 18.804,
+      "first_cluster_tokens": [
+        "80917936840074550831742163978351836133515190833673648387011154453574030845745",
+        "106212798612841185827586949871610678257212929145257532795694568505091692920823"
+      ],
+      "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+    },
+    "error": "forecasts/617557: HTTP 429: {\"error\":true,\"reason\":\"Too many concurrent requests\"}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|Munich|2026-08-06",
+      "city": "Munich",
+      "date": "2026-08-06",
+      "event_id": "794521",
+      "event_slug": "highest-temperature-in-munich-on-august-6-2026",
+      "first_meaningful_cluster_at": 1785889239,
+      "first_meaningful_cluster_cash": 125.744349,
+      "first_cluster_tokens": [
+        "69222633636300263837122875338568407631293874538091797104463646064294588993443",
+        "43447157130281828387761650320534397625617794724267365224384168735557962224186"
+      ],
+      "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+    },
+    "error": "forecasts/794521: HTTP 429: {\"reason\":\"Too many concurrent requests\",\"error\":true}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|London|2026-08-13",
+      "city": "London",
+      "date": "2026-08-13",
+      "event_id": "831658",
+      "event_slug": "highest-temperature-in-london-on-august-13-2026",
+      "first_meaningful_cluster_at": 1786553881,
+      "first_meaningful_cluster_cash": 1053.22186,
+      "first_cluster_tokens": [
+        "8620642113559895709163847628273413079422176663718071883058620723503334081607",
+        "2682034404499742617138480044828057751011349540086074682497927334570030876432"
+      ],
+      "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+    },
+    "error": "forecasts/831658: HTTP 429: {\"reason\":\"Too many concurrent requests\",\"error\":true}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|Paris|2026-08-18",
+      "city": "Paris",
+      "date": "2026-08-18",
+      "event_id": "857500",
+      "event_slug": "highest-temperature-in-paris-on-august-18-2026",
+      "first_meaningful_cluster_at": 1786921606,
+      "first_meaningful_cluster_cash": 340.818899,
+      "first_cluster_tokens": [
+        "2770548510544423228999406853051486660259733726956082501947944885151400640183"
+      ],
+      "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+    },
+    "error": "forecasts/857500: HTTP 429: {\"error\":true,\"reason\":\"Too many concurrent requests\"}"
+  },
+  {
+    "cohort": {
+      "event_key": "daily high|Milan|2026-08-14",
+      "city": "Milan",
+      "date": "2026-08-14",
+      "event_id": "837164",
+      "event_slug": "highest-temperature-in-milan-on-august-14-2026",
+      "first_meaningful_cluster_at": 1786574769,
+      "first_meaningful_cluster_cash": 2068.884889,
+      "first_cluster_tokens": [
+        "15228725629263934717479788436942687039339593902683620496215464813648268741120"
+      ],
+      "selection_reason": "illustrative winner/loser case; selected after observing P&L"
+    },
+    "error": "forecasts/837164: HTTP 429: {\"reason\":\"Too many concurrent requests\",\"error\":true}"
+  }
+]

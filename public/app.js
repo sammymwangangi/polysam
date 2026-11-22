@@ -61,6 +61,25 @@ function update(snapshot){
   $('topPaperWL').textContent=`${p.wins}/${p.losses}`;
 
   setKV($('strategy'), Object.entries(snapshot.strategy).map(([k,v])=>[k.replaceAll('_',' '),String(v)]));
+  const settlementPanel = $('settlementPanel');
+  if (settlementPanel) {
+    const active = Boolean(snapshot.strategy.settlementModel && snapshot.strategy.settlementModel !== 'off');
+    settlementPanel.hidden = !active;
+    if (active) {
+      const s = snapshot.settlementEntry;
+      const cents = value => Number.isFinite(value) ? `${(value * 100).toFixed(2)}c` : '--';
+      const probability = value => Number.isFinite(value) ? `${(value * 100).toFixed(2)}%` : '--';
+      setKV($('settlementAssessment'), [
+        ['Estimated win chance', probability(s?.calibratedProbability)],
+        ['Raw model estimate', probability(s?.rawProbability)],
+        ['All-in buy price', cents(s?.effectivePrice)],
+        ['Estimated edge', cents(s?.edge)],
+        ['Required edge', '1.00c'],
+        ['Last assessment', s ? (s.allowed ? 'ACCEPTED' : 'SKIPPED') : 'WAITING'],
+      ]);
+      $('settlementReason').textContent = s?.reason || 'Waiting for an executable SAMMY setup. Probabilities are research estimates.';
+    }
+  }
   setKV($('health'), [
     ['TIME', timeSync.healthy?'synced':'unsafe',timeSync.healthy?'positive':'negative'],
     ['Clock offset', Number.isFinite(timeSync.offsetMs)?`${timeSync.offsetMs>=0?'+':''}${Math.round(timeSync.offsetMs)}ms`:'--',timeSync.healthy?'positive':'negative'],
@@ -659,5 +678,21 @@ if(new URLSearchParams(location.search).get('demo')==='1'){
   update(demo);
 }else{
   fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>{});
-  const es=new EventSource('/api/events');es.onmessage=(ev)=>{try{update(JSON.parse(ev.data));}catch{}};es.onerror=()=>{$('apiStatus').textContent='UI STREAM DOWN';$('apiStatus').className='badge bad';};
+  import('/dashboard-state.js').then(({applyDashboardPacket})=>{
+    function connect(){
+      let state;
+      const es=new EventSource('/api/events?patches=1');
+      es.onmessage=(ev)=>{
+        try{state=applyDashboardPacket(state,JSON.parse(ev.data));}
+        catch{es.close();setTimeout(connect,1000);return;}
+        try{update(state.snapshot);}catch{}
+      };
+      es.onerror=()=>{$('apiStatus').textContent='UI STREAM DOWN';$('apiStatus').className='badge bad';};
+    }
+    connect();
+  }).catch(()=>{
+    // A cached page can briefly meet an older server during a deployment.
+    const es=new EventSource('/api/events');es.onmessage=(ev)=>{try{update(JSON.parse(ev.data));}catch{}};
+    es.onerror=()=>{$('apiStatus').textContent='UI STREAM DOWN';$('apiStatus').className='badge bad';};
+  });
 }

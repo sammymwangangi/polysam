@@ -1,0 +1,16 @@
+{
+  "files": {
+    "src/server.ts": "6368d0fb859137f24966d6a29c53ba679fb8702815566bbe6ab37571ad85ffb2",
+    "src/dashboardStream.ts": "1cf57f199d7b22e3f70d71ca03ca6589759b3565791f58948d63791f394c7014",
+    "public/app.js": "3f6efb9813245d3db79ad3024b06dd2e6c84f51eeceaa92f279b7856b61b3a7f",
+    "public/dashboard-state.js": "a07d459656174a0822deddc6c7ef2fdc71a844940abd58c46a2bbaafd8356023",
+    "tests/dashboard-stream.test.ts": "14a0d9de18250810f6a5f59bf2b5bb946b7933bfafbb0dccbaa01472ccec125a",
+    "scripts/deploy-dashboard-stream.py": "0a0bac5c0e6f83fbbb7f52d6755890995eaf238fb1157ced985dcfdd5f2c8bb6"
+  },
+  "expectedBefore": {
+    "src/server.ts": "5e2b36f5ff088d7425ede867d8883b58f123694ec4267ee9c780cf889b48caed",
+    "src/dashboardStream.ts": "7d326470197093c92139bde0e60a5194fdf1e762d529a04d4449db2711221445",
+    "public/app.js": "790962a83ff1b7426c17b2460537812e88b8bba60eb5cf6bf25911228427e829",
+    "public/dashboard-state.js": null
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "frozenAt": "2026-11-16T17:30:14.897104+00:00",
+  "sha256": "9792eeeaa1c7d3016515acaae05ca663a987b6ac882153597efcb6099d20bf87",
+  "plan": {
+    "version": "failed-breakout-reversal-v1",
+    "executionEnabled": false,
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "AUDUSD",
+      "NZDUSD"
+    ],
+    "period": [
+      "2025-07-01",
+      "2026-11-14"
+    ],
+    "evidence": "Exploratory: these dates and symbols were previously viewed under other strategies. No untouched holdout or verified future edge claimed.",
+    "signal": {
+      "rangeStartUtcMinute": 0,
+      "rangeEndUtcMinute": 360,
+      "entryStartUtcMinute": 360,
+      "entryEndUtcMinute": 600,
+      "minimumRangePips": 15,
+      "maximumRangePips": 100,
+      "minimumSweepPips": 1,
+      "stopBufferPips": 1,
+      "minimumStopPips": 5,
+      "maximumStopPips": 30,
+      "minimumNetRewardToRisk": 1,
+      "rule": "Establish 00:00-06:00 UTC high/low from complete active M5 candles. A completed 06:00-10:00 M5 candle sweeps at least 1 pip beyond a boundary, then closes strictly inside the established range with candle body pointing inward. Reject bars sweeping both boundaries. Enter next M1 open; stop 1 pip beyond sweep extreme; target opposite range boundary, frozen. No grid, averaging down or Martingale."
+    },
+    "execution": {
+      "riskBudgetUsdPerTrade": 15,
+      "maxOpenPositionsPortfolio": 1,
+      "maxEntriesPerUtcDayPortfolio": 2,
+      "internalDailyLossStopUsd": 30,
+      "maximumHoldMinutes": 120,
+      "forceFlatUtcMinute": 720,
+      "entry": "Next M1 open after completed M5 reversal, between 06:00 and 10:00 UTC; flat at 12:00 UTC",
+      "exit": "Bid for long, ask for short. Stop first if both barriers occur within one M1 candle; gap stops filled at adverse open, target gaps capped at target. Time exits use current executable quote with slippage. Never wait for an artificial minimum hold to avoid Quick Strike.",
+      "tieBreak": "If flat and multiple symbols signal at the same minute, highest net reward/risk wins, then alphabetical symbol. No entries on a minute where a position was already open at its start.",
+      "lotStep": 0.01,
+      "contractUnits": 100000,
+      "referenceLeverage": 100,
+      "maximumMarginFraction": 0.2,
+      "costs": {
+        "base": {
+          "spreadFloorPips": {
+            "EURUSD": 0.8,
+            "GBPUSD": 1.0,
+            "AUDUSD": 1.0,
+            "NZDUSD": 1.4
+          },
+          "observedSpreadMultiplier": 1,
+          "slippagePips": 0.2,
+          "roundTripCommissionPerLotUsd": 10
+        },
+        "stress": {
+          "spreadFloorPips": {
+            "EURUSD": 1.6,
+            "GBPUSD": 2.0,
+            "AUDUSD": 2.0,
+            "NZDUSD": 2.8
+          },
+          "observedSpreadMultiplier": 2,
+          "slippagePips": 0.5,
+          "roundTripCommissionPerLotUsd": 10
+        }
+      },
+      "costSource": "https://fundednext.com/general-rules/cfds/symbols-and-conditions",
+      "costLimit": "Spread floors and slippage are explicit research assumptions, not measured FundedNext fills. General rules publish $5 per side, hence $10 round trip; confirm the specific account's deal charges and symbol specifications before deployment.",
+      "noGridOrAveragingDown": true,
+      "noMartingale": true,
+      "noOvernightPositions": true,
+      "newsFilter": "None; includes economic-release days"
+    },
+    "accountReplay": {
+      "initialEquityUsd": 5941.81,
+      "staticLossFloorUsd": 5400,
+      "dailyLossAllowanceUsd": 300,
+      "phaseOneTargetEquityUsd": 6480,
+      "note": "Historical replay from screenshot equity, not current account access or a forecast. Positions are flat before broker midnight, so UTC session-day loss accounting has the same daily opening balance for this schedule."
+    },
+    "decision": {
+      "minimumPortfolioTrades": 100,
+      "minimumProfitFactor": 1.1,
+      "maximumIntradayDrawdownUsd": 250,
+      "requirements": "Portfolio net positive in base and stress; both calendar years positive; no challenge breach; 95% four-week block-bootstrap lower bound >0. Passing only permits fresh validation."
+    },
+    "limitations": [
+      "No tick ordering or proof of sub-30-second Quick Strike compliance",
+      "No broker-specific rejects, stop-distance, fill latency, swap or symbol specification verification; no rollover is intentionally held",
+      "Mid highs/lows are averages of separate bid/ask candle extremes, not simultaneous tick midpoints",
+      "Two confirmation pairs share USD exposure and the same dates; confirmation is not proof of independence or future returns",
+      "Conservative M1 worst-case equity ordering can overstate drawdown; minute data can still miss executable-price dynamics",
+      "No economic-calendar filter or claims to copy proprietary EA code",
+      "Four USD pairs are correlated; portfolio permits only one position total and two entries per UTC day",
+      "Parameter choices are hypotheses. No optimization on this exploratory period. Future research needs fresh reserved data."
+    ],
+    "sources": [
+      "https://fundednext.com/general-rules/cfds/symbols-and-conditions",
+      "https://www.dukascopy.com/swiss/english/marketwatch/historical/"
+    ]
+  }
+}

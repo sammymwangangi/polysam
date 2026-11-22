@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-11-17T11:38:09.794487+00:00",
+  "status": "passed",
+  "currentWindows": 6,
+  "fiveMinuteSlots": 35,
+  "contiguousRangesScreened": 121,
+  "ledgerRowsReconciled": {
+    "paper": 137,
+    "live": 59
+  },
+  "proposal": [
+    "12:25-12:40",
+    "22:10-22:20",
+    "22:30-22:45"
+  ],
+  "testsPassed": 8,
+  "reportSha256": "8f75514a30a9fa9d347b7b835cee6619c4fbb74f9fadc0a10e2acdd70abdd3e6",
+  "settingsReviewSha256": "461dcb876a8ab41c15d88b118013f4f5fa6da73bfc0867fad9b6f9ffec2a90fd",
+  "liveSettingsChanged": false,
+  "ordersPlaced": false,
+  "sourceNote": "Latest /api/settings read timed out; selected settings preserved from successful earlier read at 2026-11-17T11:21:03.548436+00:00. Re-read before any manual live application."
+}

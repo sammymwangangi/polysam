@@ -6,6 +6,8 @@ export function strategySummary(): Record<string, string | number | boolean> {
   return {
     style: "SAMMY late-confirmation momentum",
     entryBand: `${Math.round(config.entryMinPrice*100)}-${Math.round(config.entryMaxPrice*100)}c`,
+    researchEffectiveFloor: config.researchMinEffectiveEntryPrice > 0 ? `${(config.researchMinEffectiveEntryPrice*100).toFixed(1)}c (paper only)` : "off",
+    settlementModel: config.settlementResearchModel ? "sammy-settlement-v1, edge >=1c (paper only)" : "off",
     entryWindow: `normal T-${config.maxSecondsRemaining} to T-${config.minSecondsRemaining}`,
     earlyLock: config.earlyLockEnabled ? `T-${config.earlyLockMaxSecondsRemaining}..T-${config.maxSecondsRemaining + 1} · strict` : "off",
     earlyLockSafety: `${config.earlyLockMinStrikeSafety.toFixed(2)}x`,

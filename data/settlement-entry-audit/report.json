@@ -1,0 +1,432 @@
+{
+  "generatedAt": "2026-11-14T21:17:32.340Z",
+  "input": "data/settlement-research-input-2026-11-15.json",
+  "inputSha256": "a56c37a96cb927121b4974615125257b8805e1f67f483f3cc9800303cada31ab",
+  "ledgerSha256": "0aaa9d2c9ce488e0955f0fc57932e61862b30fb91a3812ed6dfb22bd267cf8f9",
+  "method": {
+    "matching": "Latest projection encountered before the paper_entry event in journal order, maximum journal age 5s, prediction market time no later than entry market time; official ledger outcomes only.",
+    "calibration": "One outcome per recorded SAMMY entry. Train before Nov 8; select regularization by Nov 8-11 probability loss; refit only pre-Nov 12 outcomes. No price-margin optimization.",
+    "scope": "Entry veto of recorded trades only; excludes missing/poor-quality projections. Does not simulate delayed replacement entries or live execution.",
+    "limitations": "November outcomes have already been discussed; later-period results are retrospective, not untouched evidence. Unknown local tick availability delays and the difference between delayed historical projection vs fresh prospective calculation remain.",
+    "assumptions": "60s rolling Chainlink TWAP; measured 2s lag; Gaussian driftless random-walk approximation followed by empirical probability calibration. Reconstruction check is not proof of forecast accuracy.",
+    "returns": "Primary unit returns hold every recorded entry to its official outcome, using recorded net shares/cost. Actual ledger P&L is separate and may include early exits. Historical stake sums and $1 unit sums are not bankrolled trading simulations.",
+    "quality": "Full 60-second reconstruction, <=2c reconstruction error, <=3s spot/TWAP age, dense observed settling window, positive finite volatility."
+  },
+  "coverage": {
+    "entries": 873,
+    "qualityMatched": 528,
+    "train": 280,
+    "validation": 156,
+    "later": 91,
+    "rejectionReasons": {
+      "full 60-second reconstruction unavailable": 291,
+      "Chainlink reconstruction disagrees with published TWAP": 37,
+      "Chainlink spot stale or future-dated": 14,
+      "settlement TWAP stale or future-dated": 3
+    }
+  },
+  "fullInputBaseline": {
+    "trades": 873,
+    "wins": 795,
+    "losses": 78,
+    "actualLedgerPnlUsd": -2586.856226441772,
+    "heldToOfficialSettlementPnlUsd": -2443.3562680779687,
+    "historicalEarlyExits": 10,
+    "flatStakeUnitProfit": -10.060634874638234,
+    "flatStakeUnitDrawdown": 15.81731868238147
+  },
+  "laterFullInputBaseline": {
+    "trades": 152,
+    "wins": 144,
+    "losses": 8,
+    "actualLedgerPnlUsd": 525.0576404940924,
+    "heldToOfficialSettlementPnlUsd": 668.5575988578971,
+    "historicalEarlyExits": 10,
+    "flatStakeUnitProfit": 4.457050659052644,
+    "flatStakeUnitDrawdown": 1.7130247327549233
+  },
+  "selection": [
+    {
+      "lambda": 0.001,
+      "intercept": 1.9180977931705203,
+      "slope": 0.057859090123173626,
+      "validationLogLoss": 0.29215951861715583
+    },
+    {
+      "lambda": 0.01,
+      "intercept": 1.1834367572625295,
+      "slope": 0.2373164712845496,
+      "validationLogLoss": 0.3073674212342901
+    },
+    {
+      "lambda": 0.1,
+      "intercept": 0.1638616949133157,
+      "slope": 0.5458101498078277,
+      "validationLogLoss": 0.3417979961447313
+    },
+    {
+      "lambda": 1,
+      "intercept": -0.02769098298820924,
+      "slope": 0.8051285187782429,
+      "validationLogLoss": 0.3612370423577683
+    }
+  ],
+  "model": {
+    "version": "sammy-settlement-v1",
+    "researchOnly": true,
+    "feature": "logit-side-probability",
+    "intercept": 2.191862086559349,
+    "slope": 0.0054390117484565785,
+    "minEdge": 0.01,
+    "trainedBefore": "2026-11-12T00:00:00+03:00",
+    "trainingRows": 436,
+    "inputSha256": "a56c37a96cb927121b4974615125257b8805e1f67f483f3cc9800303cada31ab"
+  },
+  "periods": {
+    "developmentInSample": {
+      "matchedBaseline": {
+        "trades": 280,
+        "wins": 251,
+        "losses": 29,
+        "actualLedgerPnlUsd": -1528.3826584426106,
+        "heldToOfficialSettlementPnlUsd": -1528.3826584426106,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -7.486394539830737,
+        "flatStakeUnitDrawdown": 8.74706129558518
+      },
+      "rawUncalibratedGate": {
+        "trades": 212,
+        "wins": 191,
+        "losses": 21,
+        "actualLedgerPnlUsd": -807.333696456739,
+        "heldToOfficialSettlementPnlUsd": -807.333696456739,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -4.7338549839465855,
+        "flatStakeUnitDrawdown": 7.202407144952627
+      },
+      "calibratedGate": {
+        "trades": 35,
+        "wins": 29,
+        "losses": 6,
+        "actualLedgerPnlUsd": -138.41282581328662,
+        "heldToOfficialSettlementPnlUsd": -138.41282581328662,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -1.989674260556517,
+        "flatStakeUnitDrawdown": 3.875020539325843
+      },
+      "skipped": {
+        "trades": 245,
+        "wins": 222,
+        "losses": 23,
+        "actualLedgerPnlUsd": -1389.9698326293255,
+        "heldToOfficialSettlementPnlUsd": -1389.9698326293255,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -5.496720279274221,
+        "flatStakeUnitDrawdown": 6.808262447010415
+      },
+      "calibration": {
+        "rawLogLoss": 0.4745739909296546,
+        "calibratedLogLoss": 0.3329650530180581,
+        "allInPriceReferenceLogLoss": 0.3277050535022452,
+        "meanRawProbability": 0.9522787374033793,
+        "meanCalibratedProbability": 0.9013847395866799
+      }
+    },
+    "validationRefitInSample": {
+      "matchedBaseline": {
+        "trades": 156,
+        "wins": 143,
+        "losses": 13,
+        "actualLedgerPnlUsd": -89.44716608027812,
+        "heldToOfficialSettlementPnlUsd": -89.44716608027821,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -0.5963144405351886,
+        "flatStakeUnitDrawdown": 4.177832327413031
+      },
+      "rawUncalibratedGate": {
+        "trades": 106,
+        "wins": 97,
+        "losses": 9,
+        "actualLedgerPnlUsd": -76.6534335504148,
+        "heldToOfficialSettlementPnlUsd": -76.6534335504148,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -0.5110228903360983,
+        "flatStakeUnitDrawdown": 3.2644380457448676
+      },
+      "calibratedGate": {
+        "trades": 23,
+        "wins": 20,
+        "losses": 3,
+        "actualLedgerPnlUsd": -34.25095577092364,
+        "heldToOfficialSettlementPnlUsd": -34.25095577092364,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -0.2283397051394913,
+        "flatStakeUnitDrawdown": 1.8773932584269664
+      },
+      "skipped": {
+        "trades": 133,
+        "wins": 123,
+        "losses": 10,
+        "actualLedgerPnlUsd": -55.19621030935451,
+        "heldToOfficialSettlementPnlUsd": -55.196210309354285,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": -0.3679747353956968,
+        "flatStakeUnitDrawdown": 4.136086123806361
+      },
+      "calibration": {
+        "rawLogLoss": 0.4235877393685681,
+        "calibratedLogLoss": 0.2884116447011628,
+        "allInPriceReferenceLogLoss": 0.2735165128718501,
+        "meanRawProbability": 0.9424946628090782,
+        "meanCalibratedProbability": 0.901271704472008
+      }
+    },
+    "laterRetrospective": {
+      "matchedBaseline": {
+        "trades": 91,
+        "wins": 87,
+        "losses": 4,
+        "actualLedgerPnlUsd": 477.6705301412618,
+        "heldToOfficialSettlementPnlUsd": 563.4356016595477,
+        "historicalEarlyExits": 6,
+        "flatStakeUnitProfit": 3.7562373443969834,
+        "flatStakeUnitDrawdown": 1
+      },
+      "rawUncalibratedGate": {
+        "trades": 58,
+        "wins": 56,
+        "losses": 2,
+        "actualLedgerPnlUsd": 376.87302872111803,
+        "heldToOfficialSettlementPnlUsd": 443.75236729843687,
+        "historicalEarlyExits": 3,
+        "flatStakeUnitProfit": 2.9583491153229104,
+        "flatStakeUnitDrawdown": 1
+      },
+      "calibratedGate": {
+        "trades": 16,
+        "wins": 15,
+        "losses": 1,
+        "actualLedgerPnlUsd": 211.6536335336989,
+        "heldToOfficialSettlementPnlUsd": 170.41152940412678,
+        "historicalEarlyExits": 2,
+        "flatStakeUnitProfit": 1.1360768626941788,
+        "flatStakeUnitDrawdown": 1
+      },
+      "skipped": {
+        "trades": 75,
+        "wins": 72,
+        "losses": 3,
+        "actualLedgerPnlUsd": 266.01689660756296,
+        "heldToOfficialSettlementPnlUsd": 393.02407225542083,
+        "historicalEarlyExits": 4,
+        "flatStakeUnitProfit": 2.620160481702805,
+        "flatStakeUnitDrawdown": 1
+      },
+      "calibration": {
+        "rawLogLoss": 0.1880240238953006,
+        "calibratedLogLoss": 0.20118486996162296,
+        "allInPriceReferenceLogLoss": 0.19032043980479432,
+        "meanRawProbability": 0.9382124145262741,
+        "meanCalibratedProbability": 0.9010704942935267
+      }
+    }
+  },
+  "laterDays": {
+    "2026-11-12": {
+      "matchedBaseline": {
+        "trades": 17,
+        "wins": 17,
+        "losses": 0,
+        "actualLedgerPnlUsd": 241.90508332130807,
+        "heldToOfficialSettlementPnlUsd": 241.9050833213081,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 1.6127005554753868,
+        "flatStakeUnitDrawdown": 0
+      },
+      "rawUncalibratedGate": {
+        "trades": 10,
+        "wins": 10,
+        "losses": 0,
+        "actualLedgerPnlUsd": 147.10359091900276,
+        "heldToOfficialSettlementPnlUsd": 147.10359091900273,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 0.9806906061266849,
+        "flatStakeUnitDrawdown": 0
+      },
+      "calibratedGate": {
+        "trades": 4,
+        "wins": 4,
+        "losses": 0,
+        "actualLedgerPnlUsd": 87.78343493761142,
+        "heldToOfficialSettlementPnlUsd": 87.78343493761142,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 0.585222899584076,
+        "flatStakeUnitDrawdown": 0
+      },
+      "skipped": {
+        "trades": 13,
+        "wins": 13,
+        "losses": 0,
+        "actualLedgerPnlUsd": 154.12164838369665,
+        "heldToOfficialSettlementPnlUsd": 154.12164838369665,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 1.0274776558913108,
+        "flatStakeUnitDrawdown": 0
+      },
+      "calibration": {
+        "rawLogLoss": 0.07230565396555774,
+        "calibratedLogLoss": 0.10426435801671544,
+        "allInPriceReferenceLogLoss": 0.09019026969965906,
+        "meanRawProbability": 0.9317862388977979,
+        "meanCalibratedProbability": 0.9009872225431113
+      }
+    },
+    "2026-11-13": {
+      "matchedBaseline": {
+        "trades": 41,
+        "wins": 39,
+        "losses": 2,
+        "actualLedgerPnlUsd": 215.902928927685,
+        "heldToOfficialSettlementPnlUsd": 215.90292892768502,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 1.4393528595179,
+        "flatStakeUnitDrawdown": 1
+      },
+      "rawUncalibratedGate": {
+        "trades": 28,
+        "wins": 27,
+        "losses": 1,
+        "actualLedgerPnlUsd": 205.69669760752208,
+        "heldToOfficialSettlementPnlUsd": 205.69669760752208,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 1.3713113173834803,
+        "flatStakeUnitDrawdown": 1
+      },
+      "calibratedGate": {
+        "trades": 7,
+        "wins": 7,
+        "losses": 0,
+        "actualLedgerPnlUsd": 147.15905134119643,
+        "heldToOfficialSettlementPnlUsd": 147.15905134119646,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 0.9810603422746429,
+        "flatStakeUnitDrawdown": 0
+      },
+      "skipped": {
+        "trades": 34,
+        "wins": 32,
+        "losses": 2,
+        "actualLedgerPnlUsd": 68.7438775864886,
+        "heldToOfficialSettlementPnlUsd": 68.74387758648862,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 0.45829251724325704,
+        "flatStakeUnitDrawdown": 1
+      },
+      "calibration": {
+        "rawLogLoss": 0.17315207714282657,
+        "calibratedLogLoss": 0.2116492482085003,
+        "allInPriceReferenceLogLoss": 0.20163236632315681,
+        "meanRawProbability": 0.9404070685147908,
+        "meanCalibratedProbability": 0.9011078244666112
+      }
+    },
+    "2026-11-14": {
+      "matchedBaseline": {
+        "trades": 32,
+        "wins": 31,
+        "losses": 1,
+        "actualLedgerPnlUsd": 126.75641766186884,
+        "heldToOfficialSettlementPnlUsd": 255.62758941055438,
+        "historicalEarlyExits": 5,
+        "flatStakeUnitProfit": 1.704183929403697,
+        "flatStakeUnitDrawdown": 1
+      },
+      "rawUncalibratedGate": {
+        "trades": 20,
+        "wins": 19,
+        "losses": 1,
+        "actualLedgerPnlUsd": 24.072740194593223,
+        "heldToOfficialSettlementPnlUsd": 90.95207877191191,
+        "historicalEarlyExits": 3,
+        "flatStakeUnitProfit": 0.6063471918127461,
+        "flatStakeUnitDrawdown": 1
+      },
+      "calibratedGate": {
+        "trades": 4,
+        "wins": 4,
+        "losses": 0,
+        "actualLedgerPnlUsd": 83.60504702449106,
+        "heldToOfficialSettlementPnlUsd": 85.46904312531896,
+        "historicalEarlyExits": 1,
+        "flatStakeUnitProfit": 0.5697936208354599,
+        "flatStakeUnitDrawdown": 0
+      },
+      "skipped": {
+        "trades": 28,
+        "wins": 27,
+        "losses": 1,
+        "actualLedgerPnlUsd": 43.15137063737778,
+        "heldToOfficialSettlementPnlUsd": 170.1585462852355,
+        "historicalEarlyExits": 4,
+        "flatStakeUnitProfit": 1.134390308568237,
+        "flatStakeUnitDrawdown": 1
+      },
+      "calibration": {
+        "rawLogLoss": 0.2148759304327611,
+        "calibratedLogLoss": 0.17348155324058462,
+        "allInPriceReferenceLogLoss": 0.1688714768688982,
+        "meanRawProbability": 0.9415308943416514,
+        "meanCalibratedProbability": 0.9010887679029986
+      }
+    },
+    "2026-11-15": {
+      "matchedBaseline": {
+        "trades": 1,
+        "wins": 0,
+        "losses": 1,
+        "actualLedgerPnlUsd": -106.8938997696,
+        "heldToOfficialSettlementPnlUsd": -150,
+        "historicalEarlyExits": 1,
+        "flatStakeUnitProfit": -1,
+        "flatStakeUnitDrawdown": 1
+      },
+      "rawUncalibratedGate": {
+        "trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "actualLedgerPnlUsd": 0,
+        "heldToOfficialSettlementPnlUsd": 0,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 0,
+        "flatStakeUnitDrawdown": 0
+      },
+      "calibratedGate": {
+        "trades": 1,
+        "wins": 0,
+        "losses": 1,
+        "actualLedgerPnlUsd": -106.8938997696,
+        "heldToOfficialSettlementPnlUsd": -150,
+        "historicalEarlyExits": 1,
+        "flatStakeUnitProfit": -1,
+        "flatStakeUnitDrawdown": 1
+      },
+      "skipped": {
+        "trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "actualLedgerPnlUsd": 0,
+        "heldToOfficialSettlementPnlUsd": 0,
+        "historicalEarlyExits": 0,
+        "flatStakeUnitProfit": 0,
+        "flatStakeUnitDrawdown": 0
+      },
+      "calibration": {
+        "rawLogLoss": 1.905725120353634,
+        "calibratedLogLoss": 2.3063001999763073,
+        "allInPriceReferenceLogLoss": 2.1151111582879074,
+        "meanRawProbability": 0.8512852325891241,
+        "meanCalibratedProbability": 0.9003708214510382
+      }
+    }
+  }
+}

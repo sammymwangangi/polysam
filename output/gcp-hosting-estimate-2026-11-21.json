@@ -1,0 +1,69 @@
+{
+  "checkedOnEat": "2026-11-21",
+  "basis": "Resource inspection and latest public USD list prices, not a Cloud Billing invoice. No resources or bot settings modified.",
+  "configuration": {
+    "vm": "e2-medium",
+    "region": "europe-west6",
+    "diskGiB": 30,
+    "diskType": "pd-balanced",
+    "publicIPv4": 1,
+    "snapshotCount": 14,
+    "snapshotStoredGiB": 14.760370671749115,
+    "snapshotLocation": "eu",
+    "retentionDays": 14
+  },
+  "prices": {
+    "e2CoreHourUsd": 0.02857225,
+    "e2MemoryGiBHourUsd": 0.00382977,
+    "vmHourUsd": 0.04389133,
+    "balancedDiskGiBMonthUsd": 0.13,
+    "ipv4HourUsd": 0.005,
+    "multiRegionSnapshotGiBMonthApproxUsd": 0.083
+  },
+  "baseline30Days": {
+    "hours": 720,
+    "vmUsd": 31.6017576,
+    "diskUsd": 3.9,
+    "ipv4Usd": 3.6,
+    "snapshotsApproxUsd": 1.2251107657551765,
+    "totalApproxUsd": 40.326868365755175
+  },
+  "monitoring": {
+    "metric": "compute.googleapis.com/instance/network/sent_bytes_count",
+    "startUtc": "2026-11-01T00:00:00Z",
+    "asOfUtc": "2026-11-21T11:55:35Z",
+    "sentGiB": 1214.0395541721955,
+    "averageGiBPerDay": 59.230303472729204,
+    "notBillingExport": true,
+    "note": "All VM network bytes sent, no destination classification. Not all monitored bytes necessarily incur internet-egress charges."
+  },
+  "dashboardMeasurement": {
+    "snapshotBytes": 256541,
+    "localSseBytes": 3080765,
+    "localSseDurationSeconds": 5.002057,
+    "note": "Short loopback stream sample. One stream corresponds to approximately 50 GiB/day if sustained; not an invoice or a proof of all historical traffic attribution."
+  },
+  "conditionalProjection": {
+    "assumptions": "Recent traffic continues; approximately all sent bytes are billable Premium Tier internet egress. Illustrative Europe or Africa destinations; actual mix, pricing tiers, credits, discounts, taxes and other services unverified.",
+    "monthlySentGiB": 1776.909104181876,
+    "monthlyEuropeDestinationUsd": 246.02686982576154,
+    "monthlyAfricaDestinationUsd": 291.805051909399,
+    "roundedPlanningRangePretaxUsd": [
+      250,
+      300
+    ],
+    "remainingNovemberFromRestartHours": 225.66666666666666,
+    "remainingNovemberFixedApproxUsd": 12.639486057229748,
+    "remainingNovemberRoundedPlanningRangePretaxUsd": [
+      70,
+      100
+    ]
+  },
+  "credits": "Prior usage already covered by trial credits does not become retroactively payable on upgrade; actual remaining credit balance and invoiced cost not inspected.",
+  "sources": {
+    "pricingAPI": "https://docs.cloud.google.com/billing/docs/reference/pricing-api/rest/v2beta/skus.price/get",
+    "network": "https://cloud.google.com/vpc/network-pricing",
+    "disk": "https://cloud.google.com/compute/disks-image-pricing",
+    "trial": "https://cloud.google.com/signup-faqs"
+  }
+}

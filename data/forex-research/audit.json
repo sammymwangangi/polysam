@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "auditedSimulatedFills": 11832,
+  "auditedComparisonRows": 36,
+  "checks": [
+    "Every fill cash P&L reconciles independently from entry, exit, side, lot size and commission",
+    "Every entry equals the cached reference bid/ask plus the declared spread widening and adverse slippage",
+    "Maximum two entries per strategy/pair/day; volume step 0.01",
+    "Planned stop risk including costs does not exceed $15 (gap losses remain possible)",
+    "Every comparison total reconciles to the saved simulated fill CSV"
+  ],
+  "sessionCoverage": [
+    {
+      "symbol": "EURUSD",
+      "validLondonSessions": 745,
+      "excludedSessionCount": 4,
+      "weekdayDatesWithNoSessionRows": []
+    },
+    {
+      "symbol": "GBPUSD",
+      "validLondonSessions": 745,
+      "excludedSessionCount": 4,
+      "weekdayDatesWithNoSessionRows": []
+    }
+  ],
+  "reportSha256": "1757c2297043c47a506ea4310d2505949f646cc3556fe8b59dba664cb37d1bbd"
+}

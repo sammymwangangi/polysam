@@ -1,0 +1,11 @@
+{
+  "fetched_at": "2026-11-11T18:14:02.078737+00:00",
+  "url": "https://data-api.polymarket.com/v2/user-volume?user=0x6ff2cb14da8be7eb57541d250a0196c5f295f140",
+  "response": {
+    "data": {
+      "volume": 2694949.377152,
+      "volume_usdc": 478556.029917,
+      "trade_count": 33485
+    }
+  }
+}

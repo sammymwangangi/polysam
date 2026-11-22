@@ -14,7 +14,10 @@ function num(name: string, fallback: number): number {
 function bool(name: string, fallback: boolean): boolean {
   const raw = process.env[name];
   if (raw == null || raw === "") return fallback;
-  return ["1", "true", "yes", "on"].includes(raw.toLowerCase());
+  const value = raw.toLowerCase();
+  if (["1", "true", "yes", "on"].includes(value)) return true;
+  if (["0", "false", "no", "off"].includes(value)) return false;
+  throw new Error(`Invalid boolean for ${name}`);
 }
 
 export const mm = {
@@ -23,6 +26,14 @@ export const mm = {
   port: num("MM_PORT", 8488),
   /** Name shown on the status page and in reports, to tell side-by-side variants apart. */
   label: (process.env.MM_LABEL ?? "baseline").trim() || "baseline",
+  /** Paper experiment only: no loss, bankroll, inventory, time or sample-count cutoffs. */
+  unlimitedPaper: bool("MM_UNLIMITED_PAPER", false),
+  // V3 rules apply to every new run; legacy ledgers remain readable but cannot be appended to.
+  entryHedgeGuard: bool("MM_ENTRY_HEDGE_GUARD", true),
+  maxMarketLossUsd: num("MM_MAX_MARKET_LOSS_USD", 12),
+  maxRunLossUsd: num("MM_MAX_RUN_LOSS_USD", 50),
+  maxEvaluationMarkets: num("MM_MAX_EVALUATION_MARKETS", 400),
+  recordEvents: bool("MM_RECORD_EVENTS", true),
 
   /** Shares per resting bid (Polymarket's minimum order is 5 shares). */
   quoteShares: num("MM_QUOTE_SHARES", 20),
@@ -76,6 +87,19 @@ export const mm = {
   /** Never pay more than this for the missing side (above it the leftover is nearly worthless anyway). */
   hedgeMaxAsk: num("MM_HEDGE_MAX_ASK", 0.95),
 
+  /**
+   * Fair-value mode: instead of copying the order book, bid each side at our own estimate of its chance to win,
+   * from Binance (price now vs price at the window start, recent volatility, time left), minus a margin.
+   * margin = MM_FV_EDGE + MM_FV_RISK_MULT x (how far the estimate can move in MM_FV_RISK_SEC seconds), so it widens
+   * near the start price late in the window, where a stale bid is picked off fastest. Off by default.
+   */
+  fairValue: bool("MM_FAIR_VALUE", false),
+  fvEdge: num("MM_FV_EDGE", 0.03),
+  fvRiskMult: num("MM_FV_RISK_MULT", 1),
+  fvRiskSec: num("MM_FV_RISK_SEC", 1),
+  /** Volatility from 10-second Binance returns over this many seconds (needs at least 3 minutes of data). */
+  fvVolWindowSec: num("MM_FV_VOL_WINDOW_SEC", 900),
+
   /** Fee schedule of 5m crypto markets (Polymarket docs + market data): taker fee = shares x rate x p x (1-p). */
   feeRate: num("MM_FEE_RATE", 0.07),
   /** Share of taker fees paid back to makers (crypto: 20%), pro rata to maker fee-equivalent volume. */
@@ -95,3 +119,5 @@ if (mm.minPairEdge < 0 || mm.minPairEdge > 0.2) throw new Error("MM_MIN_PAIR_EDG
 if (mm.paperBankrollUsd <= 0) throw new Error("MM_PAPER_BANKROLL_USD must be positive");
 if (mm.hedgeAtShares < 5) throw new Error("MM_HEDGE_AT_SHARES must be at least 5");
 if (mm.hedgeMaxAsk <= 0 || mm.hedgeMaxAsk >= 1) throw new Error("MM_HEDGE_MAX_ASK must be between 0 and 1");
+if (mm.dailyLossLimitUsd <= 0 || mm.maxRunLossUsd <= 0 || mm.maxMarketLossUsd <= 0) throw new Error("MM loss budgets must be positive");
+if (!Number.isInteger(mm.maxEvaluationMarkets) || mm.maxEvaluationMarkets < 1) throw new Error("MM_MAX_EVALUATION_MARKETS must be a positive integer");

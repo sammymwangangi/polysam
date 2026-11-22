@@ -1,0 +1,331 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Range reversion experiment</title><style>body{font:16px system-ui;max-width:1250px;margin:30px auto;padding:0 20px;color:#17242b}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px;border-bottom:1px solid #ccd;text-align:left}pre{white-space:pre-wrap;background:#f2f5f7;padding:15px}img{width:100%}.notice{padding:15px;background:#fff0ca}</style></head><body><p id="broker-cost-correction" style="padding:16px;background:#fff0bd;border:1px solid #c89525"><strong>Cost correction, 16 November 2026:</strong> subsequent account inspection established $5/lot round-trip commission for four observed EURUSD positions; this study assumed $10/lot. Current broker spreads and direction-specific swaps also differ from some modelling assumptions. These are assumption-based scenarios, not final FundedNext account-specific verdicts. Results have not been recalculated. <a href="../forex-broker-review/report.html">Read the measured-cost audit and its limitations.</a></p><h1>Range mean-reversion experiment</h1><p class="notice">Historical simulation only. No paid challenge connection or orders. Fixed version: forex-range-reversion-v1. Decision: <strong>not_eligible_for_broker_demo_promotion</strong>.</p><p>Additional-pair confirmation: AUD/USD and NZD/USD, 1 July 2025 through 13 November 2026. The portfolio permits one open position total and two entries per UTC day. Individual-pair runs are diagnostics and cannot be added together to represent that portfolio.</p><img src="confirmation-equity.png" alt="Additional-pair simulated equity curves"><h2>Confirmation results</h2><table><tr><th>Run</th><th>Period</th><th>Cost</th><th>Trades</th><th>Win rate</th><th>Net</th><th>PF</th><th>Intraday drawdown</th><th>First loss breach</th></tr><tr><td>AUDUSD</td><td>confirmation</td><td>base</td><td>4</td><td>75.0%</td><td>$+24.56</td><td>5.55</td><td>$17.78</td><td>none</td></tr><tr><td>AUDUSD</td><td>confirmation</td><td>stress</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr><tr><td>NZDUSD</td><td>confirmation</td><td>base</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr><tr><td>NZDUSD</td><td>confirmation</td><td>stress</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr><tr><td>AUDUSD+NZDUSD</td><td>confirmation</td><td>base</td><td>4</td><td>75.0%</td><td>$+24.56</td><td>5.55</td><td>$17.78</td><td>none</td></tr><tr><td>AUDUSD+NZDUSD</td><td>confirmation</td><td>stress</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr></table><p>Research curves continue after hypothetical challenge breaches, to assess the full hypothesis. An actual challenge would have ended at its first breach. These curves are not achievable account-growth claims. Starting equity $5,941.81, static floor $5,400, target $6,480; figures come from the supplied screenshot, not current account access.</p><h2>Why entries were scarce</h2><p>The fixed version is too inactive to establish a reliable edge. The counts below distinguish candidate signals from trades that met the execution and risk requirements. Higher-cost zero-trade runs are not evidence of profitability or robustness.</p><pre>[
+  {
+    &quot;run&quot;: &quot;AUDUSD+NZDUSD&quot;,
+    &quot;cost&quot;: &quot;base&quot;,
+    &quot;signalsInEligibleSessions&quot;: 250,
+    &quot;signalsEvaluatedWhileFlat&quot;: 249,
+    &quot;entries&quot;: 4,
+    &quot;skippedWhileOpenOrDailyLimit&quot;: 1,
+    &quot;rejectionCounts&quot;: {
+      &quot;AUDUSD&quot;: {
+        &quot;net_reward_risk&quot;: 81,
+        &quot;stop_distance&quot;: 51,
+        &quot;spread_fraction&quot;: 3
+      },
+      &quot;NZDUSD&quot;: {
+        &quot;net_reward_risk&quot;: 24,
+        &quot;stop_distance&quot;: 53,
+        &quot;spread_fraction&quot;: 33
+      }
+    }
+  },
+  {
+    &quot;run&quot;: &quot;AUDUSD+NZDUSD&quot;,
+    &quot;cost&quot;: &quot;stress&quot;,
+    &quot;signalsInEligibleSessions&quot;: 250,
+    &quot;signalsEvaluatedWhileFlat&quot;: 250,
+    &quot;entries&quot;: 0,
+    &quot;skippedWhileOpenOrDailyLimit&quot;: 0,
+    &quot;rejectionCounts&quot;: {
+      &quot;AUDUSD&quot;: {
+        &quot;spread_fraction&quot;: 100,
+        &quot;net_reward_risk&quot;: 10,
+        &quot;stop_distance&quot;: 30
+      },
+      &quot;NZDUSD&quot;: {
+        &quot;spread_fraction&quot;: 81,
+        &quot;stop_distance&quot;: 28,
+        &quot;net_reward_risk&quot;: 1
+      }
+    }
+  }
+]</pre><h2>Earlier diagnostic periods</h2><p>EUR/USD and GBP/USD had already been viewed in another study and are not new independent confirmation. No parameters were optimized on any of these results.</p><table><tr><th>Run</th><th>Period</th><th>Cost</th><th>Trades</th><th>Win rate</th><th>Net</th><th>PF</th><th>Intraday drawdown</th><th>First loss breach</th></tr><tr><td>EURUSD</td><td>development</td><td>base</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr><tr><td>EURUSD</td><td>development</td><td>stress</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr><tr><td>GBPUSD</td><td>development</td><td>base</td><td>1</td><td>0.0%</td><td>$-14.89</td><td>0.00</td><td>$14.89</td><td>none</td></tr><tr><td>GBPUSD</td><td>development</td><td>stress</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr><tr><td>EURUSD</td><td>validation</td><td>base</td><td>3</td><td>66.7%</td><td>$+17.47</td><td>2.21</td><td>$19.14</td><td>none</td></tr><tr><td>EURUSD</td><td>validation</td><td>stress</td><td>1</td><td>100.0%</td><td>$+13.64</td><td>n/a</td><td>$6.04</td><td>none</td></tr><tr><td>GBPUSD</td><td>validation</td><td>base</td><td>4</td><td>0.0%</td><td>$-40.35</td><td>0.00</td><td>$52.39</td><td>none</td></tr><tr><td>GBPUSD</td><td>validation</td><td>stress</td><td>0</td><td>0.0%</td><td>$+0.00</td><td>n/a</td><td>$0.00</td><td>none</td></tr></table><h2>Predeclared decision checks</h2><pre>{
+  &quot;status&quot;: &quot;not_eligible_for_broker_demo_promotion&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;check&quot;: &quot;base: portfolio trade count&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 4
+    },
+    {
+      &quot;check&quot;: &quot;base: portfolio net positive&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: 24.555833333329247
+    },
+    {
+      &quot;check&quot;: &quot;base: weekly block confidence lower bound positive&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: [
+        -0.1508750000000162,
+        0.8381597222221444
+      ]
+    },
+    {
+      &quot;check&quot;: &quot;base: intraday drawdown within $250&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: 17.780000000005202
+    },
+    {
+      &quot;check&quot;: &quot;base: no challenge loss breach&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: null
+    },
+    {
+      &quot;check&quot;: &quot;base: positive confirmation 2025&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: 14.75999999999749
+    },
+    {
+      &quot;check&quot;: &quot;base: positive confirmation 2026&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: 9.795833333331757
+    },
+    {
+      &quot;check&quot;: &quot;base: AUDUSD trade count&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 4
+    },
+    {
+      &quot;check&quot;: &quot;base: AUDUSD net positive&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: 24.555833333329247
+    },
+    {
+      &quot;check&quot;: &quot;base: NZDUSD trade count&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0
+    },
+    {
+      &quot;check&quot;: &quot;base: NZDUSD net positive&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0.0
+    },
+    {
+      &quot;check&quot;: &quot;stress: portfolio trade count&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0
+    },
+    {
+      &quot;check&quot;: &quot;stress: portfolio net positive&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0.0
+    },
+    {
+      &quot;check&quot;: &quot;stress: weekly block confidence lower bound positive&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      &quot;check&quot;: &quot;stress: intraday drawdown within $250&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: 0.0
+    },
+    {
+      &quot;check&quot;: &quot;stress: no challenge loss breach&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: null
+    },
+    {
+      &quot;check&quot;: &quot;stress: positive confirmation 2025&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0.0
+    },
+    {
+      &quot;check&quot;: &quot;stress: positive confirmation 2026&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0.0
+    },
+    {
+      &quot;check&quot;: &quot;stress: AUDUSD trade count&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0
+    },
+    {
+      &quot;check&quot;: &quot;stress: AUDUSD net positive&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0.0
+    },
+    {
+      &quot;check&quot;: &quot;stress: NZDUSD trade count&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0
+    },
+    {
+      &quot;check&quot;: &quot;stress: NZDUSD net positive&quot;,
+      &quot;passed&quot;: false,
+      &quot;observed&quot;: 0.0
+    },
+    {
+      &quot;check&quot;: &quot;base: portfolio profit factor at least 1.10&quot;,
+      &quot;passed&quot;: true,
+      &quot;observed&quot;: 5.54737654320866
+    }
+  ],
+  &quot;failedChecks&quot;: [
+    &quot;base: portfolio trade count&quot;,
+    &quot;base: weekly block confidence lower bound positive&quot;,
+    &quot;base: AUDUSD trade count&quot;,
+    &quot;base: NZDUSD trade count&quot;,
+    &quot;base: NZDUSD net positive&quot;,
+    &quot;stress: portfolio trade count&quot;,
+    &quot;stress: portfolio net positive&quot;,
+    &quot;stress: weekly block confidence lower bound positive&quot;,
+    &quot;stress: positive confirmation 2025&quot;,
+    &quot;stress: positive confirmation 2026&quot;,
+    &quot;stress: AUDUSD trade count&quot;,
+    &quot;stress: AUDUSD net positive&quot;,
+    &quot;stress: NZDUSD trade count&quot;,
+    &quot;stress: NZDUSD net positive&quot;
+  ],
+  &quot;executionEnabled&quot;: false,
+  &quot;note&quot;: &quot;One frozen version, with no search over parameters. Do not interpret failure as a test of every range-reversion strategy. Do not retune against this now-viewed confirmation period.&quot;
+}</pre><h2>Fixed strategy</h2><pre>{
+  &quot;barMinutes&quot;: 5,
+  &quot;historyBars&quot;: 24,
+  &quot;bandStandardDeviations&quot;: 2,
+  &quot;standardDeviationDof&quot;: 0,
+  &quot;maximumEfficiencyRatio&quot;: 0.25,
+  &quot;efficiencyDefinition&quot;: &quot;Absolute net move across the prior 24 completed closes / sum of absolute adjacent close changes within those 24 closes; zero path is rejected&quot;,
+  &quot;minimumRangePips&quot;: 10,
+  &quot;maximumRangePips&quot;: 60,
+  &quot;maximumMeanDriftFractionOfRange&quot;: 0.25,
+  &quot;rangeDefinition&quot;: &quot;High-low of prior 24 M5 candles; mean drift is absolute difference between means of prior first 12 and last 12 closes&quot;,
+  &quot;historyMustBeContiguousAndActive&quot;: true,
+  &quot;entryStartUtcMinute&quot;: 30,
+  &quot;entryEndUtcMinuteExclusive&quot;: 300,
+  &quot;long&quot;: &quot;Prior close below lower band calculated from prior 24 closes; current completed close returns above that same band, remains below mean and rises from prior close&quot;,
+  &quot;short&quot;: &quot;Prior close above upper band calculated from prior 24 closes; current completed close returns below that same band, remains above mean and falls from prior close&quot;,
+  &quot;stopAtrBuffer&quot;: 0.5,
+  &quot;atrBars&quot;: 14,
+  &quot;stop&quot;: &quot;Beyond the more adverse extreme of the confirmation candle and preceding candle, plus 0.5 times the previous completed M5 ATR14&quot;,
+  &quot;minimumStopPips&quot;: 5,
+  &quot;maximumStopPips&quot;: 25,
+  &quot;target&quot;: &quot;Prior 24-close mean frozen at entry; never move stop or target to accommodate a losing trade&quot;,
+  &quot;minimumNetRewardToRisk&quot;: 1,
+  &quot;netRewardToRiskDefinition&quot;: &quot;At actual modelled entry, expected target profit less full round-trip commission and adverse exit slippage / expected stop loss including those same costs; reject below 1.0&quot;
+}</pre><h2>Execution assumptions</h2><pre>{
+  &quot;riskBudgetUsdPerTrade&quot;: 15,
+  &quot;maxOpenPositionsPortfolio&quot;: 1,
+  &quot;maxEntriesPerUtcDayPortfolio&quot;: 2,
+  &quot;internalDailyLossStopUsd&quot;: 30,
+  &quot;maximumHoldMinutes&quot;: 60,
+  &quot;forceFlatUtcMinute&quot;: 360,
+  &quot;entry&quot;: &quot;Next M1 open after completed signal, buy ask and sell bid; reject when current quoted spread exceeds 20% of stop distance&quot;,
+  &quot;exit&quot;: &quot;Bid for long, ask for short. Stop first if both barriers occur within one M1 candle; gap stops filled at adverse open, target gaps capped at target. Time exits use current executable quote with slippage. Never wait for an artificial minimum hold to avoid Quick Strike.&quot;,
+  &quot;tieBreak&quot;: &quot;If flat and multiple symbols signal at the same minute, highest net reward/risk wins, then alphabetical symbol. No entries on a minute where a position was already open at its start.&quot;,
+  &quot;lotStep&quot;: 0.01,
+  &quot;contractUnits&quot;: 100000,
+  &quot;referenceLeverage&quot;: 100,
+  &quot;maximumMarginFraction&quot;: 0.2,
+  &quot;costs&quot;: {
+    &quot;base&quot;: {
+      &quot;spreadFloorPips&quot;: {
+        &quot;EURUSD&quot;: 0.8,
+        &quot;GBPUSD&quot;: 1.0,
+        &quot;AUDUSD&quot;: 1.0,
+        &quot;NZDUSD&quot;: 1.4
+      },
+      &quot;observedSpreadMultiplier&quot;: 1,
+      &quot;slippagePips&quot;: 0.2,
+      &quot;roundTripCommissionPerLotUsd&quot;: 10
+    },
+    &quot;stress&quot;: {
+      &quot;spreadFloorPips&quot;: {
+        &quot;EURUSD&quot;: 1.6,
+        &quot;GBPUSD&quot;: 2.0,
+        &quot;AUDUSD&quot;: 2.0,
+        &quot;NZDUSD&quot;: 2.8
+      },
+      &quot;observedSpreadMultiplier&quot;: 2,
+      &quot;slippagePips&quot;: 0.5,
+      &quot;roundTripCommissionPerLotUsd&quot;: 10
+    }
+  },
+  &quot;costSource&quot;: &quot;https://fundednext.com/general-rules/cfds/symbols-and-conditions&quot;,
+  &quot;costLimit&quot;: &quot;Spread floors and slippage are explicit research assumptions, not measured FundedNext fills. General rules publish $5 per side, hence $10 round trip; confirm the specific account&#x27;s deal charges and symbol specifications before deployment.&quot;,
+  &quot;noGridOrAveragingDown&quot;: true,
+  &quot;noMartingale&quot;: true,
+  &quot;noOvernightPositions&quot;: true,
+  &quot;newsFilter&quot;: &quot;None; Asian economic-release days remain in the test. Session choice alone does not guarantee calm trading.&quot;
+}</pre><h2>Data coverage</h2><pre>[
+  {
+    &quot;symbol&quot;: &quot;EURUSD&quot;,
+    &quot;minuteRecords&quot;: 1078560,
+    &quot;first&quot;: &quot;2024-01-02 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;validSessionDays&quot;: 747,
+    &quot;excludedSessions&quot;: [
+      {
+        &quot;date&quot;: &quot;2025-01-01&quot;,
+        &quot;reason&quot;: &quot;no active quotes&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2026-01-01&quot;,
+        &quot;reason&quot;: &quot;no active quotes&quot;
+      }
+    ],
+    &quot;joinedDataSha256&quot;: &quot;da538d58675bc0fe82ca58ff958ef5b21925b608e35a3c026e6f752220d11cd7&quot;
+  },
+  {
+    &quot;symbol&quot;: &quot;GBPUSD&quot;,
+    &quot;minuteRecords&quot;: 1078560,
+    &quot;first&quot;: &quot;2024-01-02 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;validSessionDays&quot;: 747,
+    &quot;excludedSessions&quot;: [
+      {
+        &quot;date&quot;: &quot;2025-01-01&quot;,
+        &quot;reason&quot;: &quot;no active quotes&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2026-01-01&quot;,
+        &quot;reason&quot;: &quot;no active quotes&quot;
+      }
+    ],
+    &quot;joinedDataSha256&quot;: &quot;dd138c31b8a205d70a823846476f41f62bee5aea77ae2df590967bd8806fa1f0&quot;
+  },
+  {
+    &quot;symbol&quot;: &quot;AUDUSD&quot;,
+    &quot;minuteRecords&quot;: 518400,
+    &quot;first&quot;: &quot;2025-06-30 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;validSessionDays&quot;: 359,
+    &quot;excludedSessions&quot;: [
+      {
+        &quot;date&quot;: &quot;2026-01-01&quot;,
+        &quot;reason&quot;: &quot;no active quotes&quot;
+      }
+    ],
+    &quot;joinedDataSha256&quot;: &quot;777f5bd0a0ccaf5ee41204681f9693c3c0aacb3f968f37de3edc6b6b82e2718b&quot;
+  },
+  {
+    &quot;symbol&quot;: &quot;NZDUSD&quot;,
+    &quot;minuteRecords&quot;: 518400,
+    &quot;first&quot;: &quot;2025-06-30 00:00:00+00:00&quot;,
+    &quot;last&quot;: &quot;2026-11-13 23:59:00+00:00&quot;,
+    &quot;validSessionDays&quot;: 359,
+    &quot;excludedSessions&quot;: [
+      {
+        &quot;date&quot;: &quot;2026-01-01&quot;,
+        &quot;reason&quot;: &quot;no active quotes&quot;
+      }
+    ],
+    &quot;joinedDataSha256&quot;: &quot;c4f1b92f8175fa86a060c50827793c63ffc58463365e0d9846ca4f52f6760fd6&quot;
+  }
+]</pre><h2>Independent accounting audit</h2><pre>{
+  &quot;passed&quot;: true,
+  &quot;simulatedFillsAudited&quot;: 17,
+  &quot;checks&quot;: [
+    &quot;Independent price/volume/commission cash reconciliation&quot;,
+    &quot;Entries reconcile to reference bid/ask and declared costs&quot;,
+    &quot;Planned stop risk &lt;= $15, volume rounded down to 0.01 lot&quot;,
+    &quot;No overlap across portfolio symbols; at most two entries per UTC day&quot;,
+    &quot;Session and 60-minute holding limits; no overnight positions&quot;,
+    &quot;Comparison totals reconcile to trades and daily cash&quot;
+  ]
+}</pre><h2>Limits</h2><ul><li>No tick ordering or proof of sub-30-second Quick Strike compliance</li><li>No broker-specific rejects, stop-distance, fill latency, swap or symbol specification verification; no rollover is intentionally held</li><li>Mid highs/lows are averages of separate bid/ask candle extremes, not simultaneous tick midpoints</li><li>Two confirmation pairs share USD exposure and the same dates; confirmation is not proof of independence or future returns</li><li>Conservative M1 worst-case equity ordering can overstate drawdown; minute data can still miss executable-price dynamics</li><li>No economic-calendar filter or claims to copy proprietary EA code</li><li>Potential first-minute winning profit is reported as a warning for tick-level verification, not as a measured Quick Strike percentage.</li><li>Four-week block bootstrap confidence intervals reflect sample uncertainty, not a probability of future success.</li></ul><p>Sources: <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/">Dukascopy data</a>, <a href="https://fundednext.com/general-rules/cfds/symbols-and-conditions">FundedNext conditions</a>, <a href="https://fundednext.com/general-rules/cfds/trading-objectives">FundedNext loss objectives</a>.</p><p>Files: <a href="comparison.csv">comparison CSV</a>, <a href="trades.csv">simulated fills</a>, <a href="signals.csv">signals</a>, <a href="frozen-plan.json">frozen rules</a>, <a href="report.json">full report</a>, <a href="audit.json">audit</a>, <a href="data-manifest.json">download provenance</a>.</p><pre>npm run forex:range:data
+npm run test:forex:range
+npm run forex:range:report</pre></body></html>
