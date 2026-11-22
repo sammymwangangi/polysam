@@ -1,0 +1,48 @@
+{
+  "before": {
+    "bytes": 3080765,
+    "durationSeconds": 5.002057,
+    "bytesPerSecond": 615899.6188967859
+  },
+  "after": {
+    "measuredAtUtc": "2026-11-21T12:21:15.774072+00:00",
+    "encoding": "gzip",
+    "patches": true,
+    "durationSeconds": 30.201233700999637,
+    "wirePayloadBytes": 409032,
+    "decodedBytes": 2325718,
+    "snapshots": 31,
+    "wireBytesPerSecond": 13543.552692235264,
+    "projectedGiBPerDayPerConnection": 1.0897991737435822,
+    "note": "Short loopback sample, not an invoice or a guarantee of long-term bandwidth.",
+    "lastHealth": {
+      "now": "2026-11-21T12:21:14.938Z",
+      "running": true,
+      "paused": false,
+      "paperPaused": false,
+      "feedHealth": {
+        "clobConnected": true,
+        "clobLagMs": -165.68701171875,
+        "twapFresh": true,
+        "rawFresh": true,
+        "twapAgeMs": 472,
+        "rawAgeMs": 651,
+        "watchdogTrips": 0
+      }
+    },
+    "liveArmed": false
+  },
+  "reductionPercent": 97.8010129773266,
+  "validation": {
+    "transportTests": 9,
+    "typecheckPassed": true,
+    "remoteTestsPassed": true,
+    "settingsUnchanged": true,
+    "liveTradesPreserved": 312,
+    "paperTradesPreserved": 2401,
+    "liveArmed": false
+  },
+  "deploymentBackup": "/home/limitlesssoftwares/sammy/data/maintenance/dashboard-stream-20261121T122028Z",
+  "activation": "Reload each previously open dashboard tab to use negotiated patches. Existing tabs already benefit from gzip and one-second update coalescing.",
+  "limitations": "Short loopback samples at different market moments; excludes other VM traffic, taxes and billing adjustments."
+}

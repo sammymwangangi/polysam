@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-11-16T18:58:51.596604+00:00",
+  "ordersPlaced": false,
+  "algoTradingEnabled": false,
+  "positions": 0,
+  "pendingOrders": 0,
+  "specification": {
+    "digits": 3,
+    "point": 0.001,
+    "trade_contract_size": 100000.0,
+    "trade_tick_size": 0.001,
+    "trade_tick_value": 0.6270771932024832,
+    "trade_tick_value_profit": 0.6270771932024832,
+    "trade_tick_value_loss": 0.6271007876385893,
+    "volume_min": 0.01,
+    "volume_step": 0.01,
+    "trade_stops_level": 0,
+    "currency_profit": "JPY"
+  },
+  "currentTickMinusHostSeconds": 7198.461885213852,
+  "history": [
+    {
+      "rawServerDate": "2024-01-05",
+      "startHour": 2,
+      "ticks": 2497,
+      "error": [
+        1,
+        "Success"
+      ],
+      "firstRaw": 1704423300,
+      "lastRaw": 1704425995,
+      "firstBid": 144.728,
+      "firstAsk": 144.75
+    },
+    {
+      "rawServerDate": "2025-01-10",
+      "startHour": 2,
+      "ticks": 9951,
+      "error": [
+        1,
+        "Success"
+      ],
+      "firstRaw": 1736477700,
+      "lastRaw": 1736480399,
+      "firstBid": 158.11,
+      "firstAsk": 158.114
+    },
+    {
+      "rawServerDate": "2026-01-05",
+      "startHour": 2,
+      "ticks": 5693,
+      "error": [
+        1,
+        "Success"
+      ],
+      "firstRaw": 1767581700,
+      "lastRaw": 1767584399,
+      "firstBid": 157.229,
+      "firstAsk": 157.239
+    },
+    {
+      "rawServerDate": "2026-09-10",
+      "startHour": 3,
+      "ticks": 5209,
+      "error": [
+        1,
+        "Success"
+      ],
+      "firstRaw": 1789012500,
+      "lastRaw": 1789015199,
+      "firstBid": 153.66,
+      "firstAsk": 153.675
+    },
+    {
+      "rawServerDate": "2026-11-13",
+      "startHour": 2,
+      "ticks": 3958,
+      "error": [
+        1,
+        "Success"
+      ],
+      "firstRaw": 1794538500,
+      "lastRaw": 1794541198,
+      "firstBid": 159.837,
+      "firstAsk": 159.85
+    }
+  ]
+}

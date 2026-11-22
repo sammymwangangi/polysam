@@ -1,6 +1,16 @@
 import process from "node:process";
 import { parseLiveWindows, parseSkipDays } from "./liveWindows.js";
+import type { LiveSides } from "./types.js";
 import fs from "node:fs";
+
+/** LIVE_SIDES: Both (default), Up or Down. Any other value stops startup instead of trading both by mistake. */
+export function parseLiveSides(raw: string | undefined): LiveSides {
+  const v = (raw ?? "").trim().toLowerCase();
+  if (!v || v === "both") return "Both";
+  if (v === "up") return "Up";
+  if (v === "down") return "Down";
+  throw new Error(`Invalid LIVE_SIDES "${raw}": use Both, Up or Down`);
+}
 
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
@@ -20,6 +30,35 @@ function bool(name: string, fallback: boolean): boolean {
 function list(name: string, fallback: string): string[] {
   return (process.env[name] ?? fallback).split(",").map((s) => s.trim()).filter(Boolean);
 }
+/** POLYMARKET_BUILDER_CODE: 32-byte hex from the builder profile. A malformed code is ignored (warned), never sent. */
+function builderCode(): string {
+  const raw = (process.env.POLYMARKET_BUILDER_CODE ?? "").trim();
+  if (!raw) return "";
+  if (/^0x[0-9a-fA-F]{64}$/.test(raw)) return raw;
+  console.warn("[builder] POLYMARKET_BUILDER_CODE is not a 0x-prefixed 32-byte hex code; orders are sent WITHOUT a builder code");
+  return "";
+}
+/** An http(s) link, or "" when empty or malformed (warned, never sent: Telegram refuses posts with a bad button link). */
+function urlOrEmpty(name: string): string {
+  const raw = (process.env[name] ?? "").trim();
+  if (!raw || /^https?:\/\/\S+$/.test(raw)) return raw;
+  console.warn(`[config] ${name} is not an http(s) link; ignored`);
+  return "";
+}
+/** One of `allowed` (lower case); anything else is warned and replaced by `fallback`. */
+function oneOf(name: string, allowed: string[], fallback: string): string {
+  const raw = (process.env[name] ?? "").trim().toLowerCase();
+  if (!raw) return fallback;
+  if (allowed.includes(raw)) return raw;
+  console.warn(`[config] ${name}="${raw}" is not one of ${allowed.join(", ")}; using ${fallback}`);
+  return fallback;
+}
+/** "HH:MM" EAT, or "" (off). */
+function clockTime(name: string, fallback: string): string {
+  const raw = (process.env[name] ?? fallback).trim();
+  if (raw && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(raw)) throw new Error(`${name}: invalid time "${raw}" (use HH:MM, e.g. 23:10)`);
+  return raw;
+}
 function hourWindow(name: string, fallback: string): { startHour: number; endHour: number } | undefined {
   const raw = (process.env[name] ?? fallback).trim();
   if (raw === "" || raw.toLowerCase() === "off") return undefined;
@@ -31,12 +70,17 @@ function hourWindow(name: string, fallback: string): { startHour: number; endHou
 
 export const config = {
   mode: process.env.MODE ?? "paper",
+  settlementResearchModel: process.env.SETTLEMENT_RESEARCH_MODEL ?? "",
   realAccountMode: (process.env.REAL_ACCOUNT_MODE ?? "off").toLowerCase(),
+  /** Paper-only pause (dashboard PAUSE PAPER): no new paper trades, live keeps trading on the same signals. Saved to .env. */
+  paperPaused: bool("PAPER_PAUSED", false),
   polymarketWalletAddress: process.env.POLYMARKET_WALLET_ADDRESS ?? "",
   polymarketPrivateKey: process.env.POLYMARKET_PRIVATE_KEY ?? "",
   polymarketBuilderApiKey:process.env.POLYMARKET_BUILDER_API_KEY ?? "",
   polymarketBuilderSecret:process.env.POLYMARKET_BUILDER_SECRET ?? "",
   polymarketBuilderPassphrase:process.env.POLYMARKET_BUILDER_PASSPHRASE ?? "",
+  // Builders Program attribution: tags every live order with this builder profile's code (volume, rewards, fees).
+  polymarketBuilderCode: builderCode(),
   realAccountPollSeconds: num("REAL_ACCOUNT_POLL_SECONDS", 15),
 
   // Trading time is calibrated against Polymarket CLOB server time and then
@@ -82,10 +126,13 @@ export const config = {
   liveWindowsEat: parseLiveWindows(process.env.LIVE_WINDOWS_EAT),
   // Weekdays (EAT) with no new LIVE entries at all, e.g. "Fri". Paper still trades every day.
   liveSkipDaysEat: parseSkipDays(process.env.LIVE_SKIP_DAYS_EAT),
+  // Which side LIVE may buy: Both, Up or Down. The other side keeps trading on paper. Dashboard: LIVE SIDE toggle.
+  liveSides: parseLiveSides(process.env.LIVE_SIDES),
   liveAutoRedeem: bool("LIVE_AUTO_REDEEM", true),
   liveMinCompletedTrades: Math.max(1, Math.round(num("LIVE_MIN_COMPLETED_TRADES", 50))),
   liveRequirePositivePnl: bool("LIVE_REQUIRE_POSITIVE_PNL", true),
-  asset: process.env.ASSET ?? "ETH",
+  // Which Up/Down market SAMMY trades: ASSET (ETH, BTC, SOL, XRP) and WINDOW_SECONDS (300 = 5m, 900 = 15m).
+  asset: (process.env.ASSET ?? "ETH").toUpperCase(),
   windowSeconds: num("WINDOW_SECONDS", 300),
 
   bankrollUsd: num("PAPER_BANKROLL_USD", 100),
@@ -95,6 +142,8 @@ export const config = {
 
   entryMinPrice: num("SAMMY_ENTRY_MIN_PRICE", 0.85),
   entryMaxPrice: num("SAMMY_ENTRY_MAX_PRICE", 0.95),
+  // Opt-in paper-only research. Zero leaves the existing SAMMY strategy unchanged.
+  researchMinEffectiveEntryPrice: num("RESEARCH_MIN_EFFECTIVE_ENTRY_PRICE", 0),
   maxSecondsRemaining: num("SAMMY_MAX_SECONDS_REMAINING", 110),
   minSecondsRemaining: num("SAMMY_MIN_SECONDS_REMAINING", 12),
   confirmTicks: Math.max(1, Math.round(num("SAMMY_CONFIRM_TICKS", 2))),
@@ -180,10 +229,47 @@ export const config = {
   newsExtraBlackoutsEat: process.env.NEWS_EXTRA_BLACKOUTS_EAT ?? "",
   newsBlockIfUnavailable: bool("NEWS_BLOCK_IF_UNAVAILABLE", false),
 
+  // MARKET WATCH: warns the owner (dashboard banner + popup, Telegram) when markets, events or news look dangerous.
+  // It never trades, blocks or changes anything by itself; the owner decides (buttons: side only / disarm).
+  marketWatchEnabled: bool("MARKET_WATCH_ENABLED", true),
+  // Telegram briefs (EAT): a full report at these times every day.
+  marketWatchBriefEat: list("MARKET_WATCH_BRIEF_EAT", "07:30,20:00"),
+  // No Telegram warnings in these hours (EAT); the morning brief covers them. The dashboard always updates.
+  marketWatchQuietEat: process.env.MARKET_WATCH_QUIET_EAT ?? "23:00-07:00",
+  // Lower the warning level only after it has stayed calmer this long (stops flickering).
+  marketWatchCooldownMin: Math.max(5, num("MARKET_WATCH_COOLDOWN_MIN", 30)),
+  // Thresholds, calibrated on Oct 7 - Nov 4 2026 (AMBER ~20% of daytime, RED ~5%):
+  // jumpiness = average 5-minute ETH swing over the last hour / normal daytime swing over the last 7 days.
+  marketWatchJumpyAmber: num("MARKET_WATCH_JUMPY_AMBER", 1.6),
+  marketWatchJumpyRed: num("MARKET_WATCH_JUMPY_RED", 2.5),
+  marketWatchMove1hAmberPct: num("MARKET_WATCH_MOVE1H_AMBER_PCT", 1.2),
+  marketWatchMove1hRedPct: num("MARKET_WATCH_MOVE1H_RED_PCT", 2.5),
+  marketWatchBtcMove1hAmberPct: num("MARKET_WATCH_BTC_MOVE1H_AMBER_PCT", 1.5),
+  marketWatchBtcMove1hRedPct: num("MARKET_WATCH_BTC_MOVE1H_RED_PCT", 2.5),
+  // News headlines (RSS) read every 10 minutes.
+  marketWatchFeeds: list("MARKET_WATCH_FEEDS", [
+    "https://www.coindesk.com/arc/outboundfeeds/rss",
+    "https://cointelegraph.com/rss",
+    "https://www.theblock.co/rss.xml",
+    "https://decrypt.co/feed",
+    "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+  ].join(",")),
+  // AI news reader (OpenAI, uses OPENAI_API_KEY). Separate from LLM_ENABLED, which is the old per-trade nudge.
+  marketWatchLlm: bool("MARKET_WATCH_LLM", true),
+  marketWatchLlmModel: process.env.MARKET_WATCH_LLM_MODEL || process.env.LLM_MODEL || "gpt-5.6-luna",
+  // Let the AI search the web for upcoming events (falls back to headlines only if the model refuses the tool).
+  marketWatchWebSearch: bool("MARKET_WATCH_WEB_SEARCH", true),
+  marketWatchLlmEveryHours: Math.max(1, num("MARKET_WATCH_LLM_EVERY_HOURS", 3)),
+  marketWatchLlmMaxPerDay: Math.max(1, Math.round(num("MARKET_WATCH_LLM_MAX_PER_DAY", 20))),
+  marketWatchLlmTimeoutMs: Math.max(10_000, num("MARKET_WATCH_LLM_TIMEOUT_MS", 120_000)),
+
   // Phone alerts via a Telegram bot: token from @BotFather, chat id from `npm run alerts:setup`.
   telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? "",
   telegramChatId: process.env.TELEGRAM_CHAT_ID ?? "",
   alertBotName: process.env.ALERT_BOT_NAME ?? "",
+  // Phone commands (/status, /pnl, /arm ...) from TELEGRAM_CHAT_ID only. Only one bot per Telegram token may have this on.
+  telegramCommands: bool("TELEGRAM_COMMANDS", true),
   alertLiveEntries: bool("ALERT_LIVE_ENTRIES", false),
   alertLiveWins: bool("ALERT_LIVE_WINS", false),
   alertPaperLosses: bool("ALERT_PAPER_LOSSES", false),
@@ -191,6 +277,48 @@ export const config = {
   alertDisarmedInWindowMin: num("ALERT_DISARMED_IN_WINDOW_MIN", 5),
   // Daily summary time in EAT ("" = off).
   alertDailySummaryEat: process.env.ALERT_DAILY_SUMMARY_EAT ?? "23:05",
+
+  // PUBLIC RESULTS CHANNEL: posts every settled LIVE trade of this bot's wallet (wins and losses, never entries)
+  // and a daily summary to a public Telegram channel. Off while PUBLIC_CHANNEL_CHAT_ID is empty.
+  // The TELEGRAM_BOT_TOKEN bot must be an admin of the channel.
+  publicChannelChatId: (process.env.PUBLIC_CHANNEL_CHAT_ID ?? "").trim(),
+  // Season start (EAT): "2026-11-06" or "2026-11-06 10:30". Empty = the moment the channel is first switched on.
+  publicSeasonStart: (process.env.PUBLIC_SEASON_START ?? "").trim(),
+  publicSeasonName: process.env.PUBLIC_SEASON_NAME || "Season 1",
+  publicBrand: process.env.PUBLIC_BRAND || "SAMMY ETH 5M",
+  // "units" (no dollar amounts shown) or "usd". 1 unit = PUBLIC_UNIT_USD dollars (default LIVE_STAKE_USD), so the
+  // unit result always has the same sign and shape as the dollar result, even when window stakes differ.
+  publicUnits: (process.env.PUBLIC_UNITS || "units").toLowerCase(),
+  publicUnitUsd: num("PUBLIC_UNIT_USD", num("LIVE_STAKE_USD", 5)),
+  publicDailyAtEat: clockTime("PUBLIC_DAILY_AT_EAT", "23:10"),
+  // Optional link printed under the daily summary (full record, sign-up page ...).
+  publicLink: (process.env.PUBLIC_LINK ?? "").trim(),
+  // Show the wallet's Polymarket profile so anyone can verify the trades on-chain.
+  publicShowWallet: bool("PUBLIC_SHOW_WALLET", false),
+  publicFooter: process.env.PUBLIC_FOOTER ?? "Trading involves risk. Past results don't guarantee future returns. Not financial advice.",
+  // Pinned scoreboard: one channel message, pinned once, edited after every trade (record, result, streak, today).
+  publicPinScoreboard: bool("PUBLIC_PIN_SCOREBOARD", true),
+  // Result images (1080x1920) for TikTok / WhatsApp status. "owner": each win and each daily summary are sent to
+  // your private TELEGRAM_CHAT_ID as files ready to post. "both": also post the daily summary in the channel as an
+  // image. "off": no images.
+  publicCards: oneOf("PUBLIC_CARDS", ["owner", "both", "off"], "owner"),
+  // Name printed at the bottom of the images, e.g. t.me/eth5m_official. Empty = the channel's own @username.
+  publicHandle: (process.env.PUBLIC_HANDLE ?? "").trim(),
+  // Button under the scoreboard and the daily summary, e.g. a VIP channel invite link with "Request admin approval"
+  // turned on, so every tap lands in that channel's join requests (your waitlist). Empty = no button.
+  publicWaitlistUrl: urlOrEmpty("PUBLIC_WAITLIST_URL"),
+  publicWaitlistText: process.env.PUBLIC_WAITLIST_TEXT || "⭐ Join the VIP waitlist",
+  // Website snapshots: the bot writes data/site/results.json (season record, same facts as the channel) and
+  // data/site/watch.json (Market Watch light, events, AI brief) for `npm run site`. Small files, only on change.
+  publicSiteExport: bool("PUBLIC_SITE_EXPORT", true),
+
+  // WEBSITE (`npm run site`, a separate process from the bot): landing page + SAMMY Terminal. Listens on
+  // SITE_HOST:SITE_PORT (127.0.0.1 by default: put Caddy or a Cloudflare tunnel in front to make it public).
+  siteHost: (process.env.SITE_HOST ?? "127.0.0.1").trim(),
+  sitePort: num("SITE_PORT", 8090),
+  // Up/Down markets shown in the terminal (Polymarket has btc, eth, sol, xrp, doge, bnb at 5 and 15 minutes).
+  siteCoins: list("SITE_COINS", "btc,eth,sol,xrp,doge,bnb").map((c) => c.toLowerCase()),
+  siteWindows: list("SITE_WINDOWS", "5,15").map(Number).filter((m) => m === 5 || m === 15),
 
   // Journal housekeeping: gzip shadow-*.ndjson older than N days (about 10x smaller, nothing is lost);
   // optionally delete compressed logs older than M days (0 = keep forever).
@@ -216,6 +344,9 @@ export const config = {
 
 if (config.mode !== "paper") throw new Error("MODE remains paper: SAMMY keeps a parallel paper ledger even when REAL_ACCOUNT_MODE=live.");
 if (!["off", "readonly", "shadow", "live"].includes(config.realAccountMode)) throw new Error("REAL_ACCOUNT_MODE must be off, readonly, shadow, or live");
+if (config.settlementResearchModel && (config.realAccountMode !== "off" || config.asset !== "ETH" || config.windowSeconds !== 300 || !config.holdToSettlement || config.researchMinEffectiveEntryPrice !== 0)) {
+  throw new Error("Settlement research requires paper-only ETH 5m, hold to settlement, and no separate price-floor filter");
+}
 if (config.realAccountMode === "live" && !config.liveTradingEnabled) {
   throw new Error("REAL_ACCOUNT_MODE=live requires LIVE_TRADING_ENABLED=true. Runtime still starts DISARMED and requires operator arming in the dashboard.");
 }
@@ -228,14 +359,26 @@ if (config.realAccountMode !== "off" && !/^0x[a-fA-F0-9]{40}$/.test(config.polym
 if (config.entryMinPrice <= 0 || config.entryMaxPrice >= 1 || config.entryMinPrice >= config.entryMaxPrice) {
   throw new Error("Invalid Sammy entry price band");
 }
+if (config.researchMinEffectiveEntryPrice < 0 || config.researchMinEffectiveEntryPrice >= 1) throw new Error("Invalid RESEARCH_MIN_EFFECTIVE_ENTRY_PRICE");
+if (config.researchMinEffectiveEntryPrice > 0 && config.realAccountMode !== "off") throw new Error("Research entry floor is paper-only: REAL_ACCOUNT_MODE must be off");
 
+if (!["ETH", "BTC", "SOL", "XRP"].includes(config.asset)) throw new Error("ASSET must be ETH, BTC, SOL or XRP");
+if (![300, 900].includes(config.windowSeconds)) throw new Error("WINDOW_SECONDS must be 300 (5m) or 900 (15m)");
+if (config.realAccountMode !== "off" && (config.asset !== "ETH" || config.windowSeconds !== 300)) {
+  throw new Error("Only ETH 5m may use a real account; run other markets with REAL_ACCOUNT_MODE=off (paper only).");
+}
 if (config.liveStakeUsd <= 0) throw new Error("LIVE_STAKE_USD must be > 0");
 if (config.liveMaxDailyLossUsd <= 0) throw new Error("LIVE_MAX_DAILY_LOSS_USD must be > 0");
 if (config.liveStopLossUsd < 0 || config.liveStopLossUsd >= config.liveStakeUsd) throw new Error("LIVE_STOP_LOSS_USD must be >= 0 and below LIVE_STAKE_USD");
 if (config.paperStopLossUsd < 0 || config.paperStopLossUsd >= config.stakeUsd) throw new Error("PAPER_STOP_LOSS_USD must be >= 0 and below PAPER_STAKE_USD");
 if (config.liveStopMaxSlippageCents < 0 || config.liveStopMaxSlippageCents > 50) throw new Error("LIVE_STOP_MAX_SLIPPAGE_CENTS must be between 0 and 50");
 if (!["Low", "Medium", "High"].includes(config.newsMinImpact)) throw new Error("NEWS_MIN_IMPACT must be Low, Medium or High");
+for (const t of config.marketWatchBriefEat) if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error(`MARKET_WATCH_BRIEF_EAT: invalid time "${t}" (use e.g. 07:30,20:00)`);
+if (!(config.marketWatchJumpyAmber > 1 && config.marketWatchJumpyRed > config.marketWatchJumpyAmber)) throw new Error("MARKET_WATCH_JUMPY_RED must be above MARKET_WATCH_JUMPY_AMBER, both above 1");
+if (!(config.marketWatchMove1hAmberPct > 0 && config.marketWatchMove1hRedPct > config.marketWatchMove1hAmberPct)) throw new Error("MARKET_WATCH_MOVE1H_RED_PCT must be above MARKET_WATCH_MOVE1H_AMBER_PCT");
 if (config.logDeleteAfterDays > 0 && config.logDeleteAfterDays <= config.logCompressAfterDays) throw new Error("LOG_DELETE_AFTER_DAYS must be 0 (keep) or greater than LOG_COMPRESS_AFTER_DAYS");
 if (config.liveMaxPriceToleranceCents < 0 || config.liveMaxPriceToleranceCents > 3) throw new Error("LIVE_MAX_PRICE_TOLERANCE_CENTS must be between 0 and 3");
 if (config.liveMaxSlippageCents < 0 || config.liveMaxSlippageCents > 20) throw new Error("LIVE_MAX_SLIPPAGE_CENTS must be between 0 and 20");
+if (!["units", "usd"].includes(config.publicUnits)) throw new Error('PUBLIC_UNITS must be "units" or "usd"');
+if (config.publicSeasonStart && !/^\d{4}-\d{2}-\d{2}( \d{1,2}:\d{2})?$/.test(config.publicSeasonStart)) throw new Error('PUBLIC_SEASON_START must look like 2026-11-06 or "2026-11-06 10:30" (EAT)');
 if (config.liveFokRetryDelayMs > config.liveFokRetryMaxTotalMs && config.liveFokRetryCount > 0) throw new Error("LIVE_FOK_RETRY_DELAY_MS cannot exceed LIVE_FOK_RETRY_MAX_TOTAL_MS when retries are enabled");

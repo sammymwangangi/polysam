@@ -1,5 +1,5 @@
 {
- "lastFetchAt": 1792571560538,
+ "lastFetchAt": 1792578760938,
  "events": [
   {
    "title": "IMF Meetings",
@@ -384,6 +384,13 @@
    "country": "CHF",
    "impact": "Low",
    "atMs": 1792654200000,
+   "source": "calendar"
+  },
+  {
+   "title": "Foreign Direct Investment ytd/y",
+   "country": "CNY",
+   "impact": "Low",
+   "atMs": 1792660200000,
    "source": "calendar"
   },
   {

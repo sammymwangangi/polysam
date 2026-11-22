@@ -1,0 +1,23 @@
+{
+  "checkedAtUtc": "2026-11-17T09:56:48.940654+00:00",
+  "source": "Read-only SSH summary of sammy-bot /home/limitlesssoftwares/sammy/data/live-pilot-state.json and runtime-state.json",
+  "summaryScript": "scripts/sammy-window-review.py",
+  "referenceWindowsEat": ["11:05-11:30", "12:20-12:50", "13:25-14:00", "21:00-21:30", "22:05-22:30", "22:30-23:00"],
+  "period": "Entries from 2026-11-01 00:00 UTC through the snapshot; closed records only",
+  "liveAllTime": {"trades":310,"wins":262,"losses":48,"realizedPnlUsd":-329.828928},
+  "liveSinceNov1": {"trades":71,"wins":62,"losses":9,"realizedPnlUsd":-73.104872},
+  "liveInsideReferenceSinceNov1": {"trades":58,"wins":50,"losses":8,"realizedPnlUsd":-73.314504,"averageWinnerUsd":2.66032792,"averageLoserUsd":-25.791362499999998,"fixedStakeUnitSum":-2.5314357000000003,"meanWinningUnitReturn":0.09048321933333334,"meanLosingUnitCost":0.8819495833333333,"breakEvenWinRateAtObservedNormalizedPayoffs":0.9069516998139053},
+  "liveOutsideReferenceSinceNov1": {"trades":13,"wins":12,"losses":1,"realizedPnlUsd":0.2096320000000001,"fixedStakeUnitSum":0.020963200000000008},
+  "paperInsideReferenceSinceNov1": {"trades":137,"wins":125,"losses":12,"realizedPnlUsd":-138.2777047735985,"fixedStakeUnitSum":0.38488595178793916},
+  "paperOutsideReferenceSinceNov1": {"trades":879,"wins":792,"losses":87,"realizedPnlUsd":-2893.337692090214,"fixedStakeUnitSum":-14.36724835166512},
+  "caveats": [
+    "Current reference schedule mapped retrospectively; not proof this was the configured schedule for every historical entry.",
+    "Configuration, stake, exit rules, market regimes and selected observations changed. This does not isolate a causal windows-versus-no-windows effect.",
+    "Fixed-stake unit sum divides each recorded P/L by recorded spend or stake. It is a descriptive normalization, not a bankrolled live replay.",
+    "Paper results are simulations. Different stake histories can make raw dollar and normalized comparisons point in different directions.",
+    "Recorded realized trading P/L is not account balance or deposit/withdrawal-adjusted account return. Open positions excluded."
+  ],
+  "conclusion": "The current windows have not established reliable live profitability. Paper normalization suggests they may avoid some poor entries, so neither zero benefit nor profitability without windows follows from this audit.",
+  "settingsChanged":false,
+  "ordersPlaced":false
+}

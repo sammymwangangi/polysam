@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-11-16T19:16:50.020997+00:00",
+  "mode": "probe",
+  "holidaySource": {
+    "url": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+    "sha256": "cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a",
+    "rows": 1067
+  },
+  "clock": {
+    "checkedAt": "2026-11-16T19:12:50.951722+00:00",
+    "tickMinusHostSeconds": 7199.048280239105,
+    "expectedOffsetSeconds": 7200
+  },
+  "sessions": [
+    {
+      "date": "2010-01-05",
+      "clockOffsetHours": 2,
+      "count": 0,
+      "firstRawMs": null,
+      "lastRawMs": null,
+      "rawFrom": "2010-01-05T02:54:00+00:00",
+      "rawTo": "2010-01-05T03:40:00+00:00",
+      "file": "data/forex-tokyo-deep/ticks/USDJPY-2010-01-05-core.npz",
+      "sha256": null,
+      "error": "(-1, 'Terminal: Call failed')"
+    },
+    {
+      "date": "2015-01-20",
+      "clockOffsetHours": 2,
+      "count": 0,
+      "firstRawMs": null,
+      "lastRawMs": null,
+      "rawFrom": "2015-01-20T02:54:00+00:00",
+      "rawTo": "2015-01-20T03:40:00+00:00",
+      "file": "data/forex-tokyo-deep/ticks/USDJPY-2015-01-20-core.npz",
+      "sha256": null,
+      "error": "(-1, 'Terminal: Call failed')"
+    },
+    {
+      "date": "2018-11-15",
+      "clockOffsetHours": 2,
+      "count": 4101,
+      "firstRawMs": 1542250440069,
+      "lastRawMs": 1542253199022,
+      "rawFrom": "2018-11-15T02:54:00+00:00",
+      "rawTo": "2018-11-15T03:40:00+00:00",
+      "file": "data/forex-tokyo-deep/ticks/USDJPY-2018-11-15-core.npz",
+      "sha256": "b94d89e6a01f78ea00d45ba893fca25d0cbd5c4d50137f42f86ddde3f1d7a19b",
+      "error": null
+    },
+    {
+      "date": "2019-01-10",
+      "clockOffsetHours": 2,
+      "count": 3119,
+      "firstRawMs": 1547088841084,
+      "lastRawMs": 1547091599738,
+      "rawFrom": "2019-01-10T02:54:00+00:00",
+      "rawTo": "2019-01-10T03:40:00+00:00",
+      "file": "data/forex-tokyo-deep/ticks/USDJPY-2019-01-10-core.npz",
+      "sha256": "62e87befcd4a423afb10c2561a704f7e84cc7eabd15308669da885c46df78a31",
+      "error": null
+    },
+    {
+      "date": "2020-01-10",
+      "clockOffsetHours": 2,
+      "count": 1034,
+      "firstRawMs": 1578624843511,
+      "lastRawMs": 1578627589814,
+      "rawFrom": "2020-01-10T02:54:00+00:00",
+      "rawTo": "2020-01-10T03:40:00+00:00",
+      "file": "data/forex-tokyo-deep/ticks/USDJPY-2020-01-10-core.npz",
+      "sha256": "781dec6e0da7f5257366e6335bb68619db1bfa6f8d49377f32103f745cd79eb1",
+      "error": null
+    },
+    {
+      "date": "2022-01-20",
+      "clockOffsetHours": 2,
+      "count": 2610,
+      "firstRawMs": 1642647240154,
+      "lastRawMs": 1642649999513,
+      "rawFrom": "2022-01-20T02:54:00+00:00",
+      "rawTo": "2022-01-20T03:40:00+00:00",
+      "file": "data/forex-tokyo-deep/ticks/USDJPY-2022-01-20-core.npz",
+      "sha256": "3d0aa89262bc2ca2e0f7a40ed31eb4918fcd2712bdc0a416dbede86ce2d30567",
+      "error": null
+    }
+  ],
+  "safety": {
+    "checkedAt": "2026-11-16T19:16:50.020985+00:00",
+    "algoTradingEnabled": false,
+    "openPositions": 0,
+    "pendingOrders": 0
+  },
+  "ordersPlaced": false
+}

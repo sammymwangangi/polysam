@@ -1,0 +1,1512 @@
+{
+  "generatedAt": "2026-11-16T18:31:25.664505+00:00",
+  "ordersPlaced": false,
+  "accountIdentifiersIncluded": false,
+  "terminalAlgoTradingEnabled": false,
+  "positions": 0,
+  "pendingOrders": 0,
+  "commissionAudit": {
+    "matchedClosedPositions": [
+      {
+        "symbol": "EURUSD",
+        "entryVolume": 0.01,
+        "exitVolume": 0.01,
+        "entryDeals": 1,
+        "exitDeals": 1,
+        "entryCommissionUsd": -0.05,
+        "exitCommissionUsd": 0.0,
+        "additionalFeeUsd": 0.0,
+        "roundTripCommissionAndFeeUsdPerLot": 5.0,
+        "swapUsd": 0.0,
+        "grossProfitUsd": -0.14
+      },
+      {
+        "symbol": "EURUSD",
+        "entryVolume": 0.01,
+        "exitVolume": 0.01,
+        "entryDeals": 1,
+        "exitDeals": 1,
+        "entryCommissionUsd": -0.05,
+        "exitCommissionUsd": 0.0,
+        "additionalFeeUsd": 0.0,
+        "roundTripCommissionAndFeeUsdPerLot": 5.0,
+        "swapUsd": 0.0,
+        "grossProfitUsd": -0.09
+      },
+      {
+        "symbol": "EURUSD",
+        "entryVolume": 0.01,
+        "exitVolume": 0.01,
+        "entryDeals": 1,
+        "exitDeals": 1,
+        "entryCommissionUsd": -0.05,
+        "exitCommissionUsd": 0.0,
+        "additionalFeeUsd": 0.0,
+        "roundTripCommissionAndFeeUsdPerLot": 5.0,
+        "swapUsd": 0.0,
+        "grossProfitUsd": -0.29
+      },
+      {
+        "symbol": "EURUSD",
+        "entryVolume": 0.01,
+        "exitVolume": 0.01,
+        "entryDeals": 1,
+        "exitDeals": 1,
+        "entryCommissionUsd": -0.05,
+        "exitCommissionUsd": 0.0,
+        "additionalFeeUsd": 0.0,
+        "roundTripCommissionAndFeeUsdPerLot": 5.0,
+        "swapUsd": 0.0,
+        "grossProfitUsd": 0.11
+      }
+    ],
+    "unmatchedOrReversedPositions": 0,
+    "separateNegativeChargeDealCount": 0,
+    "separateNegativeChargesUsd": 0,
+    "separatePositiveCreditCount": 1,
+    "separatePositiveCreditsUsd": 6000.0,
+    "nonTradingCashAdjustments": [
+      {
+        "dealTypeEnum": 4,
+        "count": 1,
+        "debitsUsd": 0,
+        "creditsUsd": 6000.0
+      }
+    ],
+    "scope": "Only EURUSD has observed matching deals among these four pairs; do not infer other symbols have the same commission without evidence. Full historical rates may differ from current specifications."
+  },
+  "currentSpecifications": [
+    {
+      "symbol": "EURUSD",
+      "contractUnits": 100000.0,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "point": 1e-05,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "stopLevelPoints": 0,
+      "freezeLevelPoints": 0,
+      "swap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": -13.472,
+        "shortUsdPerLotOrdinaryRollover": 0.107,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      }
+    },
+    {
+      "symbol": "GBPUSD",
+      "contractUnits": 100000.0,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "point": 1e-05,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "stopLevelPoints": 0,
+      "freezeLevelPoints": 0,
+      "swap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": -17.13,
+        "shortUsdPerLotOrdinaryRollover": -2.977,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      }
+    },
+    {
+      "symbol": "AUDUSD",
+      "contractUnits": 100000.0,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "point": 1e-05,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "stopLevelPoints": 0,
+      "freezeLevelPoints": 0,
+      "swap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": -6.87,
+        "shortUsdPerLotOrdinaryRollover": -2.16,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      }
+    },
+    {
+      "symbol": "NZDUSD",
+      "contractUnits": 100000.0,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "point": 1e-05,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "stopLevelPoints": 0,
+      "freezeLevelPoints": 0,
+      "swap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": 1.3439999999999999,
+        "shortUsdPerLotOrdinaryRollover": -2.428,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      }
+    }
+  ],
+  "tickCostSamples": [
+    {
+      "symbol": "EURUSD",
+      "clock": {
+        "rawTickEpoch": 1794861079,
+        "hostUtc": "2026-11-16T18:31:24.964821+00:00",
+        "rawTickMinusHostSeconds": 7194.304340839386,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      },
+      "sessions": [
+        {
+          "rawDate": "2026-11-11",
+          "ticks": 86553,
+          "usable": 86553,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794355209,
+          "lastRawTickEpoch": 1794441599,
+          "sha256": "19b9a4dfb36408497689d327a5d828e29cfadf7e4d5b56f4175ddb30ebf54862"
+        },
+        {
+          "rawDate": "2026-11-12",
+          "ticks": 126350,
+          "usable": 126350,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794441600,
+          "lastRawTickEpoch": 1794527997,
+          "sha256": "8e1a96421142536b26c24177144841c942228acd4ca085c8696b4cced90a16db"
+        },
+        {
+          "rawDate": "2026-11-13",
+          "ticks": 116583,
+          "usable": 116583,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794528004,
+          "lastRawTickEpoch": 1794614385,
+          "sha256": "a169472aba2221f63e12fccd3ae9566cd46426acf8a086c206e085827ce27337"
+        }
+      ],
+      "tickWeightedSpreadPips": {
+        "count": 329486,
+        "minimum": 0.0,
+        "p50": 0.10000000000065512,
+        "p90": 0.4999999999988347,
+        "p95": 0.8000000000008001,
+        "p99": 1.2000000000012,
+        "maximum": 9.300000000000974
+      },
+      "timeWeightedMeanSpreadPipsCapped60s": 0.4121999575208655,
+      "byRawBrokerHour": [
+        {
+          "rawBrokerHour": 0,
+          "spreadPips": {
+            "count": 769,
+            "minimum": 0.5999999999994898,
+            "p50": 3.1000000000003247,
+            "p90": 7.999999999999119,
+            "p95": 9.299999999998754,
+            "p99": 9.300000000000974,
+            "maximum": 9.300000000000974
+          }
+        },
+        {
+          "rawBrokerHour": 1,
+          "spreadPips": {
+            "count": 4170,
+            "minimum": 0.0,
+            "p50": 1.1999999999989797,
+            "p90": 1.2000000000012,
+            "p95": 1.2000000000012,
+            "p99": 5.000000000000138,
+            "maximum": 6.699999999999484
+          }
+        },
+        {
+          "rawBrokerHour": 2,
+          "spreadPips": {
+            "count": 9105,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.30000000000196536,
+            "p95": 0.40000000000040004,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 3,
+          "spreadPips": {
+            "count": 12559,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.40000000000040004,
+            "p95": 0.4999999999988347,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 4,
+          "spreadPips": {
+            "count": 12089,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.4999999999988347,
+            "p95": 0.5000000000010552,
+            "p99": 0.5000000000010552,
+            "maximum": 0.8000000000008001
+          }
+        },
+        {
+          "rawBrokerHour": 5,
+          "spreadPips": {
+            "count": 10206,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.10000000000065512,
+            "p95": 0.40000000000040004,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 6,
+          "spreadPips": {
+            "count": 7316,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.10000000000065512,
+            "p95": 0.10000000000065512,
+            "p99": 0.4999999999988347,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 7,
+          "spreadPips": {
+            "count": 7304,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.4999999999988347,
+            "p95": 0.5000000000010552,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 8,
+          "spreadPips": {
+            "count": 9104,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.4999999999988347,
+            "p95": 0.5000000000010552,
+            "p99": 0.5000000000010552,
+            "maximum": 1.2000000000012
+          }
+        },
+        {
+          "rawBrokerHour": 9,
+          "spreadPips": {
+            "count": 16772,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.2999999999997449,
+            "p95": 0.2999999999997449,
+            "p99": 0.9999999999998899,
+            "maximum": 1.2000000000012
+          }
+        },
+        {
+          "rawBrokerHour": 10,
+          "spreadPips": {
+            "count": 19071,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.2999999999997449,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 11,
+          "spreadPips": {
+            "count": 17000,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 12,
+          "spreadPips": {
+            "count": 14171,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.2999999999997449,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 13,
+          "spreadPips": {
+            "count": 13686,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.2999999999997449,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 14,
+          "spreadPips": {
+            "count": 14580,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.1999999999990898,
+            "p95": 0.2999999999997449,
+            "p99": 0.2999999999997449,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 15,
+          "spreadPips": {
+            "count": 33029,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 3.60000000000138
+          }
+        },
+        {
+          "rawBrokerHour": 16,
+          "spreadPips": {
+            "count": 34107,
+            "minimum": 0.0,
+            "p50": 0.10000000000065512,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.2999999999997449,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 17,
+          "spreadPips": {
+            "count": 34170,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.1999999999990898,
+            "p95": 0.2999999999997449,
+            "p99": 0.2999999999997449,
+            "maximum": 0.40000000000040004
+          }
+        },
+        {
+          "rawBrokerHour": 18,
+          "spreadPips": {
+            "count": 23202,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.10000000000065512,
+            "p95": 0.20000000000131024,
+            "p99": 0.2999999999997449,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 19,
+          "spreadPips": {
+            "count": 12834,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.10000000000065512,
+            "p95": 0.20000000000131024,
+            "p99": 0.2999999999997449,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 20,
+          "spreadPips": {
+            "count": 7464,
+            "minimum": 0.0,
+            "p50": 0.8000000000008001,
+            "p90": 0.8000000000008001,
+            "p95": 0.8000000000008001,
+            "p99": 0.8000000000008001,
+            "maximum": 0.8000000000008001
+          }
+        },
+        {
+          "rawBrokerHour": 21,
+          "spreadPips": {
+            "count": 7200,
+            "minimum": 0.7999999999985796,
+            "p50": 0.8000000000008001,
+            "p90": 0.8000000000008001,
+            "p95": 0.8000000000008001,
+            "p99": 0.8000000000008001,
+            "maximum": 0.8000000000008001
+          }
+        },
+        {
+          "rawBrokerHour": 22,
+          "spreadPips": {
+            "count": 4721,
+            "minimum": 0.8000000000008001,
+            "p50": 1.1999999999989797,
+            "p90": 1.2000000000012,
+            "p95": 1.2000000000012,
+            "p99": 1.2000000000012,
+            "maximum": 1.2000000000012
+          }
+        },
+        {
+          "rawBrokerHour": 23,
+          "spreadPips": {
+            "count": 4857,
+            "minimum": 0.09999999999843467,
+            "p50": 1.2000000000012,
+            "p90": 1.40000000000029,
+            "p95": 1.5999999999993797,
+            "p99": 2.4000000000001798,
+            "maximum": 3.9999999999995595
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "GBPUSD",
+      "clock": {
+        "rawTickEpoch": 1794861084,
+        "hostUtc": "2026-11-16T18:31:25.251861+00:00",
+        "rawTickMinusHostSeconds": 7198.974994421005,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      },
+      "sessions": [
+        {
+          "rawDate": "2026-11-11",
+          "ticks": 84677,
+          "usable": 84677,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794355209,
+          "lastRawTickEpoch": 1794441598,
+          "sha256": "242d6a50065060324effc66d77fbe27537cafd90f917e4f1193993a2e8a7c2bf"
+        },
+        {
+          "rawDate": "2026-11-12",
+          "ticks": 110518,
+          "usable": 110518,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794441600,
+          "lastRawTickEpoch": 1794527998,
+          "sha256": "8313b4d7f46670b601c3867a2de4d522fe8ea4b0ad1e604e855a3e79aed9d1b3"
+        },
+        {
+          "rawDate": "2026-11-13",
+          "ticks": 108188,
+          "usable": 108188,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794528004,
+          "lastRawTickEpoch": 1794614380,
+          "sha256": "e673f13a9db2524fbb329d0caf170b64c444d691c12fc40271c5b3fbe5b873b1"
+        }
+      ],
+      "tickWeightedSpreadPips": {
+        "count": 303383,
+        "minimum": 0.0,
+        "p50": 0.0,
+        "p90": 0.2999999999997449,
+        "p95": 1.2000000000012,
+        "p99": 7.600000000000939,
+        "maximum": 16.300000000000203
+      },
+      "timeWeightedMeanSpreadPipsCapped60s": 0.5756145311543258,
+      "byRawBrokerHour": [
+        {
+          "rawBrokerHour": 0,
+          "spreadPips": {
+            "count": 4266,
+            "minimum": 4.699999999999704,
+            "p50": 8.399999999998409,
+            "p90": 15.799999999999148,
+            "p95": 16.300000000000203,
+            "p99": 16.300000000000203,
+            "maximum": 16.300000000000203
+          }
+        },
+        {
+          "rawBrokerHour": 1,
+          "spreadPips": {
+            "count": 4532,
+            "minimum": 0.0,
+            "p50": 1.1999999999989797,
+            "p90": 1.40000000000029,
+            "p95": 6.700000000001705,
+            "p99": 8.899999999998354,
+            "maximum": 12.299999999998423
+          }
+        },
+        {
+          "rawBrokerHour": 2,
+          "spreadPips": {
+            "count": 9135,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 3,
+          "spreadPips": {
+            "count": 12184,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.2999999999997449,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 4,
+          "spreadPips": {
+            "count": 10695,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.2999999999997449,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 5,
+          "spreadPips": {
+            "count": 9177,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.20000000000131024,
+            "p95": 0.2999999999997449,
+            "p99": 0.2999999999997449,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 6,
+          "spreadPips": {
+            "count": 7438,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.29999999999752447,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 7,
+          "spreadPips": {
+            "count": 9584,
+            "minimum": 0.0,
+            "p50": 0.09999999999843467,
+            "p90": 0.2999999999997449,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 8,
+          "spreadPips": {
+            "count": 11283,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.2999999999997449,
+            "p95": 0.2999999999997449,
+            "p99": 0.30000000000196536,
+            "maximum": 5.999999999999339
+          }
+        },
+        {
+          "rawBrokerHour": 9,
+          "spreadPips": {
+            "count": 17450,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 1.2000000000012,
+            "maximum": 9.100000000001884
+          }
+        },
+        {
+          "rawBrokerHour": 10,
+          "spreadPips": {
+            "count": 17094,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.20000000000131024
+          }
+        },
+        {
+          "rawBrokerHour": 11,
+          "spreadPips": {
+            "count": 14983,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.20000000000131024
+          }
+        },
+        {
+          "rawBrokerHour": 12,
+          "spreadPips": {
+            "count": 11771,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.2999999999997449
+          }
+        },
+        {
+          "rawBrokerHour": 13,
+          "spreadPips": {
+            "count": 11463,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 14,
+          "spreadPips": {
+            "count": 11075,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.20000000000131024
+          }
+        },
+        {
+          "rawBrokerHour": 15,
+          "spreadPips": {
+            "count": 24714,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 1.3000000000018552
+          }
+        },
+        {
+          "rawBrokerHour": 16,
+          "spreadPips": {
+            "count": 26137,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.10000000000065512,
+            "p95": 0.1999999999990898,
+            "p99": 0.20000000000131024,
+            "maximum": 0.2999999999997449
+          }
+        },
+        {
+          "rawBrokerHour": 17,
+          "spreadPips": {
+            "count": 23923,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.30000000000196536
+          }
+        },
+        {
+          "rawBrokerHour": 18,
+          "spreadPips": {
+            "count": 19785,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.10000000000065512,
+            "p95": 0.1999999999990898,
+            "p99": 0.20000000000131024,
+            "maximum": 0.20000000000131024
+          }
+        },
+        {
+          "rawBrokerHour": 19,
+          "spreadPips": {
+            "count": 12195,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.1999999999990898,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.20000000000131024
+          }
+        },
+        {
+          "rawBrokerHour": 20,
+          "spreadPips": {
+            "count": 10231,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.20000000000131024,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.20000000000131024
+          }
+        },
+        {
+          "rawBrokerHour": 21,
+          "spreadPips": {
+            "count": 9122,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p90": 0.20000000000131024,
+            "p95": 0.20000000000131024,
+            "p99": 0.20000000000131024,
+            "maximum": 0.20000000000131024
+          }
+        },
+        {
+          "rawBrokerHour": 22,
+          "spreadPips": {
+            "count": 6876,
+            "minimum": 1.1999999999989797,
+            "p50": 1.2000000000012,
+            "p90": 1.3000000000018552,
+            "p95": 1.40000000000029,
+            "p99": 1.40000000000029,
+            "maximum": 1.40000000000029
+          }
+        },
+        {
+          "rawBrokerHour": 23,
+          "spreadPips": {
+            "count": 8270,
+            "minimum": 0.1999999999990898,
+            "p50": 1.2999999999996348,
+            "p90": 1.9999999999997797,
+            "p95": 3.255000000000046,
+            "p99": 16.300000000000203,
+            "maximum": 16.300000000000203
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "AUDUSD",
+      "clock": {
+        "rawTickEpoch": 1794861083,
+        "hostUtc": "2026-11-16T18:31:25.452715+00:00",
+        "rawTickMinusHostSeconds": 7197.698869943619,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      },
+      "sessions": [
+        {
+          "rawDate": "2026-11-11",
+          "ticks": 42901,
+          "usable": 42901,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794355209,
+          "lastRawTickEpoch": 1794441596,
+          "sha256": "491ab8c8da35deef510d534f24819778227461443e49e708aa620cf77b7872b4"
+        },
+        {
+          "rawDate": "2026-11-12",
+          "ticks": 73314,
+          "usable": 73314,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794441711,
+          "lastRawTickEpoch": 1794527997,
+          "sha256": "89c7acecc11709df337f1a945b9686eff63e84476573b97a975c4b2cf9cc5097"
+        },
+        {
+          "rawDate": "2026-11-13",
+          "ticks": 66795,
+          "usable": 66795,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794528004,
+          "lastRawTickEpoch": 1794614385,
+          "sha256": "3d9cf6a8caca9a84fd21b7c07e9fde2617aa4d0d57639c873f4ad8614d29547b"
+        }
+      ],
+      "tickWeightedSpreadPips": {
+        "count": 183010,
+        "minimum": 0.1999999999990898,
+        "p50": 0.30000000000085514,
+        "p90": 0.8000000000008001,
+        "p95": 1.2000000000000899,
+        "p99": 3.4999999999996145,
+        "maximum": 13.900000000000023
+      },
+      "timeWeightedMeanSpreadPipsCapped60s": 0.6023861546176046,
+      "byRawBrokerHour": [
+        {
+          "rawBrokerHour": 0,
+          "spreadPips": {
+            "count": 1319,
+            "minimum": 3.2999999999994145,
+            "p50": 3.6000000000002697,
+            "p90": 7.520000000000198,
+            "p95": 9.500000000000064,
+            "p99": 12.299999999999534,
+            "maximum": 13.900000000000023
+          }
+        },
+        {
+          "rawBrokerHour": 1,
+          "spreadPips": {
+            "count": 3387,
+            "minimum": 0.1999999999990898,
+            "p50": 1.2000000000000899,
+            "p90": 1.2000000000000899,
+            "p95": 1.2000000000000899,
+            "p99": 3.413999999999993,
+            "maximum": 4.6000000000001595
+          }
+        },
+        {
+          "rawBrokerHour": 2,
+          "spreadPips": {
+            "count": 5993,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 3,
+          "spreadPips": {
+            "count": 8842,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 4,
+          "spreadPips": {
+            "count": 7520,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 5,
+          "spreadPips": {
+            "count": 5856,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.49999999999994493,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 6,
+          "spreadPips": {
+            "count": 3971,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 7,
+          "spreadPips": {
+            "count": 5575,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 8,
+          "spreadPips": {
+            "count": 6808,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 1.2000000000000899
+          }
+        },
+        {
+          "rawBrokerHour": 9,
+          "spreadPips": {
+            "count": 7983,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 1.2999999999996348,
+            "maximum": 1.300000000000745
+          }
+        },
+        {
+          "rawBrokerHour": 10,
+          "spreadPips": {
+            "count": 8861,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.40000000000040004
+          }
+        },
+        {
+          "rawBrokerHour": 11,
+          "spreadPips": {
+            "count": 8010,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.49999999999994493
+          }
+        },
+        {
+          "rawBrokerHour": 12,
+          "spreadPips": {
+            "count": 5748,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.40000000000040004
+          }
+        },
+        {
+          "rawBrokerHour": 13,
+          "spreadPips": {
+            "count": 5290,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.49999999999994493
+          }
+        },
+        {
+          "rawBrokerHour": 14,
+          "spreadPips": {
+            "count": 6552,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.5999999999994898
+          }
+        },
+        {
+          "rawBrokerHour": 15,
+          "spreadPips": {
+            "count": 15798,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 5.1000000000001044
+          }
+        },
+        {
+          "rawBrokerHour": 16,
+          "spreadPips": {
+            "count": 16894,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.49999999999994493
+          }
+        },
+        {
+          "rawBrokerHour": 17,
+          "spreadPips": {
+            "count": 17785,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.40000000000040004
+          }
+        },
+        {
+          "rawBrokerHour": 18,
+          "spreadPips": {
+            "count": 10980,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.40000000000040004,
+            "p95": 0.40000000000040004,
+            "p99": 0.40000000000040004,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 19,
+          "spreadPips": {
+            "count": 8719,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 20,
+          "spreadPips": {
+            "count": 6175,
+            "minimum": 0.7999999999996898,
+            "p50": 0.7999999999996898,
+            "p90": 0.900000000000345,
+            "p95": 0.900000000000345,
+            "p99": 0.900000000000345,
+            "maximum": 0.900000000000345
+          }
+        },
+        {
+          "rawBrokerHour": 21,
+          "spreadPips": {
+            "count": 5519,
+            "minimum": 0.7999999999996898,
+            "p50": 0.7999999999996898,
+            "p90": 0.900000000000345,
+            "p95": 0.900000000000345,
+            "p99": 0.900000000000345,
+            "maximum": 0.900000000000345
+          }
+        },
+        {
+          "rawBrokerHour": 22,
+          "spreadPips": {
+            "count": 4252,
+            "minimum": 1.1999999999989797,
+            "p50": 1.2000000000000899,
+            "p90": 1.2000000000000899,
+            "p95": 1.2000000000000899,
+            "p99": 1.2000000000000899,
+            "maximum": 1.2000000000000899
+          }
+        },
+        {
+          "rawBrokerHour": 23,
+          "spreadPips": {
+            "count": 5173,
+            "minimum": 1.1999999999989797,
+            "p50": 1.2000000000000899,
+            "p90": 5.600000000000049,
+            "p95": 6.199999999999539,
+            "p99": 7.400000000000739,
+            "maximum": 10.999999999999899
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "NZDUSD",
+      "clock": {
+        "rawTickEpoch": 1794861084,
+        "hostUtc": "2026-11-16T18:31:25.632497+00:00",
+        "rawTickMinusHostSeconds": 7198.502562046051,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      },
+      "sessions": [
+        {
+          "rawDate": "2026-11-11",
+          "ticks": 42552,
+          "usable": 42552,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794355209,
+          "lastRawTickEpoch": 1794441588,
+          "sha256": "8e36b6bcf2a8767cf1d5b6e6776d75ff000d1d684571fdcb823f0e282a17d887"
+        },
+        {
+          "rawDate": "2026-11-12",
+          "ticks": 64538,
+          "usable": 64538,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794441601,
+          "lastRawTickEpoch": 1794527998,
+          "sha256": "75258a0ba8e82adb9958f7654f602efe7ededc71c3f1f08bb35b2e21b044d840"
+        },
+        {
+          "rawDate": "2026-11-13",
+          "ticks": 55121,
+          "usable": 55121,
+          "invalid": 0,
+          "firstRawTickEpoch": 1794528004,
+          "lastRawTickEpoch": 1794614384,
+          "sha256": "95627ca11cab4e3d091a4eb5c186c9df05ac4ec14127541336a2b6361a7c69c1"
+        }
+      ],
+      "tickWeightedSpreadPips": {
+        "count": 162211,
+        "minimum": 0.1999999999990898,
+        "p50": 0.3999999999992898,
+        "p90": 0.7999999999996898,
+        "p95": 1.2000000000000899,
+        "p99": 8.700000000000374,
+        "maximum": 16.700000000000603
+      },
+      "timeWeightedMeanSpreadPipsCapped60s": 0.7404503692516519,
+      "byRawBrokerHour": [
+        {
+          "rawBrokerHour": 0,
+          "spreadPips": {
+            "count": 4503,
+            "minimum": 3.8999999999989043,
+            "p50": 6.200000000000649,
+            "p90": 10.700000000000154,
+            "p95": 12.499999999999734,
+            "p99": 16.300000000000203,
+            "maximum": 16.700000000000603
+          }
+        },
+        {
+          "rawBrokerHour": 1,
+          "spreadPips": {
+            "count": 2984,
+            "minimum": 0.1999999999990898,
+            "p50": 1.2000000000000899,
+            "p90": 1.2000000000000899,
+            "p95": 3.4249999999991734,
+            "p99": 6.399999999999739,
+            "maximum": 7.999999999999119
+          }
+        },
+        {
+          "rawBrokerHour": 2,
+          "spreadPips": {
+            "count": 6558,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.6000000000006,
+            "p95": 0.6000000000006,
+            "p99": 0.6000000000006,
+            "maximum": 0.6000000000006
+          }
+        },
+        {
+          "rawBrokerHour": 3,
+          "spreadPips": {
+            "count": 9584,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.6000000000006,
+            "p95": 0.6000000000006,
+            "p99": 0.6000000000006,
+            "maximum": 0.6000000000006
+          }
+        },
+        {
+          "rawBrokerHour": 4,
+          "spreadPips": {
+            "count": 7126,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.6000000000006,
+            "p95": 0.6000000000006,
+            "p99": 0.6000000000006,
+            "maximum": 0.6000000000006
+          }
+        },
+        {
+          "rawBrokerHour": 5,
+          "spreadPips": {
+            "count": 6018,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.6000000000006,
+            "p95": 0.6000000000006,
+            "p99": 0.6000000000006,
+            "maximum": 0.6000000000006
+          }
+        },
+        {
+          "rawBrokerHour": 6,
+          "spreadPips": {
+            "count": 4979,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.6000000000006,
+            "p95": 0.6000000000006,
+            "p99": 0.6000000000006,
+            "maximum": 0.6000000000006
+          }
+        },
+        {
+          "rawBrokerHour": 7,
+          "spreadPips": {
+            "count": 6004,
+            "minimum": 0.1999999999990898,
+            "p50": 0.40000000000040004,
+            "p90": 0.6000000000006,
+            "p95": 0.6000000000006,
+            "p99": 0.6000000000006,
+            "maximum": 0.6000000000006
+          }
+        },
+        {
+          "rawBrokerHour": 8,
+          "spreadPips": {
+            "count": 6977,
+            "minimum": 0.1999999999990898,
+            "p50": 0.40000000000040004,
+            "p90": 0.6000000000006,
+            "p95": 0.6000000000006,
+            "p99": 0.6000000000006,
+            "maximum": 1.4999999999998348
+          }
+        },
+        {
+          "rawBrokerHour": 9,
+          "spreadPips": {
+            "count": 6604,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 1.2999999999996348,
+            "maximum": 1.40000000000029
+          }
+        },
+        {
+          "rawBrokerHour": 10,
+          "spreadPips": {
+            "count": 7556,
+            "minimum": 0.1999999999990898,
+            "p50": 0.3999999999992898,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 11,
+          "spreadPips": {
+            "count": 6195,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.49999999999994493,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 12,
+          "spreadPips": {
+            "count": 5012,
+            "minimum": 0.1999999999990898,
+            "p50": 0.2999999999997449,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.49999999999994493,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 13,
+          "spreadPips": {
+            "count": 4544,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 14,
+          "spreadPips": {
+            "count": 7087,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 15,
+          "spreadPips": {
+            "count": 16091,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 9.700000000000264
+          }
+        },
+        {
+          "rawBrokerHour": 16,
+          "spreadPips": {
+            "count": 15374,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000002447,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 17,
+          "spreadPips": {
+            "count": 14187,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 18,
+          "spreadPips": {
+            "count": 9380,
+            "minimum": 0.1999999999990898,
+            "p50": 0.30000000000085514,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.6000000000006
+          }
+        },
+        {
+          "rawBrokerHour": 19,
+          "spreadPips": {
+            "count": 4782,
+            "minimum": 0.1999999999990898,
+            "p50": 0.40000000000040004,
+            "p90": 0.49999999999994493,
+            "p95": 0.49999999999994493,
+            "p99": 0.5000000000010552,
+            "maximum": 0.5000000000010552
+          }
+        },
+        {
+          "rawBrokerHour": 20,
+          "spreadPips": {
+            "count": 3190,
+            "minimum": 0.7999999999996898,
+            "p50": 0.8000000000008001,
+            "p90": 0.900000000000345,
+            "p95": 0.900000000000345,
+            "p99": 0.900000000000345,
+            "maximum": 0.900000000000345
+          }
+        },
+        {
+          "rawBrokerHour": 21,
+          "spreadPips": {
+            "count": 2695,
+            "minimum": 0.7999999999996898,
+            "p50": 0.8000000000008001,
+            "p90": 0.900000000000345,
+            "p95": 0.900000000000345,
+            "p99": 0.900000000000345,
+            "maximum": 0.900000000000345
+          }
+        },
+        {
+          "rawBrokerHour": 22,
+          "spreadPips": {
+            "count": 2259,
+            "minimum": 1.1999999999989797,
+            "p50": 1.2000000000000899,
+            "p90": 1.2000000000000899,
+            "p95": 1.2000000000000899,
+            "p99": 1.2000000000000899,
+            "maximum": 1.2000000000000899
+          }
+        },
+        {
+          "rawBrokerHour": 23,
+          "spreadPips": {
+            "count": 2522,
+            "minimum": 1.1999999999989797,
+            "p50": 1.2000000000000899,
+            "p90": 1.500000000000945,
+            "p95": 1.9949999999997843,
+            "p99": 5.878999999999886,
+            "maximum": 11.200000000000099
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Three recent broker-labelled days are a cost sample, not a complete strategy-validation history.",
+    "Tick-weighted percentiles overweight busy quote periods. Capped-duration mean is supplied separately; neither measures realized slippage.",
+    "Broker tick epochs appear server-shifted despite API documentation describing UTC. Clock inference is not yet a historical timezone validation.",
+    "Current swaps are not historical swap rates. No strategy was replayed or promoted from these observations."
+  ]
+}

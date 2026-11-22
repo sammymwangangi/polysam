@@ -13,6 +13,9 @@ function normalizeSymbol(v: unknown): string {
   return String(v ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+/** The configured coin, e.g. "eth": Chainlink/TWAP use "eth/usd", the Binance stream "ethusdt". */
+const COIN = config.asset.toLowerCase();
+
 function payloadItems(m: any): any[] {
   const root = m?.payload ?? m?.data ?? m;
   if (Array.isArray(root)) return root;
@@ -20,7 +23,8 @@ function payloadItems(m: any): any[] {
   return [root];
 }
 
-export class EthReferenceFeed {
+/** Reference prices for the configured coin (ETH by default): TWAP, Chainlink and the raw Binance stream. */
+export class ReferenceFeed {
   private ws?: WebSocket;
   private heartbeat?: ReturnType<typeof setInterval>;
   private watchdog?: ReturnType<typeof setInterval>;
@@ -135,14 +139,14 @@ export class EthReferenceFeed {
       this.connectedAt = Date.now();
       this.reconnectAttempt = 0;
       this.reconnectCount += 1;
-      console.log("[rtds] websocket connected; TWAP + Chainlink + raw ETH subscribed");
+      console.log(`[rtds] websocket connected; TWAP + Chainlink + raw ${COIN.toUpperCase()} subscribed`);
       this.onEvent?.("rtds_connected", { reconnectCount: this.reconnectCount });
 
       this.ws?.send(JSON.stringify({
         action: "subscribe",
         subscriptions: [
-          { topic: "crypto_prices_twap_sixty", type: "update", filters: JSON.stringify({ symbol: "eth/usd" }) },
-          { topic: "crypto_prices_chainlink", type: "*", filters: JSON.stringify({ symbol: "eth/usd" }) },
+          { topic: "crypto_prices_twap_sixty", type: "update", filters: JSON.stringify({ symbol: `${COIN}/usd` }) },
+          { topic: "crypto_prices_chainlink", type: "*", filters: JSON.stringify({ symbol: `${COIN}/usd` }) },
           // Polymarket RTDS crypto_prices is the fast exchange/Binance stream.
           { topic: "crypto_prices", type: "update" },
         ],
@@ -218,10 +222,10 @@ export class EthReferenceFeed {
       for (const p of payloadItems(m)) {
         const symbolNorm = normalizeSymbol(p?.symbol ?? m?.symbol);
         const isRawTopic = topic === "crypto_prices" || topic.includes("crypto_prices") && !topic.includes("chainlink") && !topic.includes("twap");
-        const isEth = isRawTopic
-          ? ["ethusdt", "ethusd"].includes(symbolNorm)
-          : ["ethusd", "ethusdt", ""].includes(symbolNorm);
-        if (!isEth) continue;
+        const isCoin = isRawTopic
+          ? [`${COIN}usdt`, `${COIN}usd`].includes(symbolNorm)
+          : [`${COIN}usd`, `${COIN}usdt`, ""].includes(symbolNorm);
+        if (!isCoin) continue;
 
         const value = Number(p?.value ?? p?.price);
         if (!Number.isFinite(value) || value <= 0) continue;

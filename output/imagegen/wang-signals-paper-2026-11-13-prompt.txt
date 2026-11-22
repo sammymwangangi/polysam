@@ -1,0 +1,7 @@
+Edit this finished trading-performance poster. Preserve its charcoal/gold/mint design, layout, date, all performance numbers, and paper/simulation disclosures. Make only these branding and disclosure changes:
+1. Remove the entire existing SAMMY wordmark and stylized single S logo at the top. Replace with the exact brand text "WANG_SIGNALS" in elegant bold gold typography, centered and sized to fit without clipping. Add the exact handle "@wangsignals" immediately beneath in smaller clear light-grey text. There must be no SAMMY name or old S logo anywhere in the result.
+2. Keep the prominent badge exactly "PAPER TRADING · SIMULATED".
+3. Keep all these verified texts/numbers unchanged: "ETH 5M · POLYMARKET", "FRIDAY 13 NOV 2026", "+$482.51", "NET PAPER PROFIT", "61 WINS", "2 LOSSES", "96.8% WIN RATE", "63 CLOSED TRADES", "$150 simulated stake per trade".
+4. In the footer retain the exact clear disclosure "Simulated results. No live trades were placed." Add the exact readable line "Live execution and returns may differ." Retain the existing trading-risk and past-results footer, adjusting footer spacing as necessary to avoid crowding or clipping.
+The poster must remain expressly about paper/simulated trading, not actual live trading. Do not claim live trading would have earned the same amount. Do not add guaranteed returns, live verification, a funded account claim or an investment recommendation.
+Preserve all other details and numerical values. Output one polished portrait poster.

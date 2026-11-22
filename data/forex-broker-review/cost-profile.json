@@ -1,0 +1,112 @@
+{
+  "createdAt": "2026-11-16T18:32:58.606535+00:00",
+  "status": "cost_assumption_correction_not_a_strategy_retest",
+  "observedEurUsdRoundTripCommissionUsdPerLot": 5,
+  "oldAssumedRoundTripCommissionUsdPerLot": 10,
+  "evidence": "Four matched EURUSD 0.01-lot opening/closing pairs each charged $0.05 on entry, $0 on exit, with no additional per-deal fee. No negative separate charge was found in the inspected history.",
+  "scope": "Do not generalize the EURUSD fee to other symbols or all historical dates. Current swaps are not historical rates. Three-day spread observations do not establish long-run costs or slippage.",
+  "implication": "Earlier studies remain simulations under their declared conservative assumptions, not final FundedNext account-specific profitability verdicts. Lower observed fees do not establish profitability. No strategies were rerun or promoted.",
+  "profile": [
+    {
+      "symbol": "EURUSD",
+      "observedRoundTripCommissionUsdPerLot": 5.0,
+      "matchedPositions": 4,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "spreadTimeWeightedMeanPips": 0.4121999575208655,
+      "spreadTickP95Pips": 0.8000000000008001,
+      "quoteTicks": 329486,
+      "currentSwap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": -13.472,
+        "shortUsdPerLotOrdinaryRollover": 0.107,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      },
+      "clock": {
+        "rawTickEpoch": 1794861079,
+        "hostUtc": "2026-11-16T18:31:24.964821+00:00",
+        "rawTickMinusHostSeconds": 7194.304340839386,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      }
+    },
+    {
+      "symbol": "GBPUSD",
+      "observedRoundTripCommissionUsdPerLot": null,
+      "matchedPositions": 0,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "spreadTimeWeightedMeanPips": 0.5756145311543258,
+      "spreadTickP95Pips": 1.2000000000012,
+      "quoteTicks": 303383,
+      "currentSwap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": -17.13,
+        "shortUsdPerLotOrdinaryRollover": -2.977,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      },
+      "clock": {
+        "rawTickEpoch": 1794861084,
+        "hostUtc": "2026-11-16T18:31:25.251861+00:00",
+        "rawTickMinusHostSeconds": 7198.974994421005,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      }
+    },
+    {
+      "symbol": "AUDUSD",
+      "observedRoundTripCommissionUsdPerLot": null,
+      "matchedPositions": 0,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "spreadTimeWeightedMeanPips": 0.6023861546176046,
+      "spreadTickP95Pips": 1.2000000000000899,
+      "quoteTicks": 183010,
+      "currentSwap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": -6.87,
+        "shortUsdPerLotOrdinaryRollover": -2.16,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      },
+      "clock": {
+        "rawTickEpoch": 1794861083,
+        "hostUtc": "2026-11-16T18:31:25.452715+00:00",
+        "rawTickMinusHostSeconds": 7197.698869943619,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      }
+    },
+    {
+      "symbol": "NZDUSD",
+      "observedRoundTripCommissionUsdPerLot": null,
+      "matchedPositions": 0,
+      "minimumLots": 0.01,
+      "lotStep": 0.01,
+      "pipValueUsdPerMinimumLot": 0.1,
+      "spreadTimeWeightedMeanPips": 0.7404503692516519,
+      "spreadTickP95Pips": 1.2000000000000899,
+      "quoteTicks": 162211,
+      "currentSwap": {
+        "mode": "points",
+        "longUsdPerLotOrdinaryRollover": 1.3439999999999999,
+        "shortUsdPerLotOrdinaryRollover": -2.428,
+        "tripleWeekdayEnum": 3,
+        "note": "Current specification conversion, not historical realized swaps. USD-quoted contracts only; positive values are credits."
+      },
+      "clock": {
+        "rawTickEpoch": 1794861084,
+        "hostUtc": "2026-11-16T18:31:25.632497+00:00",
+        "rawTickMinusHostSeconds": 7198.502562046051,
+        "inferredServerOffsetSeconds": 7200,
+        "confidence": "Observed near whole-hour offset, not a verified historical UTC conversion. Check DST and session markers before time-dependent strategy testing. Raw timestamps preserved."
+      }
+    }
+  ],
+  "ordersPlaced": false
+}

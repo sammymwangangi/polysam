@@ -1,0 +1,84 @@
+{
+  "frozenAt": "2026-11-16T19:12:50.932912+00:00",
+  "sha256": "d610268bbfe971f5791b6deb0eeac783fb8882a92b80575125196e7785b79fda",
+  "plan": {
+    "study": "Tokyo fix robustness audit v1",
+    "baselinePlan": "scripts/forex-tokyo-plan.json",
+    "baselinePlanSha256": "9f6b7e35c605cef99204348b3dcbfd925f4c3904ee56f6312109451907f14b4c",
+    "rulePolicy": "Keep direction, calendar, time, holding period, stop and 0.03 lot fixed. Sensitivities are diagnostics; do not pick the best setting or replace the source rule.",
+    "extendedHistory": {
+      "start": "2010-01-01",
+      "endInclusive": "2023-12-29",
+      "purpose": "Older-period validation where broker archive exists; never label publisher-studied history an untouched holdout"
+    },
+    "originalHistory": {
+      "start": "2024-01-02",
+      "endInclusive": "2026-11-13"
+    },
+    "probeDates": [
+      "2010-01-05",
+      "2015-01-20",
+      "2018-11-15",
+      "2019-01-10",
+      "2020-01-10",
+      "2022-01-20"
+    ],
+    "fillModels": [
+      "original_next_quote",
+      "causal_last_known_quote"
+    ],
+    "causalFillPolicy": "At signal plus assumed latency, use the latest recorded quote with timestamp <= execution time, never a future quote. Reject entry if quote age >5s; clock exit waits for a fresh quote if needed. Honor a triggered broker stop while entry/clock-exit request is in flight. Record every skipped entry, delayed exit and unresolved history. No deletion of an already-open losing trade.",
+    "gapPolicy": "Flag quote gaps over 60s in held positions and include recorded exit P/L in sensitivity results; data uncertainty remains. Never assume missing sessions broke even.",
+    "marketClosurePolicy": "Zero quotes remain unverified no-quote sessions unless independently established as closed. Do not silently count Christmas as zero profit.",
+    "costScenarios": [
+      {
+        "name": "higher_fee",
+        "commissionRoundTripUsdPerLot": 10,
+        "adverseSlippagePipsPerFill": 0.1,
+        "latencyMilliseconds": 250
+      },
+      {
+        "name": "stress",
+        "commissionRoundTripUsdPerLot": 10,
+        "adverseSlippagePipsPerFill": 0.5,
+        "latencyMilliseconds": 1000
+      },
+      {
+        "name": "severe",
+        "commissionRoundTripUsdPerLot": 10,
+        "adverseSlippagePipsPerFill": 1,
+        "latencyMilliseconds": 2000
+      }
+    ],
+    "entryTimeShiftsMinutes": [
+      -5,
+      -1,
+      0,
+      1,
+      5
+    ],
+    "clockErrorShiftsMinutes": [
+      -60,
+      60
+    ],
+    "timingScenario": "higher_fee",
+    "negativeControl": "All non-admitted Japanese business days, original period, 00:55 UTC, same size/exits/costs. Compare within month and weekday as well as overall. No new candidate optimization.",
+    "outlierChecks": [
+      "remove best trade",
+      "remove best 5 trades",
+      "remove best month",
+      "remove best year"
+    ],
+    "statisticalAudit": {
+      "bootstrapReplications": 10000,
+      "seed": 20261116,
+      "block": "calendar month",
+      "intervalPercent": 95,
+      "caveat": "Conditional on the history, quote mapping and execution assumptions; not selection-adjusted evidence or a future-profit probability"
+    },
+    "riskAudit": "Tick equity drawdown, losing streak, time below previous balance peak, monthly/yearly net, worst stop overshoot, direct nominal lot scaling only (not a recommendation), static challenge floor and daily limit. No martingale or compounding.",
+    "clockAudit": "Read current UTC and MT5 quote timestamps, check feed freshness and NY+7 mapping; compare DST transition session opens if available. +/-60min is diagnostic only, never a replacement chosen by performance.",
+    "dataPolicy": "Read-only MT5 history; source files and raw timestamps hashed. No credentials, account identifiers, orders, account-setting changes or upstream EA execution.",
+    "verdictPolicy": "Advance to paper forward observation only if positive result survives execution corrections, older available periods, adverse cost scenarios and outlier checks. Incomplete archive/clock/fee evidence must stay explicit. No claim of live profitability from this study."
+  }
+}

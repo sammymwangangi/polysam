@@ -1,0 +1,62 @@
+{
+  "reviewedDate": "2026-11-16",
+  "purpose": "Investigate documented profitable automated approaches without treating advertisements as proof or copying unknown proprietary rules",
+  "sources": [
+    {
+      "name": "Time Series Momentum — Moskowitz, Ooi, Pedersen / AQR",
+      "url": "https://www.aqr.com/insights/research/journal-article/time-series-momentum",
+      "evidenceType": "Published historical research, not a retail EA live account",
+      "documentedRules": "Own-instrument past 12-month excess return predicts direction; futures and forwards across currencies and other asset classes",
+      "evidence": "Study covers 58 instruments and more than 25 years; reports a historical trend effect",
+      "transferLimits": "Long-horizon, diversified institutional research does not prove a five-minute single-pair forex strategy. The M15 trend candidate is an independent first screen, not a replication of this paper."
+    },
+    {
+      "name": "Night Hunter Pro",
+      "url": "https://www.valerytrading.com/products/night-hunter",
+      "linkedTrackRecord": "https://www.myfxbook.com/members/MischenkoValeria/night-hunter-pro-all-pairs/8562210",
+      "evidenceType": "Vendor disclosures; direct Myfxbook page returned HTTP 403 during this review. Search index corroborates the 13.92% drawdown figure but is not a fresh live audit.",
+      "documentedRules": "M5 night scalper on 12 currency pairs, vendor says no grid, sensitive to slippage; exact entries/exits proprietary",
+      "vendorDisplayedPerformance": {"gainPct": 139.28, "monthlyPct": 1.18, "maxDrawdownPct": 13.92},
+      "conclusion": "Worth studying as an execution-sensitive strategy class. Do not buy, reproduce unknown rules, assume the account is representative, or claim compatibility at the published risk level with a 10% static challenge limit."
+    },
+    {
+      "name": "Waka Waka",
+      "url": "https://www.valerytrading.com/products/waka-waka",
+      "evidenceType": "Vendor-displayed performance; not independently verified here",
+      "documentedRules": "M15 grid on AUDCAD, AUDNZD, NZDCAD; exact entry, basket exit and sizing rules proprietary",
+      "vendorDisplayedPerformance": {"gainPct": 1068.51, "monthlyPct": 3.75, "maxDrawdownPct": 23.84},
+      "conclusion": "Reject as a template for this account and the user's no-Martingale preference: grid averaging introduces basket tail risk; published drawdown far exceeds 10%. A grid is not automatically Martingale, but unknown loss-recovery sizing is unsuitable here."
+    },
+    {
+      "name": "Darwinex Risk Engine",
+      "url": "https://help.darwinex.com/risk-manager",
+      "evidenceType": "Platform's own methodology",
+      "finding": "Investor DARWIN risk is scaled independently of the underlying trader. A DARWIN curve is not the unmodified EA's account curve; portfolio/risk overlays matter when comparing performance."
+    },
+    {
+      "name": "Dukascopy historical data",
+      "url": "https://www.dukascopy.com/swiss/english/marketwatch/historical/",
+      "apiDocumentation": "https://wiki.dukascopy.com/en/development/strategy-api/historical-data/",
+      "finding": "Reference bid/ask data for the reproducible backtest, not the user's execution feed. Raw downloaded files are cached and hashed."
+    },
+    {
+      "name": "FundedNext account model",
+      "url": "https://fundednext.com/general-rules/cfds/trading-objectives",
+      "symbolConditions": "https://fundednext.com/general-rules/cfds/symbols-and-conditions",
+      "eaRules": "https://help.fundednext.com/en/articles/8020763-is-ea-allowed-in-fundednext",
+      "finding": "Stellar 2-Step: 8% Phase 1 target, 5% daily allowance, 10% static overall floor, minimum 5 days; MT5 EA permission below $50k with add-on and distinct strategy rules. Simulated evaluation, not $6,000 withdrawable personal funds."
+    }
+  ],
+  "accountScreenshot": {
+    "source": "User-provided 2026-11-16 screenshot; no login accessed",
+    "initialNotionalUsd": 6000,
+    "equityUsd": 5941.81,
+    "floatingPnlUsd": 0,
+    "remainingDistanceToStaticFloorUsd": 541.81,
+    "distanceToPhaseOneTargetUsd": 538.19,
+    "accountIdentifiersIncluded": false
+  },
+  "researchExecutionEnabled": false,
+  "ordersPlaced": false,
+  "productionSammyModified": false
+}

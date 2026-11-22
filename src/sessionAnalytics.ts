@@ -19,29 +19,46 @@ export interface SessionTrackedTrade {
   mfeUsd?: number;
 }
 
+// Building an Intl.DateTimeFormat is slow (tens of µs). Daily P/L runs dateKey over every trade several times a
+// second, so formatters are built once and each trade timestamp's date is remembered (it never changes).
+const dayFormatters = new Map<string, Intl.DateTimeFormat>();
+const dayKeyMemo = new Map<string, Map<string, string>>(); // time zone -> timestamp -> date
+
 /** Calendar date (YYYY-MM-DD) of `value` in `timeZone`; used for daily loss windows. */
 export function dateKey(value: string | Date, timeZone: string): string {
-  const d = value instanceof Date ? value : new Date(value);
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(d);
+  let memo = dayKeyMemo.get(timeZone);
+  if (!memo) { memo = new Map(); dayKeyMemo.set(timeZone, memo); }
+  if (typeof value === "string") { const hit = memo.get(value); if (hit) return hit; }
+  let fmt = dayFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+    dayFormatters.set(timeZone, fmt);
+  }
+  const parts = fmt.formatToParts(value instanceof Date ? value : new Date(value));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
-  return `${get("year")}-${get("month")}-${get("day")}`;
+  const key = `${get("year")}-${get("month")}-${get("day")}`;
+  if (typeof value === "string") {
+    if (memo.size >= 50_000) memo.clear();
+    memo.set(value, key);
+  }
+  return key;
 }
+
+const sessionFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: SESSION_ANALYTICS_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
 
 function partsFor(value: string): Record<string, string> {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) throw new Error(`Invalid trade timestamp: ${value}`);
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: SESSION_ANALYTICS_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
+  const parts = sessionFormatter.formatToParts(date);
   return Object.fromEntries(parts.map((part) => [part.type, part.value]));
 }
 

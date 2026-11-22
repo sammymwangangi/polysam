@@ -13,13 +13,23 @@ function setKV(el, rows){
   el.innerHTML = rows.map(([k,v,cls='']) => `<div class="row"><span>${k}</span><b class="${cls}">${v}</b></div>`).join('');
 }
 
+/** "btc-updown-15m-…" -> "BTC 15M": the console title follows the market this bot trades (ETH 5M by default). */
+let baseTitle=document.title;
+function marketLabel(slug){
+  const m=/^([a-z]+)-updown-(\d+m)-/.exec(slug||''); if(!m) return;
+  const label=`${m[1]} ${m[2]}`.toUpperCase();
+  const brand=document.querySelector('.brand .muted'); if(brand&&!brand.textContent.startsWith(label)) brand.textContent=`${label} OPERATOR CONSOLE`;
+  baseTitle=`SAMMY // Polymarket ${label}`;
+}
 function update(snapshot){
   snap = snapshot;
   const p=snapshot.paper;
   $('clock').textContent = new Date(snapshot.now).toLocaleTimeString([], {hour12:false});
   $('botStatus').textContent = snapshot.paused ? 'BOT PAUSED' : snapshot.running ? 'BOT RUNNING' : 'BOT STOPPED';
   $('botStatus').className = `badge ${snapshot.running&&!snapshot.paused?'ok':'bad'}`;
-  $('pauseBtn').textContent = snapshot.paused ? 'RESUME' : 'PAUSE';
+  $('pauseBtn').textContent = snapshot.paused ? 'RESUME ALL' : 'PAUSE ALL';
+  $('paperPauseBtn').textContent = snapshot.paperPaused ? 'RESUME PAPER' : 'PAUSE PAPER';
+  $('paperPauseBtn').classList.toggle('danger', Boolean(snapshot.paperPaused));
   const timeSync=snapshot.timeSync||{synced:false,healthy:false};
   const feedsOk = timeSync.healthy && snapshot.feedHealth.clobConnected && snapshot.feedHealth.twapFresh && snapshot.feedHealth.rawFresh;
   $('apiStatus').textContent = feedsOk ? 'FEEDS OK' : 'FEED WARNING';
@@ -34,26 +44,42 @@ function update(snapshot){
   $('cash').textContent=money(ra.cashBalanceUsd);
   $('openValue').textContent=money(ra.portfolioValueUsd);
   $('equity').textContent=money(ra.totalEquityUsd);
-  $('realized').textContent=money(lp.realizedPnlUsd||0); $('realized').className=pnlClass(lp.realizedPnlUsd||0);
   $('todayRealized').textContent=money(lp.dailyRealizedPnlUsd||0); $('todayRealized').className=pnlClass(lp.dailyRealizedPnlUsd||0);
 
   $('paperCash').textContent=money(p.cashUsd);
   $('paperEquity').textContent=money(p.equityUsd);
-  $('paperRealized').textContent=money(p.realizedPnlUsd); $('paperRealized').className=pnlClass(p.realizedPnlUsd);
+  $('paperToday').textContent=money(p.dailyRealizedPnlUsd||0); $('paperToday').className=pnlClass(p.dailyRealizedPnlUsd||0);
   $('paperWL').textContent=`${p.wins} / ${p.losses}`;
   $('paperWinrate').textContent=p.trades?`${(p.wins/p.trades*100).toFixed(1)}%`:'n/a';
   $('paperDrawdown').textContent=money(p.maxDrawdownUsd);
 
   $('topRealCash').textContent=money(ra.cashBalanceUsd);
   $('topRealEquity').textContent=money(ra.totalEquityUsd);
-  $('topRealPnl').textContent=money(lp.realizedPnlUsd||0); $('topRealPnl').className=pnlClass(lp.realizedPnlUsd||0);
   $('topRealTrades').textContent=String(lp.completedPilotTrades||0);
   $('topPaperCash').textContent=money(p.cashUsd);
   $('topPaperEquity').textContent=money(p.equityUsd);
-  $('topPaperPnl').textContent=money(p.realizedPnlUsd); $('topPaperPnl').className=pnlClass(p.realizedPnlUsd);
   $('topPaperWL').textContent=`${p.wins}/${p.losses}`;
 
   setKV($('strategy'), Object.entries(snapshot.strategy).map(([k,v])=>[k.replaceAll('_',' '),String(v)]));
+  const settlementPanel = $('settlementPanel');
+  if (settlementPanel) {
+    const active = Boolean(snapshot.strategy.settlementModel && snapshot.strategy.settlementModel !== 'off');
+    settlementPanel.hidden = !active;
+    if (active) {
+      const s = snapshot.settlementEntry;
+      const cents = value => Number.isFinite(value) ? `${(value * 100).toFixed(2)}c` : '--';
+      const probability = value => Number.isFinite(value) ? `${(value * 100).toFixed(2)}%` : '--';
+      setKV($('settlementAssessment'), [
+        ['Estimated win chance', probability(s?.calibratedProbability)],
+        ['Raw model estimate', probability(s?.rawProbability)],
+        ['All-in buy price', cents(s?.effectivePrice)],
+        ['Estimated edge', cents(s?.edge)],
+        ['Required edge', '1.00c'],
+        ['Last assessment', s ? (s.allowed ? 'ACCEPTED' : 'SKIPPED') : 'WAITING'],
+      ]);
+      $('settlementReason').textContent = s?.reason || 'Waiting for an executable SAMMY setup. Probabilities are research estimates.';
+    }
+  }
   setKV($('health'), [
     ['TIME', timeSync.healthy?'synced':'unsafe',timeSync.healthy?'positive':'negative'],
     ['Clock offset', Number.isFinite(timeSync.offsetMs)?`${timeSync.offsetMs>=0?'+':''}${Math.round(timeSync.offsetMs)}ms`:'--',timeSync.healthy?'positive':'negative'],
@@ -89,8 +115,9 @@ function update(snapshot){
   ]);
   renderLivePilot(lp,snapshot);
   renderLivePosition(lp.openPosition);
+  renderWatch(snapshot.marketWatch, lp);
 
-  $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
+  $('marketSlug').textContent=snapshot.market?.slug||'waiting for market...'; marketLabel(snapshot.market?.slug); $('countdown').textContent=timeLeft(snapshot.remainingSeconds);
   $('openTwap').textContent=num(snapshot.openTwap); $('twap').textContent=num(snapshot.currentTwap); $('raw').textContent=num(snapshot.currentRaw);
   const delta=(Number.isFinite(snapshot.currentTwap)&&Number.isFinite(snapshot.openTwap))?snapshot.currentTwap-snapshot.openTwap:NaN;
   $('strikeDelta').textContent=Number.isFinite(delta)?`${delta>=0?'+':''}${delta.toFixed(2)}`:'--'; $('strikeDelta').className=pnlClass(delta);
@@ -135,6 +162,7 @@ function renderLivePilot(lp,snapshot){
     ['Today P/L',money(lp.dailyRealizedPnlUsd||0),pnlClass(lp.dailyRealizedPnlUsd||0)],
     ['Loss room',money(lp.dailyLossRemainingUsd||0)],
     ['Open live',lp.openPosition?`${lp.openPosition.side} ${lp.openPosition.status}`:'none'],
+    ['Live side',!lp.sides||lp.sides==='Both'?'both':`${lp.sides} only · other side paper`,lp.sides==='Up'?'side-up':lp.sides==='Down'?'side-down':''],
     ['Live window',!lp.window?.configured?'any time':lp.window.open?`OPEN ${lp.window.current}`:lp.window.skippedDay?`off (${lp.window.skippedDay}), next ${lp.window.next}`:`closed, next ${lp.window.next} (${lp.window.minutesToNext}m)`,!lp.window?.configured?'':lp.window.open?'positive':'negative'],
     ['News',!news?.enabled?'off':news.active?`BLACKOUT until ${eat(news.active.toMs)} · ${news.active.title}`:news.next?`clear · next ${news.next.title} ${day(news.next.atMs)} ${eat(news.next.atMs)}`:news.stale?'calendar unavailable':'clear this week',!news?.enabled?'':news.active||news.stale?'negative':'positive'],
     ['Phone alerts',snapshot?.alertsEnabled?'on (Telegram)':'off',snapshot?.alertsEnabled?'positive':''],
@@ -145,7 +173,7 @@ function renderLivePilot(lp,snapshot){
 }
 
 // Each button shows the action it will take next; clicks pick the endpoint from the same state.
-let liveBusy=false;
+let liveBusy=false, flattening=false;
 function renderLiveButtons(lp){
   const arm=$('armToggleBtn'), kill=$('killToggleBtn'), flat=$('flattenLiveBtn');
   const armed=lp.armed&&!lp.killSwitch;
@@ -157,8 +185,16 @@ function renderLiveButtons(lp){
   kill.className=`control ${lp.killSwitch?'':'danger'}`;
   kill.disabled=liveBusy||!lp.enabled;
   flat.disabled=liveBusy||!lp.enabled||!lp.openPosition;
-  flat.title=lp.openPosition?'':'No real position open';
+  flat.textContent=flattening?'SELLING…':'FLATTEN';
+  flat.classList.toggle('hot',Boolean(lp.openPosition)&&!flat.disabled);
+  flat.title=lp.openPosition?'One click sells the whole real position at the best bids now. No confirm box.':'No real position open';
+  const sides=lp.sides||'Both';
+  document.querySelectorAll('#liveSides button').forEach(b=>{
+    const on=b.dataset.sides===sides;
+    b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on)); b.disabled=liveBusy;
+  });
 }
+const sidesText=(s)=>s==='Both'?'BOTH SIDES':`${s.toUpperCase()} ONLY`;
 
 function renderRealPositions(xs){
   const el=$('realPositions');
@@ -202,7 +238,7 @@ function renderTrades(xs){
   $('trades').innerHTML = xs.length?xs.slice(0,18).map(t=>{
     const verdict=t.exitEvaluation&&t.exitEvaluation!=='HELD_TO_RESOLUTION'&&t.exitEvaluation!=='AWAITING_OFFICIAL_OUTCOME'?`<small class="${t.exitEvaluation==='SAVED_LOSS'?'positive':t.exitEvaluation==='PREMATURE_EXIT'?'negative':''}">${t.exitEvaluation.replaceAll('_',' ')}${Number.isFinite(t.exitVsHoldUsd)?` · vs hold ${money(t.exitVsHoldUsd)}`:''}</small>`:'';
     const pending=t.status==='PENDING_RESOLUTION'?'<small class="muted">waiting for official settlement…</small>':'';
-    return `<div class="trade"><div class="trow"><b class="side-${t.side.toLowerCase()}">${t.side}</b><b class="${pnlClass(t.realizedPnlUsd||0)}">${t.realizedPnlUsd==null?t.status:money(t.realizedPnlUsd)}</b></div><div class="trow"><small>${t.market.replace('eth-updown-5m-','')}</small><small>${cents(t.entryAveragePrice)} → ${t.exitPrice==null?'--':cents(t.exitPrice)}</small></div><small>${t.exitReason||'open/pending'}</small>${pending}${verdict}${liveTag(t)}</div>`;
+    return `<div class="trade"><div class="trow"><b class="side-${t.side.toLowerCase()}">${t.side}</b><b class="${pnlClass(t.realizedPnlUsd||0)}">${t.realizedPnlUsd==null?t.status:money(t.realizedPnlUsd)}</b></div><div class="trow"><small>${t.market.replace(/^[a-z]+-updown-\d+m-/,'')}</small><small>${cents(t.entryAveragePrice)} → ${t.exitPrice==null?'--':cents(t.exitPrice)}</small></div><small>${t.exitReason||'open/pending'}</small>${pending}${verdict}${liveTag(t)}</div>`;
   }).join(''):'<div class="empty">no trades yet_</div>';
 }
 function renderCounters(obj){
@@ -217,18 +253,235 @@ function renderLog(xs){
 function drawChart(){
   if(!snap)return; const canvas=$('chart'); const rect=canvas.getBoundingClientRect(); const dpr=window.devicePixelRatio||1; canvas.width=Math.max(300,Math.floor(rect.width*dpr)); canvas.height=Math.max(220,Math.floor(rect.height*dpr)); const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr); const w=rect.width,h=rect.height;
   ctx.clearRect(0,0,w,h); ctx.fillStyle='#080c10'; ctx.fillRect(0,0,w,h);
-  const series=[...(snap.rawSeries||[]),...(snap.twapSeries||[])]; if(!series.length)return;
-  const minT=Math.min(...series.map(x=>x.tsMs)), maxT=Math.max(...series.map(x=>x.tsMs)); let vals=series.map(x=>x.value); if(Number.isFinite(snap.openTwap)) vals.push(snap.openTwap); let minV=Math.min(...vals),maxV=Math.max(...vals); const pad=(maxV-minV||1)*.12;minV-=pad;maxV+=pad;
-  const x=t=>35+(t-minT)/(maxT-minT||1)*(w-55); const y=v=>15+(maxV-v)/(maxV-minV)*(h-40);
-  ctx.strokeStyle='#18212a';ctx.lineWidth=1; for(let i=0;i<6;i++){const yy=15+i*(h-40)/5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
-  if(Number.isFinite(snap.openTwap)){ctx.strokeStyle='#6b7480';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(0,y(snap.openTwap));ctx.lineTo(w,y(snap.openTwap));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8994a1';ctx.fillText(`strike ${snap.openTwap.toFixed(2)}`,6,y(snap.openTwap)-5)}
-  const line=(arr,color,width)=>{if(arr.length<2)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();arr.forEach((p,i)=>{const xx=x(p.tsMs),yy=y(p.value);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();};
-  line(snap.rawSeries||[],'#64a7ff',1.4);line(snap.twapSeries||[],'#e6b85c',2.1);
-  const cs=(snap.candles15s||[]).slice(-28); const cw=Math.max(4,(w-55)/Math.max(30,cs.length)*.55); for(const c of cs){const xx=x(c.startMs+7500); const yo=y(c.open),yc=y(c.close),yh=y(c.high),yl=y(c.low); const up=c.close>=c.open; ctx.strokeStyle=up?'#46d98b':'#ff6573';ctx.fillStyle=up?'#46d98b':'#ff6573';ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke();ctx.fillRect(xx-cw/2,Math.min(yo,yc),cw,Math.max(1,Math.abs(yc-yo)));}
-  ctx.fillStyle='#64a7ff';ctx.fillText('RAW',w-120,18);ctx.fillStyle='#e6b85c';ctx.fillText('TWAP',w-68,18);
+  ctx.font='11px ui-monospace,Consolas,monospace'; ctx.textBaseline='middle';
+  // One market, start to end, like Polymarket: the thick line is the 60 s average that decides the result,
+  // the thin line is the live ETH price, the dashed line is the price to beat.
+  const GREEN='#46d98b', RED='#ff6573', m=snap.market||{}, strike=snap.openTwap, now=Date.parse(snap.now)||Date.now();
+  let t0=(m.startSec||0)*1000, t1=(m.endSec||0)*1000;
+  const all=[...(snap.rawSeries||[]),...(snap.twapSeries||[])];
+  if(!(t1>t0)){ if(!all.length)return; t0=Math.min(...all.map(p=>p.tsMs)); t1=Math.max(...all.map(p=>p.tsMs)); }
+  const inMarket=p=>p.tsMs>=t0&&p.tsMs<=t1+1000;
+  const live=(snap.rawSeries||[]).filter(inMarket), avg=(snap.twapSeries||[]).filter(inMarket);
+  const vals=[...live,...avg].map(p=>p.value); if(Number.isFinite(strike)) vals.push(strike);
+  if(!vals.length){ctx.fillStyle='#6b7480';ctx.fillText('waiting for prices…',16,24);return;}
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(hi-lo<2){const c=(hi+lo)/2;lo=c-1;hi=c+1;} // at least $2 tall, so tiny wiggles don't look like crashes
+  const pad=(hi-lo)*.12; lo-=pad; hi+=pad;
+  const L=8, RM=86, T=24, B=22, pr=w-RM, pb=h-B;
+  const x=t=>L+(Math.min(Math.max(t,t0),t1)-t0)/(t1-t0)*(pr-L), y=v=>T+(hi-v)/(hi-lo)*(pb-T);
+  const above=v=>!Number.isFinite(strike)||v>=strike;
+  // Up zone above the price to beat, Down zone below.
+  if(Number.isFinite(strike)){
+    const ys=Math.max(T,Math.min(pb,y(strike)));
+    ctx.fillStyle='rgba(70,217,139,.07)';ctx.fillRect(L,T,pr-L,ys-T);
+    ctx.fillStyle='rgba(255,101,115,.07)';ctx.fillRect(L,ys,pr-L,pb-ys);
+    ctx.fillStyle='rgba(70,217,139,.6)';ctx.fillText('▲ UP wins if it ends above',L+6,T+10);
+    ctx.fillStyle='rgba(255,101,115,.6)';ctx.fillText('▼ DOWN wins if it ends below',L+6,pb-10);
+  }
+  // When the bot is allowed to buy (from the strategy's entry window, e.g. "T-110 to T-12").
+  const ew=/T-(\d+)\D+T-(\d+)/.exec(snap.strategy?.entryWindow||'');
+  if(ew){const a=x(t1-Number(ew[1])*1000), b=x(t1-Number(ew[2])*1000);ctx.fillStyle='rgba(230,184,92,.06)';ctx.fillRect(a,T,b-a,pb-T);ctx.fillStyle='rgba(230,184,92,.55)';ctx.textAlign='center';ctx.fillText('bot buys here',(a+b)/2,T+10);ctx.textAlign='left';}
+  // Price grid with labels on the right.
+  const raw=(hi-lo)/5, mag=10**Math.floor(Math.log10(raw)), step=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=raw);
+  ctx.lineWidth=1; const tagYs=[strike,avg[avg.length-1]?.value].filter(Number.isFinite).map(y);
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const yy=Math.round(y(v))+.5;ctx.strokeStyle='#18212a';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(pr,yy);ctx.stroke();if(tagYs.some(t=>Math.abs(t-yy)<14))continue;ctx.fillStyle='#6b7480';ctx.fillText(`$${v.toFixed(step<1?2:0)}`,pr+8,yy);}
+  // Minute marks along the bottom (your clock).
+  ctx.textAlign='center';
+  for(let t=t0;t<=t1;t+=60000){const xx=Math.round(x(t))+.5;ctx.strokeStyle='#141b22';ctx.beginPath();ctx.moveTo(xx,T);ctx.lineTo(xx,pb);ctx.stroke();ctx.fillStyle='#6b7480';ctx.textAlign=t===t0?'left':t+60000>t1?'right':'center';ctx.fillText(new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}),xx,pb+12);}
+  ctx.textAlign='left';
+  if(now>t0&&now<t1){const xx=Math.round(x(now))+.5;ctx.strokeStyle='#3a4552';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(xx,T);ctx.lineTo(xx,pb);ctx.stroke();ctx.setLineDash([]);}
+  // Price to beat.
+  if(Number.isFinite(strike)){const yy=Math.round(y(strike))+.5;ctx.strokeStyle='#aab4c0';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(pr,yy);ctx.stroke();ctx.setLineDash([]);}
+  // Lines break at feed gaps instead of drawing a straight jump across them.
+  const segs=arr=>{const out=[];let cur=[];for(const p of arr){if(cur.length&&p.tsMs-cur[cur.length-1].tsMs>5000){out.push(cur);cur=[];}cur.push(p);}if(cur.length)out.push(cur);return out;};
+  ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(143,180,255,.55)';ctx.lineWidth=1.2;
+  for(const s of segs(live)){if(s.length<2)continue;ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(x(p.tsMs),y(p.value)):ctx.moveTo(x(p.tsMs),y(p.value)));ctx.stroke();}
+  ctx.lineWidth=2.6;
+  for(const s of segs(avg)) for(let i=1;i<s.length;i++){ctx.strokeStyle=above(s[i].value)?GREEN:RED;ctx.beginPath();ctx.moveTo(x(s[i-1].tsMs),y(s[i-1].value));ctx.lineTo(x(s[i].tsMs),y(s[i].value));ctx.stroke();}
+  // Where the bot bought in this market (paper and real).
+  const marks=[[snap.openPosition,'PAPER'],[snap.livePilot?.openPosition,'REAL']].filter(([p])=>p&&Date.parse(p.openedAt)>=t0&&Date.parse(p.openedAt)<=t1);
+  for(const [p,who] of marks){const t=Date.parse(p.openedAt), near=avg.reduce((b,q)=>Math.abs(q.tsMs-t)<Math.abs((b?.tsMs??Infinity)-t)?q:b,undefined);if(!near)continue;
+    const xx=x(t),yy=y(near.value),c=p.side==='Up'?GREEN:RED;ctx.fillStyle=c;ctx.beginPath();if(p.side==='Up'){ctx.moveTo(xx,yy-12);ctx.lineTo(xx-6,yy-3);ctx.lineTo(xx+6,yy-3);}else{ctx.moveTo(xx,yy+12);ctx.lineTo(xx-6,yy+3);ctx.lineTo(xx+6,yy+3);}ctx.fill();
+    const px=p.entryAveragePrice??p.entryPriceEstimate; ctx.fillText(`${who} BUY ${p.side}${Number.isFinite(px)?` ${Math.round(px*100)}c`:''}`,xx+8,p.side==='Up'?yy-14:yy+14);}
+  // Value tags on the right axis: price to beat, and the 60 s average now.
+  const tag=(v,bg,fg,label)=>{const yy=Math.max(T+8,Math.min(pb-8,y(v)));ctx.fillStyle=bg;ctx.fillRect(pr+2,yy-9,RM-4,18);ctx.fillStyle=fg;ctx.fillText(`${label}${v.toFixed(2)}`,pr+6,yy);};
+  if(Number.isFinite(strike)) tag(strike,'#2a313a','#d5dce4','');
+  const last=avg[avg.length-1]; if(last){const c=above(last.value)?GREEN:RED;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x(last.tsMs),y(last.value),4,0,7);ctx.fill();tag(last.value,c,'#06110b','');}
+  // Legend.
+  ctx.lineWidth=2.6;ctx.strokeStyle=GREEN;ctx.beginPath();ctx.moveTo(L+4,11);ctx.lineTo(L+22,11);ctx.stroke();ctx.fillStyle='#c9d1da';ctx.fillText('60s average — decides the result',L+28,11);
+  ctx.lineWidth=1.2;ctx.strokeStyle='rgba(143,180,255,.8)';ctx.beginPath();ctx.moveTo(L+262,11);ctx.lineTo(L+280,11);ctx.stroke();ctx.fillText('live ETH price',L+286,11);
+  ctx.strokeStyle='#aab4c0';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(L+400,11);ctx.lineTo(L+418,11);ctx.stroke();ctx.setLineDash([]);ctx.fillText('price to beat',L+424,11);
 }
 
+// ---- MARKET WATCH: top bar, warning box and panel. News and AI text come from outside, so all of it is escaped. ----
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const eatHM=(t)=>new Date((typeof t==='number'?t:Date.parse(t))+3*3600e3).toISOString().slice(11,16);
+const LV_ICON={GREEN:'🟢',AMBER:'🟠',RED:'🔴'};
+const kv={get(k){try{return localStorage.getItem(k)||'';}catch{return '';}},set(k,v){try{localStorage.setItem(k,v);}catch{}}};
+let watchSeen=kv.get('sammyWatchSeen'), watchTickerHtml='', watchSig='', watchNotified='', watchFlash=false, watchBusy=false, watchManual=false, audioCtx=null;
+// Browsers only allow sound after the page has been clicked once.
+document.addEventListener('pointerdown',()=>{ try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch{} });
+function watchBeep(level){
+  try{
+    if(!audioCtx) return;
+    for(let i=0;i<(level==='RED'?3:1);i++){
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='square'; o.frequency.value=level==='RED'?880:620; g.gain.value=0.05;
+      o.connect(g); g.connect(audioCtx.destination); const t=audioCtx.currentTime+i*0.3; o.start(t); o.stop(t+0.18);
+    }
+  }catch{}
+}
+function watchNotify(mw){
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted'||watchNotified===mw.key) return;
+    watchNotified=mw.key;
+    new Notification(`SAMMY: market ${mw.level}`,{body:(mw.reasons||[]).slice(0,3).map(r=>r.text).join('\n')||'Market warning',tag:'sammy-watch',requireInteraction:mw.level==='RED'});
+  }catch{}
+}
+// The tab title flashes while a warning is unread, so it is noticed even with the tab in the background.
+setInterval(()=>{
+  const mw=snap?.marketWatch, lvl=mw?.enabled?mw.level:'GREEN';
+  watchFlash=!watchFlash;
+  document.title=lvl!=='GREEN'&&mw.key!==watchSeen&&watchFlash?`⚠ ${lvl} MARKET ⚠`:`${lvl!=='GREEN'?LV_ICON[lvl]+' ':''}${baseTitle}`;
+},1000);
+function hideWatchPop(){ $('watchPop').hidden=true; $('watchDim').hidden=true; watchManual=false; }
+function watchMarkSeen(){ const mw=snap?.marketWatch; if(mw){ watchSeen=mw.key; kv.set('sammyWatchSeen',mw.key); } hideWatchPop(); watchSig=''; }
+
+function renderWatch(mw,lp){
+  const bar=$('watchBar'), panel=$('watchPanel');
+  if(!mw||!mw.enabled){ bar.hidden=true; panel.hidden=true; hideWatchPop(); return; }
+  bar.hidden=false; panel.hidden=false;
+  const lvl=mw.level||'GREEN', now=Date.now();
+  bar.className=`watch-bar lvl-${lvl}`;
+  $('watchLevelText').textContent=lvl;
+  const items=[];
+  if(lvl==='GREEN') items.push('Calm: no warning signs right now');
+  else for(const r of mw.reasons||[]) items.push(`${r.level==='RED'?'🔴':'🟠'} ${r.text}`);
+  if(mw.calmingUntil&&lvl!=='GREEN') items.push(`calming down: GREEN about ${eatHM(mw.calmingUntil)} if it stays calm`);
+  if(mw.brief) items.push(`📰 ${mw.brief.title} (AI ${eatHM(mw.brief.at)})`);
+  const nextEv=(mw.events||[]).find(e=>e.atMs>now); if(nextEv) items.push(`🗓 ${nextEv.when} ${nextEv.title}${nextEv.inWindow?` · in your ${nextEv.inWindow} window`:''}`);
+  if(mw.suggestion&&lvl!=='GREEN') items.push(`👉 ${mw.suggestion}`);
+  const one=items.map(esc).join('<i class="sep">◆</i>');
+  const html=lvl==='GREEN'?`<span>${one}</span>`:`<span>${one}</span><span aria-hidden="true">${one}</span>`;
+  if(html!==watchTickerHtml){
+    watchTickerHtml=html; const t=$('watchTicker'); t.innerHTML=html;
+    t.classList.toggle('moving',lvl!=='GREEN');
+    t.style.setProperty('--dur',`${Math.max(25,Math.round(items.join(' ').length*0.22))}s`);
+  }
+  // Panel and box only when something changed: snapshots arrive several times a second.
+  const sig=[mw.updatedAt,mw.key,mw.llm?.inFlight,mw.llm?.lastError,lp?.armed,lp?.killSwitch,lp?.sides,Boolean(lp?.openPosition),watchSeen,watchManual].join('|');
+  if(sig===watchSig) return;
+  watchSig=sig;
+  renderWatchPanel(mw);
+  if(watchManual){ fillWatchPop(mw,lp); return; }
+  if(lvl==='GREEN'||mw.key===watchSeen){ hideWatchPop(); return; }
+  const wasHidden=$('watchPop').hidden;
+  fillWatchPop(mw,lp);
+  if(wasHidden){ $('watchPop').hidden=false; $('watchDim').hidden=false; watchBeep(lvl); watchNotify(mw); }
+}
+
+function fillWatchPop(mw,lp){
+  const lvl=mw.level;
+  $('watchPop').className=`watch-pop ${lvl}`; $('watchDim').className=`watch-dim ${lvl}`;
+  $('watchPopTitle').textContent=lvl==='RED'?'⚠ MARKET WARNING: RED':lvl==='AMBER'?'⚠ MARKET CAUTION: AMBER':'MARKET: GREEN (calm)';
+  $('watchPopReasons').innerHTML=(mw.reasons||[]).map(r=>`<li class="${r.level==='RED'?'negative':'warn-text'}">${esc(r.text)}</li>`).join('')||'<li class="positive">No warning signs right now.</li>';
+  const b=mw.brief;
+  $('watchPopBrief').innerHTML=b?`<b>📰 ${esc(b.title)}</b><br>${esc(b.summary)}<br><small class="muted">AI brief ${eatHM(b.at)} EAT · risk ${esc(b.risk)}</small>`:'';
+  $('watchPopBrief').hidden=!b;
+  const evs=(mw.events||[]).filter(e=>e.atMs>Date.now()||e.active).slice(0,3);
+  setKV($('watchPopEvents'),evs.map(e=>[esc(e.when),`${esc(e.title)}${e.active?' · NOW':e.inWindow?` · in your ${esc(e.inWindow)} window`:''}`,e.active?'negative':e.inWindow?'warn-text':'']));
+  $('watchPopEvents').hidden=!evs.length;
+  const live=lp?.enabled?`Live is ${lp.killSwitch?'KILLED':lp.armed?'ARMED':'DISARMED'} · ${!lp.sides||lp.sides==='Both'?'both sides':lp.sides+' only'}`:'';
+  $('watchPopSuggest').innerHTML=[mw.suggestion&&lvl!=='GREEN'?`👉 ${esc(mw.suggestion)}`:'',live?`<span class="muted">${esc(live)}</span>`:''].filter(Boolean).join('<br>');
+  const acts=[];
+  if(lp?.enabled){
+    const cur=lp.sides||'Both', bad=mw.badSides||[];
+    for(const s of ['Down','Up','Both']) if(s!==cur&&!(s==='Both'?bad.length:bad.includes(s))) acts.push(`<button type="button" class="control" data-watch-side="${s}">LIVE: ${s==='Both'?'BOTH SIDES':s.toUpperCase()+' ONLY'}</button>`);
+    if(lp.openPosition) acts.push('<button type="button" class="control hot" data-watch-act="flatten">FLATTEN NOW</button>');
+    if(lp.armed&&!lp.killSwitch) acts.push('<button type="button" class="control danger" data-watch-act="disarm">DISARM LIVE</button>');
+  }
+  acts.push(`<button type="button" class="control arm" data-watch-act="seen">${watchManual?'CLOSE':'I\'VE SEEN IT'}</button>`);
+  $('watchPopActions').innerHTML=acts.join('');
+}
+
+function renderWatchPanel(mw){
+  const lvl=mw.level, m=mw.mood||{}, f=mw.form, lim=mw.limits||{jumpy:[1.6,2.5],move1h:[1.2,2.5],btc1h:[1.5,2.5]}, llm=mw.llm||{};
+  $('watchPill').textContent=lvl; $('watchPill').className=`watch-pill lvl-${lvl}`;
+  $('watchSince').textContent=`since ${eatHM(mw.since)} EAT${mw.calmingUntil&&lvl!=='GREEN'?` · calming, GREEN about ${eatHM(mw.calmingUntil)}`:''}`;
+  $('watchReasons').innerHTML=(mw.reasons||[]).length
+    ?mw.reasons.map(r=>`<div class="watch-reason ${r.level}">${r.level==='RED'?'🔴':'🟠'} ${esc(r.text)}</div>`).join('')+(mw.suggestion&&lvl!=='GREEN'?`<div class="watch-reason tip">👉 ${esc(mw.suggestion)}</div>`:'')
+    :'<div class="watch-reason ok">🟢 No warning signs: prices, calendar, news and recent results all look normal.</div>';
+  const lvlCls=(v,[a,r])=>!Number.isFinite(v)?'':Math.abs(v)>=r?'negative':Math.abs(v)>=a?'warn-text':'positive';
+  const pctTxt=(v,d=2)=>Number.isFinite(v)?`${v>=0?'+':''}${v.toFixed(d)}%`:'--';
+  const snapTxt=(c)=>c&&c.n?`${c.lost}/${c.n}`:'--';
+  const formRow=(s)=>{ const c=f?.[s]; const bad=c&&c.n>=8&&c.lost>=3&&c.lost/c.n>=0.2; return [`${s} results (paper)`,c&&c.n?`lost ${c.lost} of last ${c.n}`:'--',bad?'negative':c?.n?'positive':'']; };
+  const snapBad=(c)=>c&&c.n>=15&&c.lost/c.n>=0.2;
+  setKV($('watchMood'),!Number.isFinite(m.ethPrice)?[['ETH data',esc(m.error||'loading…'),'negative']]:[
+    ['ETH',`$${m.ethPrice.toFixed(2)}`],
+    ['Last hour',pctTxt(m.move1hPct),lvlCls(m.move1hPct,lim.move1h)],
+    ['Last 4 hours',pctTxt(m.move4hPct,1)],
+    ['5-min swings',Number.isFinite(m.jumpiness)?`${m.jumpiness.toFixed(1)}× normal`:'--',Number.isFinite(m.jumpiness)?(m.jumpiness>=lim.jumpy[1]?'negative':m.jumpiness>=lim.jumpy[0]?'warn-text':'positive'):''],
+    ['Bitcoin last hour',pctTxt(m.btcMove1hPct),lvlCls(m.btcMove1hPct,lim.btc1h)],
+    ['Last-minute reversals (6h)',`rises ${snapTxt(m.snapUp)} · drops ${snapTxt(m.snapDown)}`,snapBad(m.snapUp)||snapBad(m.snapDown)?'warn-text':''],
+    formRow('Up'), formRow('Down'),
+    ['Live today',f?`${f.liveTradesToday} trades, ${f.liveLossesToday} lost`:'--',f?.liveLossesToday>=2?'warn-text':''],
+    ...(m.error?[['Data',esc(m.error),'negative']]:[]),
+  ]);
+  const b=mw.brief;
+  $('watchBrief').innerHTML=(b
+    ?`<div class="watch-risk risk-${esc(b.risk)}">RISK ${esc(b.risk).toUpperCase()}</div><b>${esc(b.title)}</b><p>${esc(b.summary)}</p>${(b.watch||[]).length?`<ul>${b.watch.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}<small class="muted">${eatHM(b.at)} EAT · ${esc(b.model)}${b.webSearch?' · web search':''} · ${llm.callsToday||0}/${llm.maxPerDay||0} today</small>`
+    :`<p class="muted">${llm.enabled?'No AI brief yet. The first one runs within a minute or two.':'AI news reader is off: set MARKET_WATCH_LLM=true and OPENAI_API_KEY in .env.'}</p>`)
+    +(llm.lastError?`<small class="negative">Last AI error: ${esc(llm.lastError)}</small>`:'');
+  $('watchRefreshBtn').textContent=llm.inFlight?'UPDATING…':'REFRESH NEWS';
+  $('watchRefreshBtn').disabled=!llm.enabled||llm.inFlight||watchBusy;
+  const evs=mw.events||[];
+  $('watchEvents').innerHTML=evs.length
+    ?evs.map(e=>`<div class="watch-item${e.active?' active':''}"><b>${esc(e.when)}</b> ${esc(e.title)}${e.active?' <span class="tag red">NOW</span>':e.inWindow?` <span class="tag">IN ${esc(e.inWindow)}</span>`:''}</div>`).join('')
+    :'<div class="muted">No high-impact US events in the next 48 hours (this week\'s calendar).</div>';
+  const hs=mw.headlines||[];
+  $('watchHeadlines').innerHTML=hs.length
+    ?hs.map(h=>`<div class="watch-item">${h.flagged?'⚡ ':''}<small class="muted">${eatHM(h.atMs)} ${esc(h.source)}</small> ${h.url?`<a href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">${esc(h.title)}</a>`:esc(h.title)}</div>`).join('')
+    :'<div class="muted">No headlines yet.</div>';
+}
+
+$('watchPopActions').addEventListener('click',async(e)=>{
+  const btn=e.target.closest('button'); if(!btn) return;
+  const act=btn.dataset.watchAct, side=btn.dataset.watchSide;
+  if(act==='seen') return watchMarkSeen();
+  if(act==='flatten') return $('flattenLiveBtn').click();
+  if(act==='disarm'){ await liveControl('/api/live/disarm'); return watchMarkSeen(); }
+  if(side&&!liveBusy){
+    liveBusy=true; const box=$('liveControlMsg'); box.textContent='saving live side...'; box.className='control-msg';
+    try{
+      const r=await fetch('/api/live/sides',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sides:side})}); const j=await r.json();
+      box.textContent=j.message; box.className=`control-msg ${j.ok?'positive':'negative'}`;
+      if(j.ok) watchMarkSeen();
+    }catch(err){ box.textContent=`Live side not saved: ${err}`; box.className='control-msg negative'; }
+    finally{ liveBusy=false; fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>{}); }
+  }
+});
+$('watchBadge').addEventListener('click',()=>{ const mw=snap?.marketWatch; if(!mw) return; watchManual=true; fillWatchPop(mw,snap.livePilot); $('watchPop').hidden=false; $('watchDim').hidden=false; });
+$('watchDetailsBtn').addEventListener('click',()=>$('watchPanel').scrollIntoView({behavior:'smooth',block:'start'}));
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape'&&!$('watchPop').hidden) watchMarkSeen(); });
+$('watchRefreshBtn').addEventListener('click',async()=>{
+  if(watchBusy) return; watchBusy=true; const box=$('liveControlMsg');
+  try{
+    const r=await fetch('/api/watch/refresh',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}); const j=await r.json();
+    box.textContent=j.message; box.className=`control-msg ${j.ok?'positive':'negative'}`;
+  }catch(err){ box.textContent=String(err); box.className='control-msg negative'; }
+  finally{ watchBusy=false; watchSig=''; }
+});
+function renderNotifyBtn(){
+  const b=$('watchNotifyBtn');
+  if(!('Notification' in window)){ b.hidden=true; return; }
+  b.textContent=Notification.permission==='granted'?'DESKTOP ALERTS ON':Notification.permission==='denied'?'DESKTOP ALERTS BLOCKED':'DESKTOP ALERTS';
+  b.disabled=Notification.permission!=='default';
+}
+$('watchNotifyBtn').addEventListener('click',async()=>{ try{ await Notification.requestPermission(); }catch{} renderNotifyBtn(); });
+renderNotifyBtn();
+
 $('pauseBtn').addEventListener('click',async()=>{await fetch(snap?.paused?'/api/control/resume':'/api/control/pause',{method:'POST'});});
+$('paperPauseBtn').addEventListener('click',async()=>{await fetch(snap?.paperPaused?'/api/control/paper-resume':'/api/control/paper-pause',{method:'POST'});});
 // Resolves true only on the confirm button. Cancel has focus, so Enter/Escape/backdrop all cancel.
 function confirmModal({title, body, facts=[], confirmLabel, tone=''}){
   return new Promise(resolve=>{
@@ -349,6 +602,27 @@ $('settingsForm').addEventListener('submit',async(e)=>{
   }catch(err){ box.textContent=`Settings not saved: ${err}`; box.className='control-msg negative'; }
 });
 
+// LIVE SIDE toggle: which side live may buy (Both / Up / Down). Paper always trades both.
+document.querySelectorAll('#liveSides button').forEach(b=>b.addEventListener('click',async()=>{
+  const next=b.dataset.sides, cur=snap?.livePilot?.sides||'Both';
+  if(next===cur||liveBusy) return;
+  const other=next==='Up'?'Down':'Up';
+  const ok=await confirmModal({ title:'LIVE SIDE', tone:'warn', confirmLabel:`SET ${sidesText(next)}`,
+    body:next==='Both'?'Live may buy both Up and Down again.':`Live will only buy ${next}. ${other} setups keep trading on paper, so you can see when they recover.`,
+    facts:[['Live side',`${sidesText(cur)} → ${sidesText(next)}`],['Paper','both sides (unchanged)'],['Takes effect','now · saved across restarts']] });
+  if(!ok) return;
+  liveBusy=true; renderLiveButtons(snap?.livePilot||{});
+  const box=$('liveControlMsg'); box.textContent='saving live side...'; box.className='control-msg';
+  try{
+    const r=await fetch('/api/live/sides',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sides:next})}); const j=await r.json();
+    box.textContent=j.message; box.className=`control-msg ${j.ok?'positive':'negative'}`;
+  }catch(err){ box.textContent=`Live side not saved: ${err}`; box.className='control-msg negative'; }
+  finally{
+    liveBusy=false;
+    fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>renderLiveButtons(snap?.livePilot||{}));
+  }
+}));
+
 $('armToggleBtn').addEventListener('click',()=>{
   const lp=snap?.livePilot||{}, ra=snap?.realAccount||{};
   if(lp.armed) return liveControl('/api/live/disarm');
@@ -357,6 +631,7 @@ $('armToggleBtn').addEventListener('click',()=>{
     body:'SAMMY may place real-money orders on the next setup that passes the live firewall.',
     facts:[
       ['Stake per trade',money(lp.stakeUsd)],
+      ['Live side',sidesText(lp.sides||'Both'),lp.sides==='Up'?'side-up':lp.sides==='Down'?'side-down':''],
       ['Daily loss cap',money(lp.maxDailyLossUsd)],
       ['Loss room today',money(lp.dailyLossRemainingUsd)],
       ['Wallet cash',money(ra.cashBalanceUsd)],
@@ -376,30 +651,48 @@ $('killToggleBtn').addEventListener('click',()=>{
     body:'Blocks all new real entries until you reset it. An open position is still managed and can still exit.',
   });
 });
-$('flattenLiveBtn').addEventListener('click',()=>{
-  const p=snap?.livePilot?.openPosition;
-  if(!p) return;
-  const spend=Number.isFinite(p.actualSpendUsd)?p.actualSpendUsd:p.requestedStakeUsd;
-  const pnl=Number.isFinite(p.currentValueUsd)?p.currentValueUsd-spend:NaN;
-  liveControl('/api/live/flatten',{
-    title:'FLATTEN REAL POSITION', tone:'warn', confirmLabel:'SELL NOW',
-    body:'Sells the open real position at the current bid. This may lock in a loss.',
-    facts:[
-      ['Position',`${p.side} · ${p.market}`],
-      ['Spent',money(spend)],
-      ['Value now',money(p.currentValueUsd)],
-      ['P/L if sold now',Number.isFinite(pnl)?money(pnl):'--',pnlClass(pnl)],
-    ],
-  });
+// FLATTEN is instant on purpose: no confirm box, because a collapsing price can lose most of its value in seconds.
+$('flattenLiveBtn').addEventListener('click',async()=>{
+  if(!snap?.livePilot?.openPosition||liveBusy) return;
+  flattening=true;
+  try{ await liveControl('/api/live/flatten'); } finally{ flattening=false; renderLiveButtons(snap?.livePilot||{}); }
 });
 window.addEventListener('resize',drawChart);
 if(new URLSearchParams(location.search).get('demo')==='1'){
   const now=Date.now();
   const rawSeries=Array.from({length:150},(_,i)=>({tsMs:now-(149-i)*1000,value:2441.4+i*0.025+Math.sin(i/8)*0.55+(i>115?(i-115)*0.045:0)}));
   const twapSeries=rawSeries.map((p,i)=>({tsMs:p.tsMs,value:2441.0+i*0.014+Math.sin(i/14)*0.22}));
-  const demo={version:9,mode:'paper',running:true,paused:false,now:new Date().toISOString(),market:{slug:'eth-updown-5m-DEMO',conditionId:'demo',startSec:0,endSec:0,upTokenId:'up',downTokenId:'down',tickSize:.01,negRisk:false},remainingSeconds:67,openTwap:2441.72,currentTwap:2443.18,currentRaw:2446.11,rawOpen:2444.59,quotes:{Up:{bid:.89,ask:.90},Down:{bid:.10,ask:.11}},chartBrain:{side:'Up',scoreUp:8.7,scoreDown:-3.1,preferredSide:'Up',preferredScore:8.7,reasons:['TWAP is on the Up side','strong bullish candle','30s trend agrees','strike safety is healthy'],warnings:[],structure15s:'HH/HL bullish',trend30s:'Up',trend60s:'Up',safetyRatio:2.14,expectedMoveUsd:.68,strikeDistanceUsd:1.46,recentVolBps:.6,current15s:{label:'strong_bullish'},previous15s:{label:'bullish_rejection'},candles15s:[]},llmOpinion:{generatedAt:new Date().toISOString(),market:'demo',bias:'Up',quality:'strong',regime:'bullish continuation after rejected pullback',reason:'Large impulse held, pullback rejected, and current structure remains HH/HL.',invalidation:'lose the most recent higher low',latencyMs:740},decision:{action:'PAPER_BUY_UP',side:'Up',score:8.7,ask:.90,reason:'Up late-confirmation setup passed Sammy chart rules',gate:'candidate'},feedHealth:{clobConnected:true,twapFresh:true,rawFresh:true,twapAgeMs:210,rawAgeMs:85,watchdogTrips:1},paper:{startingBankrollUsd:100,cashUsd:95,openValueUsd:5.16,pendingSettlementUsd:0,equityUsd:100.16,realizedPnlUsd:1.35,wins:4,losses:1,trades:5,maxDrawdownUsd:1.12,dailyLossRemainingUsd:15},openPosition:{id:'demo',market:'demo',conditionId:'demo',side:'Up',openedAt:new Date().toISOString(),remainingAtEntry:74,stakeUsd:5,shares:5.49,entryAveragePrice:.90,entryEffectivePrice:.91,entryFeeUsd:.05,entryScore:8.7,safetyRatio:2.14,chartBrain:{},status:'OPEN',currentBid:.94,currentValueUsd:5.16,unrealizedPnlUsd:.16},recentTrades:[{market:'prev',side:'Down',entryAveragePrice:.89,exitPrice:1,realizedPnlUsd:.53,exitReason:'official_resolution',status:'CLOSED'},{market:'prev2',side:'Up',entryAveragePrice:.91,exitPrice:.82,realizedPnlUsd:-.49,exitReason:'position value stop',status:'CLOSED'}],decisionLog:[{ts:new Date().toISOString(),remaining:67,side:'Up',ask:.90,action:'BUY_UP',reason:'strong body + rejection support + strike safety 2.14x'},{ts:new Date(now-5000).toISOString(),remaining:72,side:'Up',ask:.89,action:'WAIT',reason:'confirming Up setup 1/2'},{ts:new Date(now-12000).toISOString(),remaining:79,side:'Up',ask:.88,action:'WAIT',reason:'chart score below threshold'}],rawSeries,twapSeries,candles15s:[],strategy:{style:'SAMMY late-confirmation momentum',entryBand:'85-95c',entryWindow:'T-110 to T-12',stakeUsd:5,stopValueRatio:.90,minScore:5.5,llmEnabled:true},realAccount:{mode:'shadow',configured:true,connected:true,wallet:'0x123',maskedWallet:'0x1234…abcd',portfolioValueUsd:12.34,positions:[],recentActivity:[],geoblock:{blocked:false,country:'KE'}},liveShadowIntents:[],liveReadiness:{requiredTrades:50,completedTrades:5,tradesReady:false,positivePnlRequired:true,realizedPnlUsd:1.35,pnlReady:true,accountConnected:true,geoblockClear:true,readyForTinyLivePilot:false,note:'demo'},livePilot:{enabled:true,armed:false,killSwitch:false,stakeUsd:5,maxDailyLossUsd:5,maxOpenPositions:1,maxPilotTrades:10,startedPilotTrades:0,completedPilotTrades:0,realizedPnlUsd:0,dailyRealizedPnlUsd:0,dailyLossRemainingUsd:5,recentPositions:[],sdkConnected:true,note:'demo'},counters:{price_band:640,too_early:410,chart_score:98,indecision:41,confirmation_reset:13,paper_entry:5}};
+  const demo={version:9,mode:'paper',running:true,paused:false,now:new Date().toISOString(),market:{slug:'eth-updown-5m-DEMO',conditionId:'demo',startSec:0,endSec:0,upTokenId:'up',downTokenId:'down',tickSize:.01,negRisk:false},remainingSeconds:67,openTwap:2441.72,currentTwap:2443.18,currentRaw:2446.11,rawOpen:2444.59,quotes:{Up:{bid:.89,ask:.90},Down:{bid:.10,ask:.11}},chartBrain:{side:'Up',scoreUp:8.7,scoreDown:-3.1,preferredSide:'Up',preferredScore:8.7,reasons:['TWAP is on the Up side','strong bullish candle','30s trend agrees','strike safety is healthy'],warnings:[],structure15s:'HH/HL bullish',trend30s:'Up',trend60s:'Up',safetyRatio:2.14,expectedMoveUsd:.68,strikeDistanceUsd:1.46,recentVolBps:.6,current15s:{label:'strong_bullish'},previous15s:{label:'bullish_rejection'},candles15s:[]},llmOpinion:{generatedAt:new Date().toISOString(),market:'demo',bias:'Up',quality:'strong',regime:'bullish continuation after rejected pullback',reason:'Large impulse held, pullback rejected, and current structure remains HH/HL.',invalidation:'lose the most recent higher low',latencyMs:740},decision:{action:'PAPER_BUY_UP',side:'Up',score:8.7,ask:.90,reason:'Up late-confirmation setup passed Sammy chart rules',gate:'candidate'},feedHealth:{clobConnected:true,twapFresh:true,rawFresh:true,twapAgeMs:210,rawAgeMs:85,watchdogTrips:1},paper:{startingBankrollUsd:100,cashUsd:95,openValueUsd:5.16,pendingSettlementUsd:0,equityUsd:100.16,realizedPnlUsd:1.35,dailyRealizedPnlUsd:.84,wins:4,losses:1,trades:5,maxDrawdownUsd:1.12,dailyLossRemainingUsd:15},openPosition:{id:'demo',market:'demo',conditionId:'demo',side:'Up',openedAt:new Date().toISOString(),remainingAtEntry:74,stakeUsd:5,shares:5.49,entryAveragePrice:.90,entryEffectivePrice:.91,entryFeeUsd:.05,entryScore:8.7,safetyRatio:2.14,chartBrain:{},status:'OPEN',currentBid:.94,currentValueUsd:5.16,unrealizedPnlUsd:.16},recentTrades:[{market:'prev',side:'Down',entryAveragePrice:.89,exitPrice:1,realizedPnlUsd:.53,exitReason:'official_resolution',status:'CLOSED'},{market:'prev2',side:'Up',entryAveragePrice:.91,exitPrice:.82,realizedPnlUsd:-.49,exitReason:'position value stop',status:'CLOSED'}],decisionLog:[{ts:new Date().toISOString(),remaining:67,side:'Up',ask:.90,action:'BUY_UP',reason:'strong body + rejection support + strike safety 2.14x'},{ts:new Date(now-5000).toISOString(),remaining:72,side:'Up',ask:.89,action:'WAIT',reason:'confirming Up setup 1/2'},{ts:new Date(now-12000).toISOString(),remaining:79,side:'Up',ask:.88,action:'WAIT',reason:'chart score below threshold'}],rawSeries,twapSeries,candles15s:[],strategy:{style:'SAMMY late-confirmation momentum',entryBand:'85-95c',entryWindow:'T-110 to T-12',stakeUsd:5,stopValueRatio:.90,minScore:5.5,llmEnabled:true},realAccount:{mode:'shadow',configured:true,connected:true,wallet:'0x123',maskedWallet:'0x1234…abcd',portfolioValueUsd:12.34,positions:[],recentActivity:[],geoblock:{blocked:false,country:'KE'}},liveShadowIntents:[],liveReadiness:{requiredTrades:50,completedTrades:5,tradesReady:false,positivePnlRequired:true,realizedPnlUsd:1.35,pnlReady:true,accountConnected:true,geoblockClear:true,readyForTinyLivePilot:false,note:'demo'},livePilot:{enabled:true,armed:false,killSwitch:false,stakeUsd:5,maxDailyLossUsd:5,maxOpenPositions:1,maxPilotTrades:10,startedPilotTrades:0,completedPilotTrades:0,realizedPnlUsd:0,dailyRealizedPnlUsd:0,dailyLossRemainingUsd:5,recentPositions:[],sdkConnected:true,note:'demo'},counters:{price_band:640,too_early:410,chart_score:98,indecision:41,confirmation_reset:13,paper_entry:5}};
+  demo.market.startSec=Math.floor(now/1000)-233; demo.market.endSec=demo.market.startSec+300; demo.strategy.entryWindow='normal T-110 to T-12';
+  demo.marketWatch={enabled:true,level:'RED',rawLevel:'RED',since:new Date(now-12*60e3).toISOString(),key:'demo-red',
+    reasons:[{level:'RED',kind:'market',text:'ETH moved +2.6% in the last hour'},{level:'AMBER',kind:'market',text:'ETH is swinging 2.1× more than normal'},{level:'AMBER',kind:'event',text:'Congressional Elections (Tue 18:16 EAT): markets can be jumpy until Wed 18:16'},{level:'AMBER',kind:'form',text:'Up trades lost 4 of their last 15 (paper, 3 days; break-even is about 1 in 12)'}],
+    suggestion:'Consider DISARM until it calms down, or keep only the side that is winning.',suggestSide:'Down',badSides:['Up'],
+    mood:{ethPrice:2426.4,jumpiness:2.1,move1hPct:2.58,move4hPct:4.6,btcMove1hPct:1.1,snapUp:{lost:6,n:27},snapDown:{lost:2,n:21}},
+    form:{Up:{lost:4,n:15},Down:{lost:0,n:15},liveTradesToday:10,liveLossesToday:2,liveLossSides:['Up','Up']},
+    events:[{when:'22:00',title:'FOMC Meeting Minutes',impact:'High',atMs:now+50*60e3,inWindow:'22:05-22:30'},{when:'Fri 16:30',title:'Non-Farm Employment Change + Unemployment Rate',impact:'High',atMs:now+40*3600e3}],
+    headlines:[{title:'Bitcoin hits $80.5K as US stocks rally on midterm election results',source:'Cointelegraph',url:'https://cointelegraph.com/',atMs:now-30*60e3,flagged:false},{title:'Ether surges 7% as shorts are liquidated <script>alert(1)</script>',source:'CoinDesk',atMs:now-50*60e3,flagged:true}],
+    brief:{at:new Date(now-5*60e3).toISOString(),risk:'high',title:'Election repricing and a short squeeze are moving crypto fast',summary:'Democrats won Congress overnight; crypto dipped, then rallied hard as short positions were closed. Expect sharp 5-minute swings this evening.',watch:['Wed 22:00 FOMC minutes (inside your 22:05-22:30 window)','Fri 16:30 US jobs report (no live trading Friday)'],model:'gpt-5.6-luna',webSearch:true,trigger:'scheduled'},
+    llm:{enabled:true,model:'gpt-5.6-luna',webSearch:true,callsToday:3,maxPerDay:12,inFlight:false},
+    limits:{jumpy:[1.6,2.5],move1h:[1.2,2.5],btc1h:[1.5,2.5]},updatedAt:new Date().toISOString()};
+  demo.livePilot.armed=true; demo.livePilot.sides='Both';
   update(demo);
 }else{
   fetch('/api/snapshot').then(r=>r.json()).then(update).catch(()=>{});
-  const es=new EventSource('/api/events');es.onmessage=(ev)=>{try{update(JSON.parse(ev.data));}catch{}};es.onerror=()=>{$('apiStatus').textContent='UI STREAM DOWN';$('apiStatus').className='badge bad';};
+  import('/dashboard-state.js').then(({applyDashboardPacket})=>{
+    function connect(){
+      let state;
+      const es=new EventSource('/api/events?patches=1');
+      es.onmessage=(ev)=>{
+        try{state=applyDashboardPacket(state,JSON.parse(ev.data));}
+        catch{es.close();setTimeout(connect,1000);return;}
+        try{update(state.snapshot);}catch{}
+      };
+      es.onerror=()=>{$('apiStatus').textContent='UI STREAM DOWN';$('apiStatus').className='badge bad';};
+    }
+    connect();
+  }).catch(()=>{
+    // A cached page can briefly meet an older server during a deployment.
+    const es=new EventSource('/api/events');es.onmessage=(ev)=>{try{update(JSON.parse(ev.data));}catch{}};
+    es.onerror=()=>{$('apiStatus').textContent='UI STREAM DOWN';$('apiStatus').className='badge bad';};
+  });
 }

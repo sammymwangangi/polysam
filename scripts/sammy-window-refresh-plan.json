@@ -1,0 +1,13 @@
+{
+  "scope": "Audit every current and historically configured SAMMY live window since 1 November 2026 EAT, with earlier records since first observed configuration as context.",
+  "timeGrouping": "Actual entry timestamp in Africa/Nairobi. Five-minute entry buckets; starts inclusive and ends exclusive. A 13:25-13:30 bucket refers to entries in that interval, not an exit cutoff.",
+  "evidence": "Sanitized production paper/live ledgers, journal settings_change records, systemd startup/settings logs, current read-only dashboard settings and selected non-secret env values.",
+  "primaryOutcome": "Recorded realized P/L including recorded execution effects. Report actual dollars and fixed-stake units separately. Current hold-to-settlement counterfactual is a separate diagnostic, never substituted for an actual losing exit.",
+  "zeroLossDefinition": "No recorded negative actual P/L in either ledger and no known losing settlement outcome in the available records for that subwindow. No-trade periods and tiny samples are not zero-risk evidence.",
+  "paperCandidateScreen": {"minimumPaperTradesSinceNov1":8,"minimumDistinctPaperDays":5,"minimumPaperTradesEachHalf":2,"earlyPeriod":"Nov 1-8 EAT","laterPeriod":"Nov 9-17 EAT","noActualOrSettlementLossInEitherLedger":true,"alsoNoLossSinceFirstObservedNamedSettingWhereAvailable":true},
+  "selection": "Enumerate all contiguous five-minute subranges within each existing window. Do not expand beyond current allowed times. Among screened subranges show the widest, breaking ties by independent paper-day coverage rather than largest profit. Screening is retrospective and does not certify a profitable future strategy.",
+  "statisticalCheck": "Show Wilson 95% lower bound on paper win rate and the break-even rate assuming a full-stake loss and observed winning hold returns. Paper and live twins are not independent observations; do not pool their counts to inflate evidence.",
+  "scopeOfChanges": "Prepare a concrete keep/narrow/remove schedule with exact evidence and a paper-only candidate where proof is insufficient. No order submission, stake increase, arming, exit-rule change or automatic enabling of a newly selected live schedule.",
+  "emptySchedule": "An empty LIVE_WINDOWS_EAT means unrestricted trading. Never use an empty window list as a way to stop trading; removal of all live windows requires disarming live entries.",
+  "limitations": "The 13:25-14:00 preliminary slot counts were inspected before this audit plan. All selection and early/later checks are retrospective, not an untouched holdout. Configurations and stake/exit rules changed. Zero observed losses after screening many intervals is not a guarantee."
+}

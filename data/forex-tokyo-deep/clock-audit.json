@@ -1,0 +1,269 @@
+{
+  "checkedAt": "2026-11-16T19:19:18.581975+00:00",
+  "rows": [
+    {
+      "sunday": "2018-01-14",
+      "usualFxOpenUtc": "2018-01-14T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2018-01-15T00:00:00.182000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.0000505555555557,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 0.181999999999789
+    },
+    {
+      "sunday": "2018-06-10",
+      "usualFxOpenUtc": "2018-06-10T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2018-06-11T00:00:00.017000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.000004722222222,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 0.016999999999825377
+    },
+    {
+      "sunday": "2019-01-13",
+      "usualFxOpenUtc": "2019-01-13T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2019-01-14T00:00:00.162000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.000045,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 0.16200000000026193
+    },
+    {
+      "sunday": "2019-06-09",
+      "usualFxOpenUtc": "2019-06-09T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2019-06-10T00:00:00.164000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.000045555555556,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 0.1640000000006694
+    },
+    {
+      "sunday": "2020-01-12",
+      "usualFxOpenUtc": "2020-01-12T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2020-01-13T00:00:00.066000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.0000183333333332,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 0.06599999999980355
+    },
+    {
+      "sunday": "2020-06-14",
+      "usualFxOpenUtc": "2020-06-14T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2020-06-15T00:00:00.203000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.000056388888889,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 0.2029999999995198
+    },
+    {
+      "sunday": "2021-01-10",
+      "usualFxOpenUtc": "2021-01-10T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2021-01-11T00:00:00.106000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.0000294444444444,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 0.10599999999976717
+    },
+    {
+      "sunday": "2021-06-13",
+      "usualFxOpenUtc": "2021-06-13T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2021-06-14T00:00:00.388000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.000107777777778,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 0.38800000000082946
+    },
+    {
+      "sunday": "2022-01-09",
+      "usualFxOpenUtc": "2022-01-09T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2022-01-10T00:00:00.193000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.0000536111111114,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 0.193000000000211
+    },
+    {
+      "sunday": "2022-06-12",
+      "usualFxOpenUtc": "2022-06-12T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2022-06-13T00:00:00.257000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.000071388888889,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 0.2569999999996071
+    },
+    {
+      "sunday": "2023-01-08",
+      "usualFxOpenUtc": "2023-01-08T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2023-01-09T00:00:00.114000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.0000316666666667,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 0.113999999999578
+    },
+    {
+      "sunday": "2023-06-11",
+      "usualFxOpenUtc": "2023-06-11T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2023-06-12T00:00:00.020000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.0000055555555556,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 0.020000000000436557
+    },
+    {
+      "sunday": "2024-01-14",
+      "usualFxOpenUtc": "2024-01-14T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2024-01-15T00:00:00.129000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.0000358333333335,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 0.1289999999999054
+    },
+    {
+      "sunday": "2024-06-09",
+      "usualFxOpenUtc": "2024-06-09T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2024-06-10T00:00:00.003000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.0000008333333334,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 0.0030000000006111804
+    },
+    {
+      "sunday": "2025-01-12",
+      "usualFxOpenUtc": "2025-01-12T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2025-01-13T00:00:04.381000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.0012169444444443,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 4.381000000000313
+    },
+    {
+      "sunday": "2025-03-09",
+      "usualFxOpenUtc": "2025-03-09T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2025-03-10T00:00:10.339000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.0028719444444443,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 10.338999999999942
+    },
+    {
+      "sunday": "2025-03-30",
+      "usualFxOpenUtc": "2025-03-30T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2025-03-31T00:00:02.168000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.000602222222222,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 2.1679999999996653
+    },
+    {
+      "sunday": "2025-06-08",
+      "usualFxOpenUtc": "2025-06-08T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2025-06-09T00:00:05.597000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.001554722222222,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 5.596999999999753
+    },
+    {
+      "sunday": "2025-10-26",
+      "usualFxOpenUtc": "2025-10-26T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2025-10-27T00:00:09.547000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.0026519444444446,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 9.54700000000048
+    },
+    {
+      "sunday": "2025-11-02",
+      "usualFxOpenUtc": "2025-11-02T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2025-11-03T00:00:09.576000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.00266,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 9.576000000000022
+    },
+    {
+      "sunday": "2026-01-11",
+      "usualFxOpenUtc": "2026-01-11T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2026-01-12T00:00:08.581000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.002383611111111,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 8.581000000000131
+    },
+    {
+      "sunday": "2026-03-08",
+      "usualFxOpenUtc": "2026-03-08T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2026-03-09T00:00:03.775000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.001048611111111,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 3.774999999999636
+    },
+    {
+      "sunday": "2026-03-29",
+      "usualFxOpenUtc": "2026-03-29T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2026-03-30T00:05:05.448000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.084846666666667,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 305.4480000000003
+    },
+    {
+      "sunday": "2026-06-14",
+      "usualFxOpenUtc": "2026-06-14T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2026-06-15T00:00:03.696000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.0010266666666667,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 3.6959999999999127
+    },
+    {
+      "sunday": "2026-10-25",
+      "usualFxOpenUtc": "2026-10-25T21:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2026-10-26T00:00:06.970000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 3.001936111111111,
+      "inferredWholeHourOffset": 3,
+      "residualSeconds": 6.969999999999345
+    },
+    {
+      "sunday": "2026-11-01",
+      "usualFxOpenUtc": "2026-11-01T22:00:00+00:00",
+      "count": 1000,
+      "error": null,
+      "firstRawTimestamp": "2026-11-02T00:00:03.186000+00:00",
+      "firstRawMinusUsualUtcOpenHours": 2.000885,
+      "inferredWholeHourOffset": 2,
+      "residualSeconds": 3.1859999999996944
+    }
+  ],
+  "currentTickMinusHostSeconds": 7196.418048858643,
+  "expectedCurrentOffsetSeconds": 7200,
+  "method": "Compare first archived quote after Sunday 18:00 raw with usual Sunday 17:00 New York FX open. Provider can delay its opening, so integer offset inference is diagnostic, not independent price-feed proof. Very large residuals flagged.",
+  "ordersPlaced": false
+}

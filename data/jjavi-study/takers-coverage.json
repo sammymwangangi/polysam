@@ -1,0 +1,44 @@
+{
+  "name": "takers",
+  "path": "/v2/trades",
+  "params": {
+    "user": "0x6ff2cb14da8be7eb57541d250a0196c5f295f140",
+    "start": 1,
+    "end": 1794420793,
+    "taker_only": "true"
+  },
+  "rows": 4049,
+  "pages": [
+    {
+      "page": 1,
+      "rows": 1000,
+      "fetched_at": "2026-11-11T18:15:06.811381+00:00",
+      "sha256": "3ed5fd03f906dd5404d27f90900698f938232f680ac3c6e28cf1c305c0256ae1"
+    },
+    {
+      "page": 2,
+      "rows": 1000,
+      "fetched_at": "2026-11-11T18:15:07.714389+00:00",
+      "sha256": "021e57edcd5bf33fa63fb3fac7bd41acb9bc985120ce9d356053952c42d64d6e"
+    },
+    {
+      "page": 3,
+      "rows": 1000,
+      "fetched_at": "2026-11-11T18:15:09.066542+00:00",
+      "sha256": "337e8373f196c7192a4d97f07b3b6866a843f408107189675a09dcb6a1f89949"
+    },
+    {
+      "page": 4,
+      "rows": 1000,
+      "fetched_at": "2026-11-11T18:15:09.961935+00:00",
+      "sha256": "5588fa4e1f97a3a9f6855e1f6769ee32c2ecfb976711d0a02605dad295159649"
+    },
+    {
+      "page": 5,
+      "rows": 49,
+      "fetched_at": "2026-11-11T18:15:10.641759+00:00",
+      "sha256": "b4a0c7e4cf1d071d613a66269d3280f2f8d4238c66fa06486ffe8a0191dd40df"
+    }
+  ],
+  "exhausted": true
+}

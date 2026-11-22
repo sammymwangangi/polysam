@@ -1,0 +1,171 @@
+{
+  "/v2/tokens": [
+    {
+      "name": "token_id",
+      "in": "query",
+      "description": "Token id(s), comma-separated (at most 50 distinct values): decimal\nERC-1155 ids as they appear on receipts and on the `token_id` and\n`asset` fields of the other routes. Elements are trimmed, leading zeros\nstripped and duplicates collapsed to their first position. `token_ids`\nis an accepted alias. Exactly one of `token_id` and `condition` is\nrequired.",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "condition",
+      "in": "query",
+      "description": "Condition selector(s), comma-separated (at most 10 distinct values),\neach `0x` followed by 62 or 64 hex digits: a ConditionalTokens\ncondition id (for a market carried over to polymarket-v2, its whole\nfamily), a neg-risk market id (every market of the structure), a\npolymarket-v2 condition id (that condition only), the 66-character\ncondition id of a native polymarket-v2 market, or the on-chain event\nid of a polymarket-v2 neg-risk structure (every question of it).\nElements are trimmed, lower-cased and duplicates collapsed to their\nfirst position. `condition_id` and `conditionId` are accepted aliases.\nExactly one of `token_id` and `condition` is required.",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  ],
+  "/v2/resolutions": [
+    {
+      "name": "question_id",
+      "in": "query",
+      "description": "One UMA question identifier (`0x` plus 64 hexadecimal characters).",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "condition",
+      "in": "query",
+      "description": "Comma-separated condition identifiers (at most 20 distinct values): the\nGamma condition id, or the structural condition id that `/v2/activity`\nand `/v2/trades` serve before a market is listed.",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "event_id",
+      "in": "query",
+      "description": "Comma-separated positive Gamma event IDs (at most 20 distinct values).",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  ],
+  "/v2/prices-history": [
+    {
+      "name": "token_id",
+      "in": "query",
+      "description": "Outcome token id (the CLOB asset id the chart is keyed by). Required.\n`tokenId` is an accepted alias.",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "start",
+      "in": "query",
+      "description": "Window start, epoch seconds, INCLUSIVE. Alone it means \"up to the\npresent\", and is capped at 15 days back from now.\n\nPass `end` too when paging: a window that tracks the present keeps\ngrowing at the tip, and the 15-day cap is re-checked on every page, so a\nwalk that starts near the cap can outlive it.",
+      "required": false,
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64"
+      }
+    },
+    {
+      "name": "end",
+      "in": "query",
+      "description": "Window end, epoch seconds, EXCLUSIVE. Requires `start`; on its own it\nwould ask for every point ever recorded up to `end`.",
+      "required": false,
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64"
+      }
+    },
+    {
+      "name": "interval",
+      "in": "query",
+      "description": "Relative window INSTEAD of `start`/`end`: `max`, `all`, `1m`, `1w`,\n`1d`, `6h`, `1h`, matched case-sensitively. An empty `interval=` is a\nmalformed value, not an absent one.\n\n`max`/`all` serve the market's WHOLE life (back to 2022 for the oldest\nmarkets) at 12-hour buckets by default; at `bucket_seconds` of 10800 or\n43200 the window is unbounded, while finer widths keep a 30-day window.\nThe other intervals take a width sized to their own span when\n`bucket_seconds` is omitted (`1h`/`6h`/`1d` 60, `1w` 300, `1m` 1800), and\neach still floors an explicit value: 600 for `max`/`all`/`1m`, 300 for\n`1w`.",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "bucket_seconds",
+      "in": "query",
+      "description": "Bucket width in SECONDS (60…86400). `bucketSeconds` is an accepted alias.\n\nOMIT it and the server sizes the width to the window: the finest tier\ngrain (60, 300, 1800, 10800, 43200) that keeps the series under ~2,500\npoints, except that an explicit window wider than 12 hours never\ndefaults to the 60s grain (send `bucket_seconds=60` when you want\nsecond-by-minute detail over a longer window), and coarsened further if\nthat grain no longer reaches the window's start.\nSo a window up to 12 hours keeps 1-minute detail, half a day through a\nweek defaults to 300, fifteen days to 1800; interval presets keep their\nown span-derived defaults (`1d` 60s, `1w` 300, `1m` 1800, and the\nunbounded `max`/`all` 43200).\n\nSEND it and it is served exactly as asked, which for a window older than\nthat resolution's retention means an empty page rather than a silent\nsubstitution. An explicit value is also floored per interval: 600 for\n`max`/`all`/`1m`, 300 for `1w`.",
+      "required": false,
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64"
+      }
+    },
+    {
+      "name": "as_of",
+      "in": "query",
+      "description": "Point-in-time read, epoch seconds, INCLUSIVE: the latest observation at\nor before this instant. Cannot be combined with a window. `asOf` is an\naccepted alias.",
+      "required": false,
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64"
+      }
+    },
+    {
+      "name": "limit",
+      "in": "query",
+      "description": "First-page size; defaults to the cap (10,000). Ignored when `cursor` is\nsupplied (the cursor's size wins).",
+      "required": false,
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int32",
+        "maximum": 10000,
+        "minimum": 0
+      }
+    },
+    {
+      "name": "cursor",
+      "in": "query",
+      "description": "Opaque pagination cursor from a prior response's `next_cursor`.",
+      "required": false,
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  ]
+}

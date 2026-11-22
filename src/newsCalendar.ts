@@ -131,6 +131,11 @@ export class NewsCalendar {
     return { blocked: false };
   }
 
+  /** Every known event (calendar + manual) between two times, oldest first. Used by the market watch. */
+  eventsBetween(fromMs: number, toMs: number): NewsEvent[] {
+    return [...this.events.values(), ...this.manual].filter((e) => e.atMs >= fromMs && e.atMs <= toMs).sort((a, b) => a.atMs - b.atMs);
+  }
+
   isStale(nowMs = Date.now()): boolean {
     return !this.lastFetchAt || nowMs - this.lastFetchAt > 24 * 3600e3;
   }

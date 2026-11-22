@@ -16,8 +16,36 @@
     "live:setup": "tsx src/liveSetup.ts",
     "session:report": "tsx src/sessionReport.ts",
     "report:experiments": "tsx src/experimentsReport.ts",
+    "report:capacity": "tsx src/capacityReport.ts",
+    "channel": "tsx src/publicChannelCli.ts",
     "paper:reset-cash": "node scripts/reset-paper-cash.mjs",
-    "alerts:setup": "node scripts/alerts-setup.mjs"
+    "alerts:setup": "node scripts/alerts-setup.mjs",
+    "mm": "tsx src/mm/mmServer.ts",
+    "mm:report": "tsx src/mm/mmReport.ts",
+    "test:mm": "node scripts/test-mm.mjs",
+    "mm:evaluate": "node scripts/mm-evaluate.mjs",
+    "report:sammy-entry": "node scripts/sammy-entry-audit.mjs",
+    "report:sammy-regime": "node scripts/sammy-regime-audit.mjs",
+    "report:settlement-entry": "node --import tsx scripts/settlement-entry-audit.ts",
+    "test:settlement-entry": "node --import tsx --test tests/settlement-entry.test.ts tests/settlement-config.test.ts",
+    "paper:sammy-settlement": "node scripts/start-sammy-research.mjs --settlement",
+    "report:settlement-forward": "node scripts/settlement-forward-report.mjs",
+    "forex:data": ".venv-forex\\Scripts\\python.exe scripts/forex-data.py",
+    "forex:report": ".venv-forex\\Scripts\\python.exe scripts/forex-backtest.py",
+    "test:forex": ".venv-forex\\Scripts\\python.exe tests/forex-research-test.py",
+    "forex:audit": ".venv-forex\\Scripts\\python.exe scripts/forex-results-audit.py",
+    "forex:range:data": ".venv-forex\\Scripts\\python.exe scripts/forex-range-data.py",
+    "forex:range:report": ".venv-forex\\Scripts\\python.exe scripts/forex-range-reversion.py",
+    "test:forex:range": ".venv-forex\\Scripts\\python.exe tests/forex-range-test.py",
+    "forex:trend:report": ".venv-forex\\Scripts\\python.exe scripts/forex-trend.py",
+    "test:forex:trend": ".venv-forex\\Scripts\\python.exe tests/forex-trend-test.py",
+    "forex:failed-breakout:report": ".venv-forex\\Scripts\\python.exe scripts/forex-failed-breakout.py",
+    "test:forex:failed-breakout": ".venv-forex\\Scripts\\python.exe tests/forex-failed-breakout-test.py",
+    "test:sammy-entry": "node --import tsx --test tests/sammy-entry-guard.test.ts",
+    "paper:sammy-compare": "node scripts/start-sammy-research.mjs",
+    "lab": "node scripts/lab.mjs",
+    "lab:report": "node scripts/lab.mjs report",
+    "site": "tsx src/siteServer.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -25,7 +53,9 @@
     "typescript": "^5.9.0"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
     "@polymarket/client": "0.10.0",
+    "@resvg/resvg-js": "^2.6.2",
     "viem": "^2.46.3"
   },
   "engines": {

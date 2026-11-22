@@ -1,0 +1,11 @@
+{
+  "version": "sammy-settlement-v1",
+  "researchOnly": true,
+  "feature": "logit-side-probability",
+  "intercept": 2.191862086559349,
+  "slope": 0.0054390117484565785,
+  "minEdge": 0.01,
+  "trainedBefore": "2026-11-12T00:00:00+03:00",
+  "trainingRows": 436,
+  "inputSha256": "a56c37a96cb927121b4974615125257b8805e1f67f483f3cc9800303cada31ab"
+}

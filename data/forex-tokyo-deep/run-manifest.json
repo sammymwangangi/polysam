@@ -1,0 +1,29 @@
+{
+  "completedAt": "2026-11-16",
+  "purpose": "Fixed-rule robustness audit; no live orders or upstream EA execution",
+  "commands": [
+    ".venv-forex\\Scripts\\python.exe scripts/forex-tokyo-deep-data.py probe",
+    ".venv-forex\\Scripts\\python.exe scripts/forex-tokyo-deep-data.py older --from-date 2018-01-01",
+    ".venv-forex\\Scripts\\python.exe scripts/forex-tokyo-deep-data.py original",
+    ".venv-forex\\Scripts\\python.exe scripts/forex-tokyo-deep-data.py control",
+    ".venv-forex\\Scripts\\python.exe scripts/forex-tokyo-clock-audit.py",
+    ".venv-forex\\Scripts\\python.exe scripts/forex-tokyo-deep.py",
+    ".venv-forex\\Scripts\\python.exe tests/forex-tokyo-test.py",
+    ".venv-forex\\Scripts\\python.exe tests/forex-tokyo-execution-test.py",
+    ".venv-forex\\Scripts\\python.exe tests/forex-tokyo-deep-test.py",
+    ".venv-forex\\Scripts\\python.exe scripts/forex-tokyo-deep-audit.py"
+  ],
+  "tests": {
+    "originalRegression": 9,
+    "causalExecution": 8,
+    "robustnessAndReadOnlyBoundary": 5,
+    "passedTotal": 22
+  },
+  "sampling": "Older bound selected using availability probes before older results were inspected. No strategy parameters selected by performance.",
+  "unplannedDiagnostic": "Midpoint-versus-spread decomposition added after seeing older losses, explicitly descriptive and not a trading-rule filter.",
+  "reproduction": "Analysis reads cached quote files. Data export and audit require the user's already connected MT5; no credentials are accepted. Windows filesystem encoding is explicitly UTF-8 for generated HTML/JSON.",
+  "baselinePreservation": "Original financial report JSON and frozen plan retained. Earlier HTML received an extended-evidence notice; no original financial numbers were changed.",
+  "decision": "Supplied EA remains unsuitable for deployment. Recent pattern survives selected execution checks, but fixed rule failed the older-period and combined profitability checks.",
+  "ordersPlaced": false,
+  "sammyModified": false
+}

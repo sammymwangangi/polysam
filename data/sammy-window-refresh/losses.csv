@@ -1,0 +1,21 @@
+window,ledger,entryEat,slot,market,side,actualUsd,units,holdUnits,exit,officialOutcome
+11:05-11:30,paper,2026-11-03T11:18:25.073000+03:00,11:15-11:20,eth-updown-5m-1793693700,Up,-250,-1.0,-1.0,official_resolution,Down
+11:05-11:30,paper,2026-11-16T11:13:26.031000+03:00,11:10-11:15,eth-updown-5m-1794816600,Up,-150,-1.0,-1.0,official_resolution,Down
+11:05-11:30,live,2026-11-03T11:18:25.698000+03:00,11:15-11:20,eth-updown-5m-1793693700,Up,-30,-1.0,-1.0,official_resolution,Down
+12:20-12:50,paper,2026-11-03T12:23:36.842000+03:00,12:20-12:25,eth-updown-5m-1793697600,Up,-250,-1.0,-1.0,official_resolution,Down
+12:20-12:50,live,2026-11-03T12:23:37.485000+03:00,12:20-12:25,eth-updown-5m-1793697600,Up,-30,-1.0,-1.0,official_resolution,Down
+13:25-14:00,paper,2026-11-04T13:43:38.992000+03:00,13:40-13:45,eth-updown-5m-1793788800,Up,-249.99999999999997,-1.0,-1.0,official_resolution,Down
+13:25-14:00,paper,2026-11-04T13:53:11.815000+03:00,13:50-13:55,eth-updown-5m-1793789400,Up,-250,-1.0,-1.0,official_resolution,Down
+13:25-14:00,paper,2026-11-07T13:38:13.034000+03:00,13:35-13:40,eth-updown-5m-1794047700,Down,-150,-1.0,-1.0,official_resolution,Up
+13:25-14:00,paper,2026-11-10T13:58:34.178000+03:00,13:55-14:00,eth-updown-5m-1794308100,Up,-150,-1.0,-1.0,official_resolution,Down
+13:25-14:00,paper,2026-11-15T13:38:38.621000+03:00,13:35-13:40,eth-updown-5m-1794738900,Down,-15.176139503778387,-0.10117426335852259,0.13381079545454555,chart structure strongly invalidated (-6.90),Down
+13:25-14:00,live,2026-11-04T13:43:39.657000+03:00,13:40-13:45,eth-updown-5m-1793788800,Up,-29.6459,-0.9881966666666667,-1.0,operator emergency flatten,Down
+13:25-14:00,live,2026-11-04T13:53:12.534000+03:00,13:50-13:55,eth-updown-5m-1793789400,Up,-30,-1.0,-1.0,official_resolution,Down
+13:25-14:00,live,2026-11-07T13:38:13.448000+03:00,13:35-13:40,eth-updown-5m-1794047700,Down,-30,-1.0,-1.0,official_resolution,Up
+13:25-14:00,live,2026-11-10T13:58:34.771000+03:00,13:55-14:00,eth-updown-5m-1794308100,Up,-30,-1.0,-1.0,official_resolution,Down
+13:25-14:00,live,2026-11-15T13:38:40.214000+03:00,13:35-13:40,eth-updown-5m-1794738900,Down,-1.685,-0.0674,0.14022983999999994,chart structure strongly invalidated (-6.90),Down
+21:00-21:30,paper,2026-11-06T21:28:11.145000+03:00,21:25-21:30,eth-updown-5m-1793989500,Down,-250,-1.0,-1.0,official_resolution,Up
+21:00-21:30,paper,2026-11-14T21:13:12.881000+03:00,21:10-21:15,eth-updown-5m-1794679800,Down,-47.72036831910003,-0.31813578879400023,0.11236466666666653,chart structure strongly invalidated (-8.06),Down
+21:00-21:30,paper,2026-11-16T21:23:37.949000+03:00,21:20-21:25,eth-updown-5m-1794853200,Down,-150,-1.0,-1.0,official_resolution,Up
+21:00-21:30,live,2026-11-16T21:23:38.722000+03:00,21:20-21:25,eth-updown-5m-1794853200,Down,-25,-1.0,-1.0,official_resolution,Up
+22:30-23:00,paper,2026-11-01T22:58:17.703000+03:00,22:55-23:00,eth-updown-5m-1793562900,Down,-250,-1.0,-1.0,official_resolution,Up

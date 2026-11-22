@@ -6,6 +6,8 @@ export function strategySummary(): Record<string, string | number | boolean> {
   return {
     style: "SAMMY late-confirmation momentum",
     entryBand: `${Math.round(config.entryMinPrice*100)}-${Math.round(config.entryMaxPrice*100)}c`,
+    researchEffectiveFloor: config.researchMinEffectiveEntryPrice > 0 ? `${(config.researchMinEffectiveEntryPrice*100).toFixed(1)}c (paper only)` : "off",
+    settlementModel: config.settlementResearchModel ? "sammy-settlement-v1, edge >=1c (paper only)" : "off",
     entryWindow: `normal T-${config.maxSecondsRemaining} to T-${config.minSecondsRemaining}`,
     earlyLock: config.earlyLockEnabled ? `T-${config.earlyLockMaxSecondsRemaining}..T-${config.maxSecondsRemaining + 1} · strict` : "off",
     earlyLockSafety: `${config.earlyLockMinStrikeSafety.toFixed(2)}x`,
@@ -20,6 +22,7 @@ export function strategySummary(): Record<string, string | number | boolean> {
     }),
     liveWindows: config.liveWindowsEat.length ? config.liveWindowsEat.map((w) => w.label).join(", ") : "any time",
     liveSkipDays: config.liveSkipDaysEat.length ? config.liveSkipDaysEat.map((d) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]).join(", ") : "none",
+    liveSides: config.liveSides === "Both" ? "both" : `${config.liveSides} only`,
     minScore: config.minSammyScore,
     llmEnabled: config.llmEnabled,
   };
@@ -37,6 +40,7 @@ export class RuntimeStore {
       mode: "paper",
       running: true,
       paused: false,
+      paperPaused: config.paperPaused,
       now: new Date().toISOString(),
       timeSync: { source: "polymarket_clob", synced: false, healthy: false },
       feedHealth: { clobConnected: false, twapFresh: false, rawFresh: false },
@@ -47,6 +51,7 @@ export class RuntimeStore {
         pendingSettlementUsd: 0,
         equityUsd: config.bankrollUsd,
         realizedPnlUsd: 0,
+        dailyRealizedPnlUsd: 0,
         wins: 0, losses: 0, trades: 0,
         maxDrawdownUsd: 0,
         dailyLossRemainingUsd: config.maxDailyLossUsd,
@@ -104,6 +109,7 @@ export class RuntimeStore {
   private publish(): void { const snapshot = this.snapshot(); for (const fn of this.listeners) fn(snapshot); }
   patch(partial: Partial<DashboardSnapshot>): void { this.state = { ...this.state, ...partial, now: new Date(this.nowMs()).toISOString() }; this.publish(); }
   setPaused(paused: boolean): void { this.patch({ paused }); }
+  setPaperPaused(paperPaused: boolean): void { this.patch({ paperPaused }); }
   setRealAccount(account: RealAccountSnapshot): void { this.state.realAccount = account; this.publish(); }
   setLivePilot(livePilot: LivePilotState): void { this.state.livePilot = structuredClone(livePilot); this.publish(); }
   addLiveShadowIntent(intent: LiveShadowIntent): void { this.state.liveShadowIntents.unshift(intent); this.state.liveShadowIntents = this.state.liveShadowIntents.slice(0, 50); this.publish(); }

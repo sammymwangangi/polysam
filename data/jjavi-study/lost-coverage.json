@@ -1,0 +1,28 @@
+{
+  "name": "lost",
+  "path": "/v2/positions",
+  "params": {
+    "user": "0x6ff2cb14da8be7eb57541d250a0196c5f295f140",
+    "status": "REDEEMABLE_LOST",
+    "include_archived": "true",
+    "filter_amount": 0,
+    "sort_by": "TIMESTAMP",
+    "sort_direction": "ASC"
+  },
+  "rows": 1507,
+  "pages": [
+    {
+      "page": 1,
+      "rows": 1000,
+      "fetched_at": "2026-11-11T18:13:18.676778+00:00",
+      "sha256": "e397c86021d890154ddf08e8e8ffd24433a06789b92fe1d8585560fac283ea5f"
+    },
+    {
+      "page": 2,
+      "rows": 507,
+      "fetched_at": "2026-11-11T18:13:19.542536+00:00",
+      "sha256": "5dac4c8dd40d630ab63bb86154a99e33b3acb6d08286dffc85384b69d7664cba"
+    }
+  ],
+  "exhausted": true
+}

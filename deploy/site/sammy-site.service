@@ -1,0 +1,22 @@
+# SAMMY website (landing page + terminal). A separate service from the trading bot (sammy-a).
+# Install:  sudo cp deploy/site/sammy-site.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now sammy-site
+# It listens on 127.0.0.1:8090 only (SITE_PORT / SITE_HOST in .env). Make it public with a Cloudflare tunnel:
+# see deploy/site/README.md.
+[Unit]
+Description=SAMMY website (landing + terminal)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=limitlesssoftwares
+WorkingDirectory=/home/limitlesssoftwares/sammy
+ExecStart=/home/limitlesssoftwares/sammy/node_modules/.bin/tsx src/siteServer.ts
+Restart=always
+RestartSec=5
+# Keep it light so it can never starve the trading bot on the same machine.
+Nice=10
+MemoryMax=300M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

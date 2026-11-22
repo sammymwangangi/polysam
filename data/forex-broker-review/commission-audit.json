@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-11-16T18:31:24.693604+00:00",
+  "ordersPlaced": false,
+  "accountIdentifiersIncluded": false,
+  "matchedClosedPositions": [
+    {
+      "symbol": "EURUSD",
+      "entryVolume": 0.01,
+      "exitVolume": 0.01,
+      "entryDeals": 1,
+      "exitDeals": 1,
+      "entryCommissionUsd": -0.05,
+      "exitCommissionUsd": 0.0,
+      "additionalFeeUsd": 0.0,
+      "roundTripCommissionAndFeeUsdPerLot": 5.0,
+      "swapUsd": 0.0,
+      "grossProfitUsd": -0.14
+    },
+    {
+      "symbol": "EURUSD",
+      "entryVolume": 0.01,
+      "exitVolume": 0.01,
+      "entryDeals": 1,
+      "exitDeals": 1,
+      "entryCommissionUsd": -0.05,
+      "exitCommissionUsd": 0.0,
+      "additionalFeeUsd": 0.0,
+      "roundTripCommissionAndFeeUsdPerLot": 5.0,
+      "swapUsd": 0.0,
+      "grossProfitUsd": -0.09
+    },
+    {
+      "symbol": "EURUSD",
+      "entryVolume": 0.01,
+      "exitVolume": 0.01,
+      "entryDeals": 1,
+      "exitDeals": 1,
+      "entryCommissionUsd": -0.05,
+      "exitCommissionUsd": 0.0,
+      "additionalFeeUsd": 0.0,
+      "roundTripCommissionAndFeeUsdPerLot": 5.0,
+      "swapUsd": 0.0,
+      "grossProfitUsd": -0.29
+    },
+    {
+      "symbol": "EURUSD",
+      "entryVolume": 0.01,
+      "exitVolume": 0.01,
+      "entryDeals": 1,
+      "exitDeals": 1,
+      "entryCommissionUsd": -0.05,
+      "exitCommissionUsd": 0.0,
+      "additionalFeeUsd": 0.0,
+      "roundTripCommissionAndFeeUsdPerLot": 5.0,
+      "swapUsd": 0.0,
+      "grossProfitUsd": 0.11
+    }
+  ],
+  "unmatchedOrReversedPositions": 0,
+  "separateNegativeChargeDealCount": 0,
+  "separateNegativeChargesUsd": 0,
+  "separatePositiveCreditCount": 1,
+  "separatePositiveCreditsUsd": 6000.0,
+  "nonTradingCashAdjustments": [
+    {
+      "dealTypeEnum": 4,
+      "count": 1,
+      "debitsUsd": 0,
+      "creditsUsd": 6000.0
+    }
+  ],
+  "scope": "Only EURUSD has observed matching deals among these four pairs; do not infer other symbols have the same commission without evidence. Full historical rates may differ from current specifications."
+}

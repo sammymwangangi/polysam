@@ -1,0 +1,6154 @@
+{
+  "generatedAt": "2026-11-16T18:56:52.377436+00:00",
+  "ordersPlaced": false,
+  "sammyModified": false,
+  "plan": {
+    "candidate": "1kPips Kurosawa TokyoFixEA USDJPY, published preset 0.3.3 trading rule",
+    "sourceCommit": "c099d2b6fff0010cedfe649b251fcb2d1ee49393",
+    "status": "Independent Python rule replay, not the original EA or verified live performance",
+    "start": "2024-01-02",
+    "endInclusive": "2026-11-13",
+    "symbol": "USDJPY",
+    "entryUtc": "00:55",
+    "entryWindowMinutes": 10,
+    "holdMinutesFromSignal": 25,
+    "direction": "short",
+    "calendar": "5/10/15/20/25 rolled back past Japanese public/bank holidays and weekends, plus last Japanese business day of month",
+    "holidaysUrl": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+    "skipJapaneseBankHolidays": true,
+    "stopPips": 20,
+    "pipSize": 0.01,
+    "maxSignalSpreadPips": 1.5,
+    "lots": 0.03,
+    "contractUnitsPerLot": 100000,
+    "startingEquityUsd": 5941.81,
+    "challengeInitialUsd": 6000,
+    "dailyLossLimitUsd": 300,
+    "staticEquityFloorUsd": 5400,
+    "phaseOneTargetUsd": 6480,
+    "maxAllowedQuoteGapSeconds": 60,
+    "maxFillWaitSeconds": 5,
+    "brokerClock": "Raw MT5 timestamps interpreted as NY-local plus 7 hours; seasonal GMT+2/+3 documented by provider and US DST switch documented for March 2025. Full historical mapping not independently verified; all results conditional on this mapping.",
+    "costScenarios": [
+      {
+        "name": "lower_fee",
+        "commissionRoundTripUsdPerLot": 5,
+        "adverseSlippagePipsPerFill": 0.1,
+        "latencyMilliseconds": 250
+      },
+      {
+        "name": "higher_fee",
+        "commissionRoundTripUsdPerLot": 10,
+        "adverseSlippagePipsPerFill": 0.1,
+        "latencyMilliseconds": 250
+      },
+      {
+        "name": "stress",
+        "commissionRoundTripUsdPerLot": 10,
+        "adverseSlippagePipsPerFill": 0.5,
+        "latencyMilliseconds": 1000
+      }
+    ],
+    "commissionEvidence": "USDJPY fee is NOT observed. Both $5 and $10 per lot round trip are assumptions. $5 has only been confirmed for EURUSD.",
+    "conversion": "JPY P/L converted at historical USDJPY exit ask for profits, bid for losses; no conversion fee assumed.",
+    "dataPolicy": "Read-only MT5 COPY_TICKS_INFO, actual bid/ask ticks; invalid/missing data explicitly flagged, never reconstructed or treated as flat profit. Maximum gap enforced through each position including the signal/fill interval.",
+    "scope": "No grid, averaging, martingale, parameter optimization, purchases or live account orders. No forward/live claim. Published results influenced selection: historical replay is not an untouched holdout.",
+    "decisionGate": "No deployment from historical results alone. Require no unresolved data/clock/cost issues, positive net expectancy in all three scenarios, adequate sample across years, full equity-loss audit, restart-safe implementation and independent forward observation. Negative result ends this candidate without parameter tuning."
+  },
+  "holidaySource": {
+    "url": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+    "sha256": "cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a",
+    "rows": 1067
+  },
+  "admittedDates": 206,
+  "sessionManifest": [
+    {
+      "date": "2024-01-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-01-05T02:55:00+00:00",
+      "count": 2503,
+      "sha256": "99f71058fa8c6c4427b6b01dcde2392d93dc338fdd9bf18909c99684a8dcd253",
+      "error": null
+    },
+    {
+      "date": "2024-01-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-01-10T02:55:00+00:00",
+      "count": 2944,
+      "sha256": "ae18bccb7d2f849ce67224ccdb422b5850f6f41d90b446e0ff971c7b80b71c01",
+      "error": null
+    },
+    {
+      "date": "2024-01-15",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-01-15T02:55:00+00:00",
+      "count": 4117,
+      "sha256": "af63c8609648891823dc502e5ec607a7848448959af2f0c8bc78bc78865e0bef",
+      "error": null
+    },
+    {
+      "date": "2024-01-19",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-01-19T02:55:00+00:00",
+      "count": 4348,
+      "sha256": "553ff0d43a262e179688d192113d2ce42390748b9275197be9b4abf9a76928e9",
+      "error": null
+    },
+    {
+      "date": "2024-01-25",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-01-25T02:55:00+00:00",
+      "count": 3813,
+      "sha256": "c58e9ca06bf8eb17141418cf2f69b5fcdef5a7acb66bf1ce5a575ee1e40f8205",
+      "error": null
+    },
+    {
+      "date": "2024-01-31",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-01-31T02:55:00+00:00",
+      "count": 4527,
+      "sha256": "3251bedfc392b8ee33723bdc359562d7d5919a0496997beefa4549a4c0a04e4e",
+      "error": null
+    },
+    {
+      "date": "2024-02-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-02-05T02:55:00+00:00",
+      "count": 4797,
+      "sha256": "9e9c0ec8b7a5871635af06ae1a458ee7c229ec69f9ac71c898d030700d2508a1",
+      "error": null
+    },
+    {
+      "date": "2024-02-09",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-02-09T02:55:00+00:00",
+      "count": 3680,
+      "sha256": "b7d81322b04da4640cb226930b692b1f596b23c95bf8d5688b58499a4b86bb49",
+      "error": null
+    },
+    {
+      "date": "2024-02-15",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-02-15T02:55:00+00:00",
+      "count": 4846,
+      "sha256": "17478088e03e49c53d19ca884a8ada3d0e6ec3530f98db13d10635702cb43c23",
+      "error": null
+    },
+    {
+      "date": "2024-02-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-02-20T02:55:00+00:00",
+      "count": 5033,
+      "sha256": "8505e7087fe62c588b7309db58a0f29bdeb65fc0ed7b7cbefa94c29731314b3a",
+      "error": null
+    },
+    {
+      "date": "2024-02-22",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-02-22T02:55:00+00:00",
+      "count": 5338,
+      "sha256": "2a82090b743a8519fd3def54c5146fb933e1008986d363e579ad60daf9009fba",
+      "error": null
+    },
+    {
+      "date": "2024-02-29",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-02-29T02:55:00+00:00",
+      "count": 6284,
+      "sha256": "deae159f872ab0ec5b3de2e470197121a869766f23bd11b4ea72ab33e16a41fe",
+      "error": null
+    },
+    {
+      "date": "2024-03-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-03-05T02:55:00+00:00",
+      "count": 4319,
+      "sha256": "c8aaa55dccb03053aadecf5ff352c97f3e60aac3ba0341cad05f6c3cefd36ca5",
+      "error": null
+    },
+    {
+      "date": "2024-03-08",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-03-08T02:55:00+00:00",
+      "count": 4438,
+      "sha256": "256a996faf473cdf31cb4255f448f0880b7d098034574eaec7886131e055f099",
+      "error": null
+    },
+    {
+      "date": "2024-03-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-03-15T03:55:00+00:00",
+      "count": 3504,
+      "sha256": "7eb5ba4f0b231a51e58b3fbe8e566af44ed5a59d8eb4f9b9907481e2660273eb",
+      "error": null
+    },
+    {
+      "date": "2024-03-19",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-03-19T03:55:00+00:00",
+      "count": 3231,
+      "sha256": "d661bff45e8fe7c1a79ffa123d0a5e0e8722ec5a2be08b7f5aea181caed5fc23",
+      "error": null
+    },
+    {
+      "date": "2024-03-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-03-25T03:55:00+00:00",
+      "count": 4313,
+      "sha256": "80ce172a1357fd8d76703b4dcb85f514c989514ba9e0b7489673949770ca5b28",
+      "error": null
+    },
+    {
+      "date": "2024-03-29",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-03-29T03:55:00+00:00",
+      "count": 2083,
+      "sha256": "8fa4088fc78b4e2e0a597cabad3ee25d35211d0a8246387d07b5871f240080b0",
+      "error": null
+    },
+    {
+      "date": "2024-04-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-04-05T03:55:00+00:00",
+      "count": 3480,
+      "sha256": "b8ebeabbadd92ae13292784b55fb355118f8b664ebb60a28857a2ec48ada565e",
+      "error": null
+    },
+    {
+      "date": "2024-04-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-04-10T03:55:00+00:00",
+      "count": 2670,
+      "sha256": "632876f11a6b84022dc732252a6d04976b39595fb0d40400d5cb5f184fffa273",
+      "error": null
+    },
+    {
+      "date": "2024-04-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-04-15T03:55:00+00:00",
+      "count": 2563,
+      "sha256": "b8b639ff9b60ac666516a15a8d7dca8b6582ae24d9b6daa3b750981b4e61e801",
+      "error": null
+    },
+    {
+      "date": "2024-04-19",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-04-19T03:55:00+00:00",
+      "count": 8476,
+      "sha256": "9bd354980a2ac632ea11d6845d7256357bb63411e8809769632b82fbeb2485a3",
+      "error": null
+    },
+    {
+      "date": "2024-04-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-04-25T03:55:00+00:00",
+      "count": 1881,
+      "sha256": "ffd66a1c6c3510bfffc68beda55ba943803249375249507d58c67805fa8857bf",
+      "error": null
+    },
+    {
+      "date": "2024-04-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-04-30T03:55:00+00:00",
+      "count": 3074,
+      "sha256": "4fe4975873d8f4c4abf284b96eeba7541f45260ccebd012e130e2d8857f96e08",
+      "error": null
+    },
+    {
+      "date": "2024-05-02",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-05-02T03:55:00+00:00",
+      "count": 4070,
+      "sha256": "862611853c78cf08343196053573d9890bab2c07a9a5f6711f857ab45bc57781",
+      "error": null
+    },
+    {
+      "date": "2024-05-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-05-10T03:55:00+00:00",
+      "count": 2801,
+      "sha256": "4421220e45ca85f7cbd37dcfdd4743e248972824d453c84d1733533664f0c8a6",
+      "error": null
+    },
+    {
+      "date": "2024-05-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-05-15T03:55:00+00:00",
+      "count": 1708,
+      "sha256": "00941e173cc31a55932d2c185b37252b43a58b962a2fdc05d890b6638c9a5aa9",
+      "error": null
+    },
+    {
+      "date": "2024-05-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-05-20T03:55:00+00:00",
+      "count": 2025,
+      "sha256": "667d4a357d3f4bd7f441b840b49c3b0a20b6b445e0098ea7ab07da6fbd587809",
+      "error": null
+    },
+    {
+      "date": "2024-05-24",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-05-24T03:55:00+00:00",
+      "count": 2349,
+      "sha256": "47634af4dee05e51d4a6f8d1f82dc2e2fa0890f3c8fba74fae46834927ae3106",
+      "error": null
+    },
+    {
+      "date": "2024-05-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-05-31T03:55:00+00:00",
+      "count": 3740,
+      "sha256": "9a61acdf76dac55cc1c99ce825feb97106bf4f8e44f915afdaa0ea5063fddf30",
+      "error": null
+    },
+    {
+      "date": "2024-06-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-06-05T03:55:00+00:00",
+      "count": 3356,
+      "sha256": "bce3bbba4ebf7142bf7ff4eced4bed8bb2015098da1734165569f33e43958589",
+      "error": null
+    },
+    {
+      "date": "2024-06-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-06-10T03:55:00+00:00",
+      "count": 3816,
+      "sha256": "b494edacd393f7dd57cd4cfcfbefef53f397a56420be10554a4cf2d30da1ca15",
+      "error": null
+    },
+    {
+      "date": "2024-06-14",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-06-14T03:55:00+00:00",
+      "count": 2980,
+      "sha256": "78a24b46a3f07489af15fc1bae176842b30edbbb27a484b886dc9f4f2648357d",
+      "error": null
+    },
+    {
+      "date": "2024-06-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-06-20T03:55:00+00:00",
+      "count": 1879,
+      "sha256": "267d39ae9a92e0379d37821198d6b0634ec51dbe49ca8b2184355b43c7927c01",
+      "error": null
+    },
+    {
+      "date": "2024-06-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-06-25T03:55:00+00:00",
+      "count": 3713,
+      "sha256": "621b7405ad0241d35e3371a6406410309cbaaf7729342581451d7814a74f4434",
+      "error": null
+    },
+    {
+      "date": "2024-06-28",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-06-28T03:55:00+00:00",
+      "count": 10555,
+      "sha256": "f21b1848296b94248f033c550b4778a1e7e34ef825954a857f90a8590741e7a4",
+      "error": null
+    },
+    {
+      "date": "2024-07-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-07-05T03:55:00+00:00",
+      "count": 5633,
+      "sha256": "6793c43ad923658c9ef022ef61fc537c8c9d5d44471f69e3b84a8b71f33a832e",
+      "error": null
+    },
+    {
+      "date": "2024-07-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-07-10T03:55:00+00:00",
+      "count": 4347,
+      "sha256": "398984d92029c38f57ee2136537d6a3236365afa4adb772bb6be2baa8a2f42fe",
+      "error": null
+    },
+    {
+      "date": "2024-07-12",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-07-12T03:55:00+00:00",
+      "count": 12930,
+      "sha256": "6072d15b6d1611732ce13158be5a2a3c4fad183742ae4aa978ca992bb50121ec",
+      "error": null
+    },
+    {
+      "date": "2024-07-19",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-07-19T03:55:00+00:00",
+      "count": 10783,
+      "sha256": "348eb68d3378a25b54a2a53744d1967ca736d593523c3979a9b9547288587939",
+      "error": null
+    },
+    {
+      "date": "2024-07-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-07-25T03:55:00+00:00",
+      "count": 10777,
+      "sha256": "bd454cb058e24e2be3dea5de9cfbe7731d25c6649be0724b016cf8bcea3cdb12",
+      "error": null
+    },
+    {
+      "date": "2024-07-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-07-31T03:55:00+00:00",
+      "count": 15974,
+      "sha256": "a741ed0968673850347a3d02f86fe7b61625fa865ff2bfe35c863b4b5e97b2d4",
+      "error": null
+    },
+    {
+      "date": "2024-08-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-08-05T03:55:00+00:00",
+      "count": 32707,
+      "sha256": "057b135d76e8c3cfeb0d19d811f58a67d10b3631454e3847b3f771009e425a07",
+      "error": null
+    },
+    {
+      "date": "2024-08-09",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-08-09T03:55:00+00:00",
+      "count": 18583,
+      "sha256": "d7e16a6a72dea1fbd1cc7d78cbfc51bdfac7790c5290cd7bc4333d59424068a4",
+      "error": null
+    },
+    {
+      "date": "2024-08-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-08-15T03:55:00+00:00",
+      "count": 13836,
+      "sha256": "256406fc7fe15f0d70519dbd3bbdeae4bfe9677c91579dd5265475a661fd206b",
+      "error": null
+    },
+    {
+      "date": "2024-08-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-08-20T03:55:00+00:00",
+      "count": 19460,
+      "sha256": "11f73b210988ec44d7768e7d8e9ddf6b0c400c0493f955ef4baa7c73908ba005",
+      "error": null
+    },
+    {
+      "date": "2024-08-23",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-08-23T03:55:00+00:00",
+      "count": 15512,
+      "sha256": "862ab0cd74fe0d116eeca2a418384351820c032d0a882008a547b07b8d16cee4",
+      "error": null
+    },
+    {
+      "date": "2024-08-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-08-30T03:55:00+00:00",
+      "count": 8930,
+      "sha256": "9105be550cc2a0382ed073c0a38a664ab15629fa76aa4d8e6abd9cecfae403ac",
+      "error": null
+    },
+    {
+      "date": "2024-09-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-09-05T03:55:00+00:00",
+      "count": 16114,
+      "sha256": "910a970a885e384e193dc48479dbbffcd8ed0c52ba5760419c34348d5a48cbda",
+      "error": null
+    },
+    {
+      "date": "2024-09-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-09-10T03:55:00+00:00",
+      "count": 11505,
+      "sha256": "3d5131dba17ef4b18b0f30d79be53aad1c4de6f03a442f10e19b7f035ed511d7",
+      "error": null
+    },
+    {
+      "date": "2024-09-13",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-09-13T03:55:00+00:00",
+      "count": 18189,
+      "sha256": "d3596bed12d15661873c5636de72e1663dbabfb55949d4dcb3fbfd4f1277bfe1",
+      "error": null
+    },
+    {
+      "date": "2024-09-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-09-20T03:55:00+00:00",
+      "count": 19082,
+      "sha256": "6146b240f23ded7f12a78bca9e34d488dc650c1e6349bc7b437c79d0d1f3f9f7",
+      "error": null
+    },
+    {
+      "date": "2024-09-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-09-25T03:55:00+00:00",
+      "count": 17847,
+      "sha256": "0ddcf65eac14fa7c3e725c13cf203bc817a6c6c9b37a2369d712cac0e7d7e71b",
+      "error": null
+    },
+    {
+      "date": "2024-09-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-09-30T03:55:00+00:00",
+      "count": 15229,
+      "sha256": "21953b3f85c20f546a2e0cbf513e3cd24bb7f398e89b2a37fd3c2cc7ff959d5e",
+      "error": null
+    },
+    {
+      "date": "2024-10-04",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-10-04T03:55:00+00:00",
+      "count": 9150,
+      "sha256": "f4cdb0ab0b5d599071963ae5087d356e9c0bc8c20ae1db3a5b0099ed4d76bf90",
+      "error": null
+    },
+    {
+      "date": "2024-10-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-10-10T03:55:00+00:00",
+      "count": 6892,
+      "sha256": "9f4c1914634d5649bf57139a27ad2a6db3da02bfde886cb4a087c44c6580e0ad",
+      "error": null
+    },
+    {
+      "date": "2024-10-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-10-15T03:55:00+00:00",
+      "count": 4222,
+      "sha256": "fbf7d97527f7742734b10e2ca381e4c43ff714b687d90fe731a6e7ef956bfa8c",
+      "error": null
+    },
+    {
+      "date": "2024-10-18",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-10-18T03:55:00+00:00",
+      "count": 8107,
+      "sha256": "83a236060b18698959a52498af1d458ca9451f61a1192592ca1bb7b85ce505a6",
+      "error": null
+    },
+    {
+      "date": "2024-10-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-10-25T03:55:00+00:00",
+      "count": 7503,
+      "sha256": "2e91a7504c74a7c1dd5e501ba463eb335fbce10743bc4ed47419ddc3492849b4",
+      "error": null
+    },
+    {
+      "date": "2024-10-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2024-10-31T03:55:00+00:00",
+      "count": 7228,
+      "sha256": "f573cb10a77c65a32ee76fa238fb5a26ed1165884feead10d7a74eb2d3f8b0f7",
+      "error": null
+    },
+    {
+      "date": "2024-11-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-11-05T02:55:00+00:00",
+      "count": 6737,
+      "sha256": "94a27bed2575eb5460cb1f8563cf677c95680f3d1a672a3d5650ae1990d2993e",
+      "error": null
+    },
+    {
+      "date": "2024-11-08",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-11-08T02:55:00+00:00",
+      "count": 10789,
+      "sha256": "32a458ac4e4019484c9725ae77152ed7748be072909f24ffae8203d2247e4c74",
+      "error": null
+    },
+    {
+      "date": "2024-11-15",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-11-15T02:55:00+00:00",
+      "count": 12796,
+      "sha256": "142b6363ebe939559c7e2ceba3066d3876f019ae0e6c4c378f5b2aea00061c68",
+      "error": null
+    },
+    {
+      "date": "2024-11-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-11-20T02:55:00+00:00",
+      "count": 7949,
+      "sha256": "b144d31822425e304edbc6f93c7bb34376c45f9bae188a7daf8ae0a08082ea40",
+      "error": null
+    },
+    {
+      "date": "2024-11-25",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-11-25T02:55:00+00:00",
+      "count": 11843,
+      "sha256": "418d896e88b8a0363bd168d3b23bc8e9d845f7de49807e6d60b06881bda2f096",
+      "error": null
+    },
+    {
+      "date": "2024-11-29",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-11-29T02:55:00+00:00",
+      "count": 27973,
+      "sha256": "137a2cdeefbc53b878d8aa0af45c428e9d12c5dfbdfe91d9e7a0ccf119ec3923",
+      "error": null
+    },
+    {
+      "date": "2024-12-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-12-05T02:55:00+00:00",
+      "count": 13308,
+      "sha256": "a3bb26bdad5b7bef605bc65981c714547f53706809fb762213b886f3e3bbb6f5",
+      "error": null
+    },
+    {
+      "date": "2024-12-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-12-10T02:55:00+00:00",
+      "count": 8851,
+      "sha256": "528f98adf87d2514d75d0560e5db8c21df0d34f64d63bc1bf1c57db1645208e2",
+      "error": null
+    },
+    {
+      "date": "2024-12-13",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-12-13T02:55:00+00:00",
+      "count": 10156,
+      "sha256": "bd239480dabce16927f7fb90a8456f41df2f6c1643909235a481b0ac77e3c854",
+      "error": null
+    },
+    {
+      "date": "2024-12-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-12-20T02:55:00+00:00",
+      "count": 17781,
+      "sha256": "eb28384916489701ee55f23ef75e142d349e208a663aadb36ac1a8438bfc8e0e",
+      "error": null
+    },
+    {
+      "date": "2024-12-25",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-12-25T02:55:00+00:00",
+      "count": 0,
+      "sha256": null,
+      "error": null
+    },
+    {
+      "date": "2024-12-30",
+      "clockOffsetHours": 2,
+      "rawStart": "2024-12-30T02:55:00+00:00",
+      "count": 3988,
+      "sha256": "ffb8930ecec5e3065e20f3b71160cdc9847ef62cd14346dbc7ff60786cdfdc98",
+      "error": null
+    },
+    {
+      "date": "2025-01-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-01-10T02:55:00+00:00",
+      "count": 10016,
+      "sha256": "3f0d5348b83cfe8b2ea03b41b933e58bc8572c6dc8d66dfed5fb1a9dc07cb5f4",
+      "error": null
+    },
+    {
+      "date": "2025-01-15",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-01-15T02:55:00+00:00",
+      "count": 7319,
+      "sha256": "2a71793afb67315190f3d31c4041345df5b794d6d0f363e061a1f524eb5b4bcf",
+      "error": null
+    },
+    {
+      "date": "2025-01-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-01-20T02:55:00+00:00",
+      "count": 6035,
+      "sha256": "c180c1afe9e1f14fed54efdc0efa3739ad8534e33c9ce23bd43d727006ff03ee",
+      "error": null
+    },
+    {
+      "date": "2025-01-24",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-01-24T02:55:00+00:00",
+      "count": 6241,
+      "sha256": "d121058ab341521699514927992d301a692474b482b507362c39bcbd6fbacb37",
+      "error": null
+    },
+    {
+      "date": "2025-01-31",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-01-31T02:55:00+00:00",
+      "count": 14604,
+      "sha256": "a4e91a0a316dca2f68da7b161bfe55be829be5c0b6f3ed87a808b07e6577fd41",
+      "error": null
+    },
+    {
+      "date": "2025-02-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-02-05T02:55:00+00:00",
+      "count": 19010,
+      "sha256": "8252acae8ea40f17bb0dd1ed19fa95f49c5bab316e4b5446b71bd80f7a45dcce",
+      "error": null
+    },
+    {
+      "date": "2025-02-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-02-10T02:55:00+00:00",
+      "count": 10949,
+      "sha256": "0d7aebd90fa7a63007e9499973cc4f342d92609a67223d065b679b666f2b8e12",
+      "error": null
+    },
+    {
+      "date": "2025-02-14",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-02-14T02:55:00+00:00",
+      "count": 11784,
+      "sha256": "c732fd845e0603b0ff26e8f08e0d6880e67a70308d0ba8d15a7751be3033bcf7",
+      "error": null
+    },
+    {
+      "date": "2025-02-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-02-20T02:55:00+00:00",
+      "count": 19372,
+      "sha256": "95832d69baba3123a51e082a0021b181377747c26a963a26d62654d541fef5ac",
+      "error": null
+    },
+    {
+      "date": "2025-02-25",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-02-25T02:55:00+00:00",
+      "count": 12027,
+      "sha256": "739c5a1c2cc082ed54ee0dfbbdefa6c66ae721806dd95ac563a8c3a6cb2356a8",
+      "error": null
+    },
+    {
+      "date": "2025-02-28",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-02-28T02:55:00+00:00",
+      "count": 18200,
+      "sha256": "2c20f68b61da258587737e9c3b337645e4ee226ef1a9bc96d9b306c0ab8cda08",
+      "error": null
+    },
+    {
+      "date": "2025-03-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-03-05T02:55:00+00:00",
+      "count": 25036,
+      "sha256": "f23e28293713b9978145866100a6eb024ae7a7202afb21c2166afb09239daf46",
+      "error": null
+    },
+    {
+      "date": "2025-03-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-03-10T03:55:00+00:00",
+      "count": 14801,
+      "sha256": "8e3af2555eced45bdc6fe15a9c0c18468c4ed3d723fb168ad38b44e25846c31a",
+      "error": null
+    },
+    {
+      "date": "2025-03-14",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-03-14T03:55:00+00:00",
+      "count": 10845,
+      "sha256": "3157019bea38487bc614ecabb2c4616dfe25f7716535374a3ac6f4d3aa1b1e5c",
+      "error": null
+    },
+    {
+      "date": "2025-03-19",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-03-19T03:55:00+00:00",
+      "count": 6046,
+      "sha256": "0e7286d43feac51a194030c82744eaff11b84b8f1319c5f28e521d2fa3a45d64",
+      "error": null
+    },
+    {
+      "date": "2025-03-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-03-25T03:55:00+00:00",
+      "count": 7461,
+      "sha256": "129470ced14c2519c9644f8085a6ecd99db6e9ebbf5ebaf87f4d13f5e7564e43",
+      "error": null
+    },
+    {
+      "date": "2025-03-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-03-31T03:55:00+00:00",
+      "count": 16232,
+      "sha256": "f8e53df4c55d88fcc2ee198b49c5c4ec5bccbdb1455e34cdb64118d395088f56",
+      "error": null
+    },
+    {
+      "date": "2025-04-04",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-04-04T03:55:00+00:00",
+      "count": 18581,
+      "sha256": "e23e0b548a19f9005c6c9abfe1b6d43162785c5098610a3996913b071e0f65f3",
+      "error": null
+    },
+    {
+      "date": "2025-04-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-04-10T03:55:00+00:00",
+      "count": 24406,
+      "sha256": "5b121fd138d1926281d66731c6993ca92652ab90137a360ea183aba0bf8fbb22",
+      "error": null
+    },
+    {
+      "date": "2025-04-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-04-15T03:55:00+00:00",
+      "count": 11387,
+      "sha256": "a330fa1d643b3cb0bf8f7f33d93e1515a861eca7c03b0a2cd82dbdab9ca4cbde",
+      "error": null
+    },
+    {
+      "date": "2025-04-18",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-04-18T03:55:00+00:00",
+      "count": 51560,
+      "sha256": "5967dc86ae3bbd8043c376602131862733bf9e0690521618dd3556bc2ff25364",
+      "error": null
+    },
+    {
+      "date": "2025-04-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-04-25T03:55:00+00:00",
+      "count": 6076,
+      "sha256": "d11eff639b776859667ffba0d1ac6722de9002c16cb92385c83ec4b668eecb00",
+      "error": null
+    },
+    {
+      "date": "2025-04-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-04-30T03:55:00+00:00",
+      "count": 4228,
+      "sha256": "c66ca5eb2aede741243025144f6dfaa0774fee3968440338b03bfc03c4ba816f",
+      "error": null
+    },
+    {
+      "date": "2025-05-02",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-05-02T03:55:00+00:00",
+      "count": 6180,
+      "sha256": "a53fa144cb4731139916e1ccad32b9d06473b7472601ab35c673745c80369a1d",
+      "error": null
+    },
+    {
+      "date": "2025-05-09",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-05-09T03:55:00+00:00",
+      "count": 5151,
+      "sha256": "ca01c88002c770e3c7d4089183d86736fcdd498f37713ff3a382d17a9ff38612",
+      "error": null
+    },
+    {
+      "date": "2025-05-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-05-15T03:55:00+00:00",
+      "count": 4590,
+      "sha256": "909ea0bc98b1c6ae239ebe8d6b8c3b14abfa9ed63ef28d708dbd4611710d7ecb",
+      "error": null
+    },
+    {
+      "date": "2025-05-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-05-20T03:55:00+00:00",
+      "count": 6654,
+      "sha256": "87cf10dd1dae4a6a0d566737752b218633dcae4fbe20dd42a2335dd2dbf05c3e",
+      "error": null
+    },
+    {
+      "date": "2025-05-23",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-05-23T03:55:00+00:00",
+      "count": 4544,
+      "sha256": "a3413db1f1ae34d0a351fbe299f4ae6591c59bd946c4e6360cc010b6b4a9460d",
+      "error": null
+    },
+    {
+      "date": "2025-05-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-05-30T03:55:00+00:00",
+      "count": 5591,
+      "sha256": "edc685f92c30e959ce362acb17c69b433e356c081c1b4330bfd615a6146f5855",
+      "error": null
+    },
+    {
+      "date": "2025-06-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-06-05T03:55:00+00:00",
+      "count": 4906,
+      "sha256": "2607817d67729b46e69597fc42b3ec2ffd272fac74bcfec7f9ee93bf360466f7",
+      "error": null
+    },
+    {
+      "date": "2025-06-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-06-10T03:55:00+00:00",
+      "count": 3766,
+      "sha256": "2a010bed3a6fa9f4685274a6f12179354353760d35e4e1641add27e0b09e90b1",
+      "error": null
+    },
+    {
+      "date": "2025-06-13",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-06-13T03:55:00+00:00",
+      "count": 8108,
+      "sha256": "c4e320cac9172825444269491972ce2e34918c1dc30e5637a02eb72f9101f9f3",
+      "error": null
+    },
+    {
+      "date": "2025-06-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-06-20T03:55:00+00:00",
+      "count": 3717,
+      "sha256": "b87018180b89a0df14e3e850d250ff6b93802c5adc06e49b08608ba0f5209cff",
+      "error": null
+    },
+    {
+      "date": "2025-06-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-06-25T03:55:00+00:00",
+      "count": 4005,
+      "sha256": "1b16c43d4a8bae28114055f20334324def1375698f47f24cfb407e6271efcd21",
+      "error": null
+    },
+    {
+      "date": "2025-06-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-06-30T03:55:00+00:00",
+      "count": 4879,
+      "sha256": "7c2b3dbf5149ea92e5c4104145f016ff911a8336f3c7b23d39bea420ba53fb11",
+      "error": null
+    },
+    {
+      "date": "2025-07-04",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-07-04T03:55:00+00:00",
+      "count": 3115,
+      "sha256": "c8db941a7fd3d622c7cd6d8a2e81e6f825c7ede76ceb503a825d1b6e56b64a08",
+      "error": null
+    },
+    {
+      "date": "2025-07-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-07-10T03:55:00+00:00",
+      "count": 3472,
+      "sha256": "ceedfcec0579d60a20662bbd7aa4d4e2db527b8694ff9658d9f0c7201aa3ce8f",
+      "error": null
+    },
+    {
+      "date": "2025-07-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-07-15T03:55:00+00:00",
+      "count": 2405,
+      "sha256": "121705b3b47e5a585e4edf4ecf53e610d19563412558d328d3274d03c1731ab1",
+      "error": null
+    },
+    {
+      "date": "2025-07-18",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-07-18T03:55:00+00:00",
+      "count": 3669,
+      "sha256": "8bcc7e3aac202b5ebbc18d67b3444eafa6705f02f6e884c1801ea93bf09e7270",
+      "error": null
+    },
+    {
+      "date": "2025-07-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-07-25T03:55:00+00:00",
+      "count": 4411,
+      "sha256": "01992b684bb5cf2bce636a576c253972f9cc6da2e34ddea6bfac0b26ae1ff14a",
+      "error": null
+    },
+    {
+      "date": "2025-07-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-07-31T03:55:00+00:00",
+      "count": 3894,
+      "sha256": "206e8af85469cec54daba3a8a8746fcd7ab9aa2c95d78beb8276351e8cac289e",
+      "error": null
+    },
+    {
+      "date": "2025-08-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-08-05T03:55:00+00:00",
+      "count": 4461,
+      "sha256": "ec15d925ac0073c3ff16d229995b7edb26fa64eefe7d1d18b7a16ae6887b81cb",
+      "error": null
+    },
+    {
+      "date": "2025-08-08",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-08-08T03:55:00+00:00",
+      "count": 3436,
+      "sha256": "ed7d0034b1fd5f4bed953229d5778b8651cc0bc11d40c7f997ef34844398f2a0",
+      "error": null
+    },
+    {
+      "date": "2025-08-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-08-15T03:55:00+00:00",
+      "count": 3450,
+      "sha256": "b318d296ee882c90e4b015423564dc9b10616dfa8e3ffd14826a9077f9489146",
+      "error": null
+    },
+    {
+      "date": "2025-08-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-08-20T03:55:00+00:00",
+      "count": 4496,
+      "sha256": "ceb4364f7242883b429a84d32ad4ffdebd1c97b6ff793298cd9797e06e7e344d",
+      "error": null
+    },
+    {
+      "date": "2025-08-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-08-25T03:55:00+00:00",
+      "count": 3768,
+      "sha256": "ea0a3e0bc7f67f7630e30de30823f5b7d86e6df89ef6d00f13db7cd365907db7",
+      "error": null
+    },
+    {
+      "date": "2025-08-29",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-08-29T03:55:00+00:00",
+      "count": 4239,
+      "sha256": "200d9f66253b80d313f8672e245314a30cbfd9833c581909134a4dea53abbfa4",
+      "error": null
+    },
+    {
+      "date": "2025-09-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-09-05T03:55:00+00:00",
+      "count": 3115,
+      "sha256": "b53558409e629d91c476a50fbe478b693ec68f2501fdc174e96a55d8d620ab8c",
+      "error": null
+    },
+    {
+      "date": "2025-09-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-09-10T03:55:00+00:00",
+      "count": 3260,
+      "sha256": "073a9e66eb082b5b59915a0f6a3063a6b979cbf87c0e7f872608583c0d3305f7",
+      "error": null
+    },
+    {
+      "date": "2025-09-12",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-09-12T03:55:00+00:00",
+      "count": 2278,
+      "sha256": "8f41e1613982b0894cf6cd16ead1f93ca39deab59bbdda49a4d6bca1fab5b981",
+      "error": null
+    },
+    {
+      "date": "2025-09-19",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-09-19T03:55:00+00:00",
+      "count": 3164,
+      "sha256": "875984c61c63e90df243feca9da800d117666b7950522c9a7e83363c521a423f",
+      "error": null
+    },
+    {
+      "date": "2025-09-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-09-25T03:55:00+00:00",
+      "count": 3148,
+      "sha256": "556b566c7bdbea1ca85263765393236b0b09eec77bc4d76b28f861d985e264d0",
+      "error": null
+    },
+    {
+      "date": "2025-09-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-09-30T03:55:00+00:00",
+      "count": 4130,
+      "sha256": "fe4a659c92a6ab595928a0cbe6e085200da697bf3af001be84c70b24207b7f2b",
+      "error": null
+    },
+    {
+      "date": "2025-10-03",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-10-03T03:55:00+00:00",
+      "count": 4644,
+      "sha256": "61cdaa9bb884d19d8dd728bc17628c9c8fccc32328db7da443f346fee4a25fb5",
+      "error": null
+    },
+    {
+      "date": "2025-10-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-10-10T03:55:00+00:00",
+      "count": 4240,
+      "sha256": "4d045712aaf0396d80882aa6daa1efb4894ec402eed285d0e44d84e30d0bd757",
+      "error": null
+    },
+    {
+      "date": "2025-10-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-10-15T03:55:00+00:00",
+      "count": 5983,
+      "sha256": "b4f7537ef7907d264c13a669cd440fda7866f0d3eceac2186f002e026818a418",
+      "error": null
+    },
+    {
+      "date": "2025-10-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-10-20T03:55:00+00:00",
+      "count": 5409,
+      "sha256": "263aa24c8e4391468ab496c19531c169117d8d6158a42394b0d3ef4dce1fdbf7",
+      "error": null
+    },
+    {
+      "date": "2025-10-24",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-10-24T03:55:00+00:00",
+      "count": 4471,
+      "sha256": "c0c938c959cf3202d06f19eb1550061645343bd5dadd5231786a964a8ca03923",
+      "error": null
+    },
+    {
+      "date": "2025-10-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2025-10-31T03:55:00+00:00",
+      "count": 4841,
+      "sha256": "3a50ec00c8c872d4eb5574275af0dd89b0f04e88edd7213f7a1af76e8deb7525",
+      "error": null
+    },
+    {
+      "date": "2025-11-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-11-05T02:55:00+00:00",
+      "count": 7499,
+      "sha256": "91f7b043fe84d88dde9802d95bd21019eb304ea72bb73ff070c65c7266288012",
+      "error": null
+    },
+    {
+      "date": "2025-11-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-11-10T02:55:00+00:00",
+      "count": 5066,
+      "sha256": "c0dd7ecd0f746de8ee04866330c4534112093e6a88d2d51bcc8dc44c4ed54acd",
+      "error": null
+    },
+    {
+      "date": "2025-11-14",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-11-14T02:55:00+00:00",
+      "count": 4774,
+      "sha256": "34c55d7fe4b5c4e73b415d68c018d51856d2040bcd6bd390d99d01f30957aede",
+      "error": null
+    },
+    {
+      "date": "2025-11-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-11-20T02:55:00+00:00",
+      "count": 5024,
+      "sha256": "61ac63ea69e87e98dd51010ce0eef910e1ae7ac54ee396f4794ca5db603c2c7d",
+      "error": null
+    },
+    {
+      "date": "2025-11-25",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-11-25T02:55:00+00:00",
+      "count": 4895,
+      "sha256": "27959ce1e8163b4ae6fae152cdca18b55867ebce90d0e0d1c8ee16cf0627b42d",
+      "error": null
+    },
+    {
+      "date": "2025-11-28",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-11-28T02:55:00+00:00",
+      "count": 5025,
+      "sha256": "c7473f7d5f61beb7d47efe11d88276d505c06a1b19c259891ade809d7757fc4f",
+      "error": null
+    },
+    {
+      "date": "2025-12-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-12-05T02:55:00+00:00",
+      "count": 3450,
+      "sha256": "2d17a99cb4d945db0aaa724b4da7f39f27e54f3060c99d0fe358c1364c02f445",
+      "error": null
+    },
+    {
+      "date": "2025-12-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-12-10T02:55:00+00:00",
+      "count": 3475,
+      "sha256": "319201aaa968e9dda7333d62494d0c8ad0ee4bfeff49f009ca64fb8ee23283db",
+      "error": null
+    },
+    {
+      "date": "2025-12-15",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-12-15T02:55:00+00:00",
+      "count": 3627,
+      "sha256": "ceba66276691217b17f44a8cbaaf1b30a4e878958aa694e94b692ba8101fb4c5",
+      "error": null
+    },
+    {
+      "date": "2025-12-19",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-12-19T02:55:00+00:00",
+      "count": 3298,
+      "sha256": "71cacde19f42981297723f61ab554e873e878102b67783dfc86eb2e968b9b2ae",
+      "error": null
+    },
+    {
+      "date": "2025-12-25",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-12-25T02:55:00+00:00",
+      "count": 0,
+      "sha256": null,
+      "error": null
+    },
+    {
+      "date": "2025-12-30",
+      "clockOffsetHours": 2,
+      "rawStart": "2025-12-30T02:55:00+00:00",
+      "count": 3785,
+      "sha256": "76a1f9f2da0183615054abaca16efe1fe56bf8133a66632d852ca85ce1c1ced0",
+      "error": null
+    },
+    {
+      "date": "2026-01-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-01-05T02:55:00+00:00",
+      "count": 5737,
+      "sha256": "06996124ba6777528a94fe920a12bea4a62cb4c897997273d8c83ca31c10055f",
+      "error": null
+    },
+    {
+      "date": "2026-01-09",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-01-09T02:55:00+00:00",
+      "count": 3313,
+      "sha256": "c5cc871ec27d19369935a53b7a92f523db4c0e1f639ee024a616b168bed22baa",
+      "error": null
+    },
+    {
+      "date": "2026-01-15",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-01-15T02:55:00+00:00",
+      "count": 4650,
+      "sha256": "302ea3def473db54e3193ba21d54eb89bd5fb092fd8cdc6f72d3181e0e3bc33b",
+      "error": null
+    },
+    {
+      "date": "2026-01-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-01-20T02:55:00+00:00",
+      "count": 5647,
+      "sha256": "123ea89e545020cfd1cef2454943a26a9cb8d8a380c277754215530cd9d3ff25",
+      "error": null
+    },
+    {
+      "date": "2026-01-23",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-01-23T02:55:00+00:00",
+      "count": 3284,
+      "sha256": "33e1b39723b772a7d1985c32a8b9c81cad0b170e30c493b5a82766fb72b966f7",
+      "error": null
+    },
+    {
+      "date": "2026-01-30",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-01-30T02:55:00+00:00",
+      "count": 8924,
+      "sha256": "f2ffa9819ab8cfd87801ac4f14d3e7158f5379b88f0afeea5c8ac6986b733d8e",
+      "error": null
+    },
+    {
+      "date": "2026-02-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-02-05T02:55:00+00:00",
+      "count": 4424,
+      "sha256": "118980292d41e39ce9081273904e0ac7655c05017d925448a6717405de95021a",
+      "error": null
+    },
+    {
+      "date": "2026-02-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-02-10T02:55:00+00:00",
+      "count": 5821,
+      "sha256": "b28814700cdebb6ef84ae549d79a6bb06a87f8699ee440b420c1ef3879c0e0b4",
+      "error": null
+    },
+    {
+      "date": "2026-02-13",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-02-13T02:55:00+00:00",
+      "count": 6927,
+      "sha256": "f7ff16eac21df6c40e6c4b23f04f80cdd881956c6529968d91b28cb20da18370",
+      "error": null
+    },
+    {
+      "date": "2026-02-20",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-02-20T02:55:00+00:00",
+      "count": 5787,
+      "sha256": "6fc4721f7e8924c259a53e69d181b4b2a0b242b8db461a35f3692095e0e5b62e",
+      "error": null
+    },
+    {
+      "date": "2026-02-25",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-02-25T02:55:00+00:00",
+      "count": 5242,
+      "sha256": "255402dec6d223afea6254d085895f0bdf7012444ec1530904c5c9fbe473372b",
+      "error": null
+    },
+    {
+      "date": "2026-02-27",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-02-27T02:55:00+00:00",
+      "count": 7147,
+      "sha256": "2642a3cf809a828b6ad6e40f3a11be9a1eff7aaebc17ddc3b2310613ff94ef0e",
+      "error": null
+    },
+    {
+      "date": "2026-03-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-03-05T02:55:00+00:00",
+      "count": 7239,
+      "sha256": "7a6450bce4f6f33bb92fddf3034c2ccd18c30f5118aeb1aa4c64c5eef4aa0ddb",
+      "error": null
+    },
+    {
+      "date": "2026-03-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-03-10T03:55:00+00:00",
+      "count": 7307,
+      "sha256": "196e9c7707aa3339bc37362d57e1c4458d8d9c827108968443a7afb3a0a07433",
+      "error": null
+    },
+    {
+      "date": "2026-03-13",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-03-13T03:55:00+00:00",
+      "count": 5127,
+      "sha256": "da7ec6eccf07110f84acc1b39a6e264bf95a3e7beac13b45d2b6eaca51b2c379",
+      "error": null
+    },
+    {
+      "date": "2026-03-19",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-03-19T03:55:00+00:00",
+      "count": 4198,
+      "sha256": "9900ac9212b5cd3c35d9ebb0c1304d5a9eba334d6117330801e295527fcaa41c",
+      "error": null
+    },
+    {
+      "date": "2026-03-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-03-25T03:55:00+00:00",
+      "count": 5114,
+      "sha256": "bf21327a091c96f2899bb023b51905efe6247d02772a51098df823414ec0523b",
+      "error": null
+    },
+    {
+      "date": "2026-03-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-03-31T03:55:00+00:00",
+      "count": 6033,
+      "sha256": "901bb71097f5458cafa0f91aa4b8de5759e749e6587868183c34dea5d1e22db3",
+      "error": null
+    },
+    {
+      "date": "2026-04-03",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-04-03T03:55:00+00:00",
+      "count": 2582,
+      "sha256": "e1d941bec1d705dcab201e38dd16b1053305db25c1dfefcd30588d16614c5138",
+      "error": null
+    },
+    {
+      "date": "2026-04-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-04-10T03:55:00+00:00",
+      "count": 2451,
+      "sha256": "fbc00f86080de9f470e02c84d263068c74fdd0b0cf9953deed6bed6e13bffd73",
+      "error": null
+    },
+    {
+      "date": "2026-04-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-04-15T03:55:00+00:00",
+      "count": 4053,
+      "sha256": "9c40242cf50361c7d47c55f2f8866c521c3550db64f9f83b7d25a6175a3c04e2",
+      "error": null
+    },
+    {
+      "date": "2026-04-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-04-20T03:55:00+00:00",
+      "count": 4242,
+      "sha256": "1b030eb55472a615a765c1e2d51b0fb5fd938c02d56fdae26c274d1a1f886fd2",
+      "error": null
+    },
+    {
+      "date": "2026-04-24",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-04-24T03:55:00+00:00",
+      "count": 2266,
+      "sha256": "ba7cffb82e296549a231a4e447a8dc1aa43251c9fc58c503d53586ae68ce0342",
+      "error": null
+    },
+    {
+      "date": "2026-04-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-04-30T03:55:00+00:00",
+      "count": 5064,
+      "sha256": "2ef4b2c5c16b92d08379b3787555c5ff7531cf6d8e8eb5b72a4d8e78bf334090",
+      "error": null
+    },
+    {
+      "date": "2026-05-01",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-05-01T03:55:00+00:00",
+      "count": 5848,
+      "sha256": "4f8e8739d072cf22150862b7044176c29a0eacdf9b36e02f7505105b785201b7",
+      "error": null
+    },
+    {
+      "date": "2026-05-08",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-05-08T03:55:00+00:00",
+      "count": 3597,
+      "sha256": "70db2a7d7475b88842eebe232b54295ceb4465f64154024a1f811c4812caf10f",
+      "error": null
+    },
+    {
+      "date": "2026-05-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-05-15T03:55:00+00:00",
+      "count": 5262,
+      "sha256": "cdd347026015236e60dc70f598ca7f2433e073630e060d277217d0d4e893f1ec",
+      "error": null
+    },
+    {
+      "date": "2026-05-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-05-20T03:55:00+00:00",
+      "count": 3967,
+      "sha256": "3e41a049c83d1e1a59a4cc6612e86639e69d105876d8f8a4590d80f9cb5b4358",
+      "error": null
+    },
+    {
+      "date": "2026-05-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-05-25T03:55:00+00:00",
+      "count": 2823,
+      "sha256": "e77dfbe433c4432f8e8795bd4d7bcda7b01663af87e9b70a6319e1021a7ab04a",
+      "error": null
+    },
+    {
+      "date": "2026-05-29",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-05-29T03:55:00+00:00",
+      "count": 2776,
+      "sha256": "82f4a3edd124f3fabd6bc78a92539e1fe961c28c9fdeb735fc236c2449f90629",
+      "error": null
+    },
+    {
+      "date": "2026-06-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-06-05T03:55:00+00:00",
+      "count": 3190,
+      "sha256": "c1e804a7aba988b48639df5158bcb6087bdac61e539d356bfb8cf24259bf7be0",
+      "error": null
+    },
+    {
+      "date": "2026-06-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-06-10T03:55:00+00:00",
+      "count": 2986,
+      "sha256": "54843361f9596191f0acc7f117f79451de92b692ce0828099d75c7f794bfe033",
+      "error": null
+    },
+    {
+      "date": "2026-06-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-06-15T03:55:00+00:00",
+      "count": 3124,
+      "sha256": "8407c5e813f6ebab723df2093d55b578ecff9859788ffa7d2ae2302aaa994073",
+      "error": null
+    },
+    {
+      "date": "2026-06-19",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-06-19T03:55:00+00:00",
+      "count": 4415,
+      "sha256": "3538b1e787d2c4bfa2cecd147fd53ad66bb27ce411497458fe171debd632b979",
+      "error": null
+    },
+    {
+      "date": "2026-06-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-06-25T03:55:00+00:00",
+      "count": 3705,
+      "sha256": "d4bdfc070e104fd9436f0158778bca2ab90f7b7a4f6e75364d06cb30500ed47d",
+      "error": null
+    },
+    {
+      "date": "2026-06-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-06-30T03:55:00+00:00",
+      "count": 6750,
+      "sha256": "68537b79460ca10b9bbf3a9585496cf43507cfa0b9b04a2ccca8390c6fdc11f6",
+      "error": null
+    },
+    {
+      "date": "2026-07-03",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-07-03T03:55:00+00:00",
+      "count": 5979,
+      "sha256": "450ceb8d6d7a90b111c34234e84943dfdf418d5b606ac79ff71fab63df6391bb",
+      "error": null
+    },
+    {
+      "date": "2026-07-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-07-10T03:55:00+00:00",
+      "count": 9340,
+      "sha256": "4924afc987d9e38a3ee01253ff4ac465dbb6ccf5dc92e4ff17895969d1d680e5",
+      "error": null
+    },
+    {
+      "date": "2026-07-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-07-15T03:55:00+00:00",
+      "count": 5263,
+      "sha256": "69a7eff8832f6629904207c0cf3c59776ee916b44b96ec4d1efb519b5fffedf7",
+      "error": null
+    },
+    {
+      "date": "2026-07-17",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-07-17T03:55:00+00:00",
+      "count": 2082,
+      "sha256": "32f1bce85d3d15e76dce6df90f959f266336c2fd2d5b68a8cec52305b95d2d71",
+      "error": null
+    },
+    {
+      "date": "2026-07-24",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-07-24T03:55:00+00:00",
+      "count": 4491,
+      "sha256": "8168ea4682945e9954e205cd393fa734a95bb4ebf708e8539c2b34259720b2a3",
+      "error": null
+    },
+    {
+      "date": "2026-07-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-07-31T03:55:00+00:00",
+      "count": 9645,
+      "sha256": "7656798935203c61065b84d58b03bff6e1aa89cb0d5735575d848f25d36355c4",
+      "error": null
+    },
+    {
+      "date": "2026-08-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-08-05T03:55:00+00:00",
+      "count": 6190,
+      "sha256": "7d8cf3ccec4654fd33fca67d822f7ba42e98c37d8e99f667dd8d7a690b0762b1",
+      "error": null
+    },
+    {
+      "date": "2026-08-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-08-10T03:55:00+00:00",
+      "count": 5208,
+      "sha256": "ee7b36a1a84dac1ae581353aef39b038644c94f207ad73a84552e0c81270cf9f",
+      "error": null
+    },
+    {
+      "date": "2026-08-14",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-08-14T03:55:00+00:00",
+      "count": 4402,
+      "sha256": "77563a78002460fbe8e76f5840511c845616249c0fab2280a324e03420abc0e6",
+      "error": null
+    },
+    {
+      "date": "2026-08-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-08-20T03:55:00+00:00",
+      "count": 6037,
+      "sha256": "6dfc87ba203fb046622de6b5564b25f70ea2e4c5841113a5bdd07b4896aac4dd",
+      "error": null
+    },
+    {
+      "date": "2026-08-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-08-25T03:55:00+00:00",
+      "count": 2801,
+      "sha256": "55233ff971707a880dd3b02d3bfe055a0e05452a44a3d4814b78f5d70086fcc0",
+      "error": null
+    },
+    {
+      "date": "2026-08-31",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-08-31T03:55:00+00:00",
+      "count": 5671,
+      "sha256": "b317be363c8f5df40738de75c6b3a82e47806f9218307a43d9d4b585bf38fde3",
+      "error": null
+    },
+    {
+      "date": "2026-09-04",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-09-04T03:55:00+00:00",
+      "count": 8690,
+      "sha256": "32b02b8ddeaf1276e02e3339cab9466f1707bb344ced977679ba4b5c825ad3f3",
+      "error": null
+    },
+    {
+      "date": "2026-09-10",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-09-10T03:55:00+00:00",
+      "count": 5245,
+      "sha256": "a79fc4c9447de47a37ed1042393287f27bb75e1f210a3d4eea6071dffaa58147",
+      "error": null
+    },
+    {
+      "date": "2026-09-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-09-15T03:55:00+00:00",
+      "count": 3399,
+      "sha256": "e4e1937aeb0da2a007f1148f768a296b8e04cae7b7bb7fdc3a5b367617871d9d",
+      "error": null
+    },
+    {
+      "date": "2026-09-18",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-09-18T03:55:00+00:00",
+      "count": 4957,
+      "sha256": "049ac97999370883b2240916c39275b3715ae6670b1e02823f5a27ba99843b63",
+      "error": null
+    },
+    {
+      "date": "2026-09-25",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-09-25T03:55:00+00:00",
+      "count": 3954,
+      "sha256": "a1ae24af9b49aede1336861c82b34025da7fd3f395327ac1045e5251fd484c83",
+      "error": null
+    },
+    {
+      "date": "2026-09-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-09-30T03:55:00+00:00",
+      "count": 8777,
+      "sha256": "7fe33aed9678b12b341af06eef6e18d70d01c685916d944808fb968683eddf39",
+      "error": null
+    },
+    {
+      "date": "2026-10-05",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-10-05T03:55:00+00:00",
+      "count": 6538,
+      "sha256": "6e08fcc851fc369b1d66b9dd87f226f8593e4226dfc0d136de115ef5d53e4f0a",
+      "error": null
+    },
+    {
+      "date": "2026-10-09",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-10-09T03:55:00+00:00",
+      "count": 4915,
+      "sha256": "e20356ddf20afcf125d6fa7d9f940241502ba3d99ec9e322adc0f26362a08d2c",
+      "error": null
+    },
+    {
+      "date": "2026-10-15",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-10-15T03:55:00+00:00",
+      "count": 5812,
+      "sha256": "45030b413419f7e67e4ce798191b5e05f675b2fc5bce0708e2eb45039a25049f",
+      "error": null
+    },
+    {
+      "date": "2026-10-20",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-10-20T03:55:00+00:00",
+      "count": 3761,
+      "sha256": "541527c31c1351c6a7386a9627773765e1905d12f4a95cb97ac68421216f03f2",
+      "error": null
+    },
+    {
+      "date": "2026-10-23",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-10-23T03:55:00+00:00",
+      "count": 10245,
+      "sha256": "dfca17a28b8f6b92213cc83ff044814d1140875bea6edf9a96b0359edd20941a",
+      "error": null
+    },
+    {
+      "date": "2026-10-30",
+      "clockOffsetHours": 3,
+      "rawStart": "2026-10-30T03:55:00+00:00",
+      "count": 9446,
+      "sha256": "31f262839c06961c04a6e881bf0045736ac5f8f2c0d777d937761566847e451b",
+      "error": null
+    },
+    {
+      "date": "2026-11-05",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-11-05T02:55:00+00:00",
+      "count": 7902,
+      "sha256": "6299891c3d4fa2316a6f48c2af173adb83928bd37f74225b8496b01e271f0bb4",
+      "error": null
+    },
+    {
+      "date": "2026-11-10",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-11-10T02:55:00+00:00",
+      "count": 3641,
+      "sha256": "8f0fed2fc80c923827c2fe6c5b6901747c332c0fcfbc9f0ee526c6bb9ec38424",
+      "error": null
+    },
+    {
+      "date": "2026-11-13",
+      "clockOffsetHours": 2,
+      "rawStart": "2026-11-13T02:55:00+00:00",
+      "count": 3979,
+      "sha256": "da9f9ef5f9e2a798f866e2f794b6c83c197cb2623c9be61f817625d24e50605a",
+      "error": null
+    }
+  ],
+  "results": {
+    "lower_fee": {
+      "trades": 175,
+      "wins": 105,
+      "losses": 70,
+      "netUsd": 141.44545893953364,
+      "profitFactor": 2.1103679980858976,
+      "maxTickEquityDrawdownUsd": 19.487622448493312,
+      "worstTradeUsd": -8.65932316884745,
+      "bestTradeUsd": 11.363398984581472,
+      "commissionUsd": 26.25,
+      "meanPips": 4.878285714284597,
+      "winRate": 0.6,
+      "staticFloorBreached": false,
+      "dailyLossBreached": false,
+      "phaseOneTargetReachedAtClose": false,
+      "profitableTradesClosedWithin30Seconds": 0,
+      "yearly": {
+        "2024": {
+          "trades": 43,
+          "pnlUsd": 44.73849750375773
+        },
+        "2025": {
+          "trades": 70,
+          "pnlUsd": 69.18950508375482
+        },
+        "2026": {
+          "trades": 62,
+          "pnlUsd": 27.51745635202294
+        }
+      },
+      "statusCounts": {
+        "missing_entry_fill": 4,
+        "spread_skip": 23,
+        "trade": 175,
+        "missing_exit_fill": 2,
+        "missing_ticks": 2
+      },
+      "equity": [
+        {
+          "date": "2024-03-19",
+          "equityUsd": 5943.167638702761
+        },
+        {
+          "date": "2024-04-25",
+          "equityUsd": 5941.762949704775
+        },
+        {
+          "date": "2024-05-02",
+          "equityUsd": 5937.480400594714
+        },
+        {
+          "date": "2024-05-10",
+          "equityUsd": 5936.116823946754
+        },
+        {
+          "date": "2024-05-20",
+          "equityUsd": 5935.177674431792
+        },
+        {
+          "date": "2024-05-24",
+          "equityUsd": 5935.237727708942
+        },
+        {
+          "date": "2024-06-14",
+          "equityUsd": 5935.412128362832
+        },
+        {
+          "date": "2024-06-28",
+          "equityUsd": 5937.181740712959
+        },
+        {
+          "date": "2024-07-05",
+          "equityUsd": 5936.286357430664
+        },
+        {
+          "date": "2024-07-10",
+          "equityUsd": 5935.709176330641
+        },
+        {
+          "date": "2024-07-12",
+          "equityUsd": 5934.50471463961
+        },
+        {
+          "date": "2024-07-19",
+          "equityUsd": 5933.4592036267295
+        },
+        {
+          "date": "2024-07-25",
+          "equityUsd": 5936.7457872044415
+        },
+        {
+          "date": "2024-07-31",
+          "equityUsd": 5936.969957629223
+        },
+        {
+          "date": "2024-08-05",
+          "equityUsd": 5928.310634460376
+        },
+        {
+          "date": "2024-08-09",
+          "equityUsd": 5931.438343999664
+        },
+        {
+          "date": "2024-08-15",
+          "equityUsd": 5929.680081466073
+        },
+        {
+          "date": "2024-08-20",
+          "equityUsd": 5933.429143639013
+        },
+        {
+          "date": "2024-08-23",
+          "equityUsd": 5938.193535885651
+        },
+        {
+          "date": "2024-08-30",
+          "equityUsd": 5936.448099799787
+        },
+        {
+          "date": "2024-09-05",
+          "equityUsd": 5940.060195984046
+        },
+        {
+          "date": "2024-09-10",
+          "equityUsd": 5940.956111683241
+        },
+        {
+          "date": "2024-09-13",
+          "equityUsd": 5945.288225711621
+        },
+        {
+          "date": "2024-09-20",
+          "equityUsd": 5950.5541869920635
+        },
+        {
+          "date": "2024-09-25",
+          "equityUsd": 5953.401608790097
+        },
+        {
+          "date": "2024-09-30",
+          "equityUsd": 5948.9875001218425
+        },
+        {
+          "date": "2024-10-04",
+          "equityUsd": 5950.556697829578
+        },
+        {
+          "date": "2024-10-10",
+          "equityUsd": 5953.827175086758
+        },
+        {
+          "date": "2024-10-15",
+          "equityUsd": 5955.944961152249
+        },
+        {
+          "date": "2024-10-18",
+          "equityUsd": 5958.676997791474
+        },
+        {
+          "date": "2024-10-25",
+          "equityUsd": 5960.659236049356
+        },
+        {
+          "date": "2024-10-31",
+          "equityUsd": 5961.11521372592
+        },
+        {
+          "date": "2024-11-05",
+          "equityUsd": 5960.453342245036
+        },
+        {
+          "date": "2024-11-08",
+          "equityUsd": 5956.407619709227
+        },
+        {
+          "date": "2024-11-15",
+          "equityUsd": 5960.74330003741
+        },
+        {
+          "date": "2024-11-20",
+          "equityUsd": 5958.541091331656
+        },
+        {
+          "date": "2024-11-25",
+          "equityUsd": 5962.073029056907
+        },
+        {
+          "date": "2024-11-29",
+          "equityUsd": 5973.436428041488
+        },
+        {
+          "date": "2024-12-05",
+          "equityUsd": 5974.204891146559
+        },
+        {
+          "date": "2024-12-10",
+          "equityUsd": 5974.371793949828
+        },
+        {
+          "date": "2024-12-13",
+          "equityUsd": 5976.165205979352
+        },
+        {
+          "date": "2024-12-20",
+          "equityUsd": 5983.866264538339
+        },
+        {
+          "date": "2024-12-30",
+          "equityUsd": 5986.548497503757
+        },
+        {
+          "date": "2025-01-10",
+          "equityUsd": 5988.677122733202
+        },
+        {
+          "date": "2025-01-15",
+          "equityUsd": 5989.419714223829
+        },
+        {
+          "date": "2025-01-20",
+          "equityUsd": 5990.923920909901
+        },
+        {
+          "date": "2025-01-24",
+          "equityUsd": 5991.407780538805
+        },
+        {
+          "date": "2025-01-31",
+          "equityUsd": 5994.878054070583
+        },
+        {
+          "date": "2025-02-05",
+          "equityUsd": 6001.248817038896
+        },
+        {
+          "date": "2025-02-10",
+          "equityUsd": 5997.172838503542
+        },
+        {
+          "date": "2025-02-14",
+          "equityUsd": 6001.664730927029
+        },
+        {
+          "date": "2025-02-20",
+          "equityUsd": 6007.545581814407
+        },
+        {
+          "date": "2025-02-25",
+          "equityUsd": 6005.239247582601
+        },
+        {
+          "date": "2025-02-28",
+          "equityUsd": 6007.518381124719
+        },
+        {
+          "date": "2025-03-05",
+          "equityUsd": 6006.067236117112
+        },
+        {
+          "date": "2025-03-10",
+          "equityUsd": 6006.935745833694
+        },
+        {
+          "date": "2025-03-14",
+          "equityUsd": 6006.340638974329
+        },
+        {
+          "date": "2025-03-19",
+          "equityUsd": 6005.7293689441785
+        },
+        {
+          "date": "2025-03-25",
+          "equityUsd": 6007.967096026973
+        },
+        {
+          "date": "2025-03-31",
+          "equityUsd": 6011.656292006873
+        },
+        {
+          "date": "2025-04-04",
+          "equityUsd": 6007.297998589602
+        },
+        {
+          "date": "2025-04-10",
+          "equityUsd": 6007.597455155754
+        },
+        {
+          "date": "2025-04-15",
+          "equityUsd": 6012.470512383724
+        },
+        {
+          "date": "2025-04-18",
+          "equityUsd": 6011.730628885714
+        },
+        {
+          "date": "2025-04-25",
+          "equityUsd": 6012.084223995245
+        },
+        {
+          "date": "2025-04-30",
+          "equityUsd": 6014.968869531787
+        },
+        {
+          "date": "2025-05-02",
+          "equityUsd": 6019.638874612704
+        },
+        {
+          "date": "2025-05-09",
+          "equityUsd": 6020.024114681599
+        },
+        {
+          "date": "2025-05-15",
+          "equityUsd": 6020.736030323315
+        },
+        {
+          "date": "2025-05-20",
+          "equityUsd": 6030.302344339116
+        },
+        {
+          "date": "2025-05-23",
+          "equityUsd": 6029.547530858032
+        },
+        {
+          "date": "2025-05-30",
+          "equityUsd": 6035.37825035671
+        },
+        {
+          "date": "2025-06-05",
+          "equityUsd": 6032.3079186854675
+        },
+        {
+          "date": "2025-06-10",
+          "equityUsd": 6033.423680182801
+        },
+        {
+          "date": "2025-06-13",
+          "equityUsd": 6031.365456648044
+        },
+        {
+          "date": "2025-06-20",
+          "equityUsd": 6031.070882316183
+        },
+        {
+          "date": "2025-06-25",
+          "equityUsd": 6036.372751775349
+        },
+        {
+          "date": "2025-06-30",
+          "equityUsd": 6040.395213527782
+        },
+        {
+          "date": "2025-07-04",
+          "equityUsd": 6039.477621140086
+        },
+        {
+          "date": "2025-07-10",
+          "equityUsd": 6037.66198264533
+        },
+        {
+          "date": "2025-07-15",
+          "equityUsd": 6036.9633545542165
+        },
+        {
+          "date": "2025-07-18",
+          "equityUsd": 6036.833545832929
+        },
+        {
+          "date": "2025-07-25",
+          "equityUsd": 6034.546851671869
+        },
+        {
+          "date": "2025-07-31",
+          "equityUsd": 6035.92471507552
+        },
+        {
+          "date": "2025-08-05",
+          "equityUsd": 6034.550075323714
+        },
+        {
+          "date": "2025-08-08",
+          "equityUsd": 6031.629898181748
+        },
+        {
+          "date": "2025-08-15",
+          "equityUsd": 6034.736100229085
+        },
+        {
+          "date": "2025-08-20",
+          "equityUsd": 6035.317629124477
+        },
+        {
+          "date": "2025-08-25",
+          "equityUsd": 6037.754608673079
+        },
+        {
+          "date": "2025-08-29",
+          "equityUsd": 6035.970944295811
+        },
+        {
+          "date": "2025-09-05",
+          "equityUsd": 6034.303340086988
+        },
+        {
+          "date": "2025-09-10",
+          "equityUsd": 6033.970237101731
+        },
+        {
+          "date": "2025-09-12",
+          "equityUsd": 6031.8041217554955
+        },
+        {
+          "date": "2025-09-19",
+          "equityUsd": 6029.020499173869
+        },
+        {
+          "date": "2025-09-25",
+          "equityUsd": 6028.34591430209
+        },
+        {
+          "date": "2025-09-30",
+          "equityUsd": 6031.000746415736
+        },
+        {
+          "date": "2025-10-03",
+          "equityUsd": 6026.132838021791
+        },
+        {
+          "date": "2025-10-10",
+          "equityUsd": 6027.886117417974
+        },
+        {
+          "date": "2025-10-15",
+          "equityUsd": 6032.770638907187
+        },
+        {
+          "date": "2025-10-20",
+          "equityUsd": 6029.443913713771
+        },
+        {
+          "date": "2025-10-24",
+          "equityUsd": 6026.210565105533
+        },
+        {
+          "date": "2025-10-31",
+          "equityUsd": 6032.131661351604
+        },
+        {
+          "date": "2025-11-05",
+          "equityUsd": 6038.997692394601
+        },
+        {
+          "date": "2025-11-10",
+          "equityUsd": 6039.413192960101
+        },
+        {
+          "date": "2025-11-14",
+          "equityUsd": 6040.85482846263
+        },
+        {
+          "date": "2025-11-20",
+          "equityUsd": 6042.2324692124475
+        },
+        {
+          "date": "2025-11-25",
+          "equityUsd": 6046.3353427756665
+        },
+        {
+          "date": "2025-11-28",
+          "equityUsd": 6049.370117251426
+        },
+        {
+          "date": "2025-12-05",
+          "equityUsd": 6050.8655757858705
+        },
+        {
+          "date": "2025-12-10",
+          "equityUsd": 6052.859663591371
+        },
+        {
+          "date": "2025-12-15",
+          "equityUsd": 6055.000166026232
+        },
+        {
+          "date": "2025-12-19",
+          "equityUsd": 6055.196886627215
+        },
+        {
+          "date": "2025-12-30",
+          "equityUsd": 6055.738002587514
+        },
+        {
+          "date": "2026-01-05",
+          "equityUsd": 6058.796987745957
+        },
+        {
+          "date": "2026-01-09",
+          "equityUsd": 6057.711182698976
+        },
+        {
+          "date": "2026-01-15",
+          "equityUsd": 6059.360606883237
+        },
+        {
+          "date": "2026-01-20",
+          "equityUsd": 6061.16593182154
+        },
+        {
+          "date": "2026-01-23",
+          "equityUsd": 6061.034854729612
+        },
+        {
+          "date": "2026-01-30",
+          "equityUsd": 6057.352848771384
+        },
+        {
+          "date": "2026-02-05",
+          "equityUsd": 6055.366804935837
+        },
+        {
+          "date": "2026-02-10",
+          "equityUsd": 6059.103961923098
+        },
+        {
+          "date": "2026-02-13",
+          "equityUsd": 6054.60303980199
+        },
+        {
+          "date": "2026-02-20",
+          "equityUsd": 6054.356304302642
+        },
+        {
+          "date": "2026-02-25",
+          "equityUsd": 6055.227236625744
+        },
+        {
+          "date": "2026-02-27",
+          "equityUsd": 6053.267711593981
+        },
+        {
+          "date": "2026-03-05",
+          "equityUsd": 6052.332240886291
+        },
+        {
+          "date": "2026-03-10",
+          "equityUsd": 6052.543769199667
+        },
+        {
+          "date": "2026-03-13",
+          "equityUsd": 6053.336400649622
+        },
+        {
+          "date": "2026-03-19",
+          "equityUsd": 6054.839520914122
+        },
+        {
+          "date": "2026-03-25",
+          "equityUsd": 6052.723609317134
+        },
+        {
+          "date": "2026-03-31",
+          "equityUsd": 6053.531134021897
+        },
+        {
+          "date": "2026-04-03",
+          "equityUsd": 6053.813489229898
+        },
+        {
+          "date": "2026-04-10",
+          "equityUsd": 6053.531573053205
+        },
+        {
+          "date": "2026-04-15",
+          "equityUsd": 6052.305485481072
+        },
+        {
+          "date": "2026-04-20",
+          "equityUsd": 6051.778062899878
+        },
+        {
+          "date": "2026-04-24",
+          "equityUsd": 6051.046052648988
+        },
+        {
+          "date": "2026-04-30",
+          "equityUsd": 6051.176874395824
+        },
+        {
+          "date": "2026-05-01",
+          "equityUsd": 6047.153887998973
+        },
+        {
+          "date": "2026-05-15",
+          "equityUsd": 6046.984956971018
+        },
+        {
+          "date": "2026-05-20",
+          "equityUsd": 6045.533454899302
+        },
+        {
+          "date": "2026-05-25",
+          "equityUsd": 6047.008160500128
+        },
+        {
+          "date": "2026-05-29",
+          "equityUsd": 6047.498590467228
+        },
+        {
+          "date": "2026-06-05",
+          "equityUsd": 6047.836285545259
+        },
+        {
+          "date": "2026-06-10",
+          "equityUsd": 6048.584281890912
+        },
+        {
+          "date": "2026-06-15",
+          "equityUsd": 6047.872245570876
+        },
+        {
+          "date": "2026-06-19",
+          "equityUsd": 6047.591882042866
+        },
+        {
+          "date": "2026-06-25",
+          "equityUsd": 6048.165484469717
+        },
+        {
+          "date": "2026-06-30",
+          "equityUsd": 6051.290129099854
+        },
+        {
+          "date": "2026-07-03",
+          "equityUsd": 6056.358201022278
+        },
+        {
+          "date": "2026-07-10",
+          "equityUsd": 6062.291700765708
+        },
+        {
+          "date": "2026-07-15",
+          "equityUsd": 6063.808110270414
+        },
+        {
+          "date": "2026-07-17",
+          "equityUsd": 6063.048631959222
+        },
+        {
+          "date": "2026-07-24",
+          "equityUsd": 6064.748189103212
+        },
+        {
+          "date": "2026-07-31",
+          "equityUsd": 6064.822509133121
+        },
+        {
+          "date": "2026-08-05",
+          "equityUsd": 6064.501123000163
+        },
+        {
+          "date": "2026-08-10",
+          "equityUsd": 6060.537033005349
+        },
+        {
+          "date": "2026-08-14",
+          "equityUsd": 6058.806600267814
+        },
+        {
+          "date": "2026-08-20",
+          "equityUsd": 6058.164241300253
+        },
+        {
+          "date": "2026-08-25",
+          "equityUsd": 6058.315807560014
+        },
+        {
+          "date": "2026-08-31",
+          "equityUsd": 6059.21624743171
+        },
+        {
+          "date": "2026-09-04",
+          "equityUsd": 6055.119714925758
+        },
+        {
+          "date": "2026-09-10",
+          "equityUsd": 6055.985293642873
+        },
+        {
+          "date": "2026-09-15",
+          "equityUsd": 6055.505527388953
+        },
+        {
+          "date": "2026-09-18",
+          "equityUsd": 6054.58756670854
+        },
+        {
+          "date": "2026-09-25",
+          "equityUsd": 6054.929174707884
+        },
+        {
+          "date": "2026-09-30",
+          "equityUsd": 6062.3508281708955
+        },
+        {
+          "date": "2026-10-05",
+          "equityUsd": 6067.192223411924
+        },
+        {
+          "date": "2026-10-09",
+          "equityUsd": 6070.67133228519
+        },
+        {
+          "date": "2026-10-15",
+          "equityUsd": 6074.97338707971
+        },
+        {
+          "date": "2026-10-20",
+          "equityUsd": 6074.804466439183
+        },
+        {
+          "date": "2026-10-23",
+          "equityUsd": 6075.652093876495
+        },
+        {
+          "date": "2026-10-30",
+          "equityUsd": 6079.297920374798
+        },
+        {
+          "date": "2026-11-05",
+          "equityUsd": 6083.4599027469585
+        },
+        {
+          "date": "2026-11-10",
+          "equityUsd": 6085.018644543416
+        },
+        {
+          "date": "2026-11-13",
+          "equityUsd": 6083.255458939534
+        }
+      ]
+    },
+    "higher_fee": {
+      "trades": 175,
+      "wins": 102,
+      "losses": 73,
+      "netUsd": 115.19545893953818,
+      "profitFactor": 1.8343209700590073,
+      "maxTickEquityDrawdownUsd": 23.087622448491857,
+      "worstTradeUsd": -8.80932316884745,
+      "bestTradeUsd": 11.213398984581472,
+      "commissionUsd": 52.5,
+      "meanPips": 4.878285714284597,
+      "winRate": 0.5828571428571429,
+      "staticFloorBreached": false,
+      "dailyLossBreached": false,
+      "phaseOneTargetReachedAtClose": false,
+      "profitableTradesClosedWithin30Seconds": 0,
+      "yearly": {
+        "2024": {
+          "trades": 43,
+          "pnlUsd": 38.28849750375773
+        },
+        "2025": {
+          "trades": 70,
+          "pnlUsd": 58.6895050837548
+        },
+        "2026": {
+          "trades": 62,
+          "pnlUsd": 18.217456352022946
+        }
+      },
+      "statusCounts": {
+        "missing_entry_fill": 4,
+        "spread_skip": 23,
+        "trade": 175,
+        "missing_exit_fill": 2,
+        "missing_ticks": 2
+      },
+      "equity": [
+        {
+          "date": "2024-03-19",
+          "equityUsd": 5943.01763870276
+        },
+        {
+          "date": "2024-04-25",
+          "equityUsd": 5941.4629497047745
+        },
+        {
+          "date": "2024-05-02",
+          "equityUsd": 5937.030400594714
+        },
+        {
+          "date": "2024-05-10",
+          "equityUsd": 5935.516823946754
+        },
+        {
+          "date": "2024-05-20",
+          "equityUsd": 5934.427674431791
+        },
+        {
+          "date": "2024-05-24",
+          "equityUsd": 5934.33772770894
+        },
+        {
+          "date": "2024-06-14",
+          "equityUsd": 5934.36212836283
+        },
+        {
+          "date": "2024-06-28",
+          "equityUsd": 5935.981740712957
+        },
+        {
+          "date": "2024-07-05",
+          "equityUsd": 5934.936357430661
+        },
+        {
+          "date": "2024-07-10",
+          "equityUsd": 5934.209176330638
+        },
+        {
+          "date": "2024-07-12",
+          "equityUsd": 5932.854714639608
+        },
+        {
+          "date": "2024-07-19",
+          "equityUsd": 5931.6592036267275
+        },
+        {
+          "date": "2024-07-25",
+          "equityUsd": 5934.79578720444
+        },
+        {
+          "date": "2024-07-31",
+          "equityUsd": 5934.869957629222
+        },
+        {
+          "date": "2024-08-05",
+          "equityUsd": 5926.060634460375
+        },
+        {
+          "date": "2024-08-09",
+          "equityUsd": 5929.038343999663
+        },
+        {
+          "date": "2024-08-15",
+          "equityUsd": 5927.130081466073
+        },
+        {
+          "date": "2024-08-20",
+          "equityUsd": 5930.729143639013
+        },
+        {
+          "date": "2024-08-23",
+          "equityUsd": 5935.343535885651
+        },
+        {
+          "date": "2024-08-30",
+          "equityUsd": 5933.448099799788
+        },
+        {
+          "date": "2024-09-05",
+          "equityUsd": 5936.910195984046
+        },
+        {
+          "date": "2024-09-10",
+          "equityUsd": 5937.656111683241
+        },
+        {
+          "date": "2024-09-13",
+          "equityUsd": 5941.83822571162
+        },
+        {
+          "date": "2024-09-20",
+          "equityUsd": 5946.954186992063
+        },
+        {
+          "date": "2024-09-25",
+          "equityUsd": 5949.651608790097
+        },
+        {
+          "date": "2024-09-30",
+          "equityUsd": 5945.087500121843
+        },
+        {
+          "date": "2024-10-04",
+          "equityUsd": 5946.506697829579
+        },
+        {
+          "date": "2024-10-10",
+          "equityUsd": 5949.627175086758
+        },
+        {
+          "date": "2024-10-15",
+          "equityUsd": 5951.594961152249
+        },
+        {
+          "date": "2024-10-18",
+          "equityUsd": 5954.176997791474
+        },
+        {
+          "date": "2024-10-25",
+          "equityUsd": 5956.009236049355
+        },
+        {
+          "date": "2024-10-31",
+          "equityUsd": 5956.315213725919
+        },
+        {
+          "date": "2024-11-05",
+          "equityUsd": 5955.503342245036
+        },
+        {
+          "date": "2024-11-08",
+          "equityUsd": 5951.307619709227
+        },
+        {
+          "date": "2024-11-15",
+          "equityUsd": 5955.49330003741
+        },
+        {
+          "date": "2024-11-20",
+          "equityUsd": 5953.141091331657
+        },
+        {
+          "date": "2024-11-25",
+          "equityUsd": 5956.523029056907
+        },
+        {
+          "date": "2024-11-29",
+          "equityUsd": 5967.736428041489
+        },
+        {
+          "date": "2024-12-05",
+          "equityUsd": 5968.35489114656
+        },
+        {
+          "date": "2024-12-10",
+          "equityUsd": 5968.371793949829
+        },
+        {
+          "date": "2024-12-13",
+          "equityUsd": 5970.015205979354
+        },
+        {
+          "date": "2024-12-20",
+          "equityUsd": 5977.566264538341
+        },
+        {
+          "date": "2024-12-30",
+          "equityUsd": 5980.098497503758
+        },
+        {
+          "date": "2025-01-10",
+          "equityUsd": 5982.0771227332025
+        },
+        {
+          "date": "2025-01-15",
+          "equityUsd": 5982.66971422383
+        },
+        {
+          "date": "2025-01-20",
+          "equityUsd": 5984.023920909903
+        },
+        {
+          "date": "2025-01-24",
+          "equityUsd": 5984.357780538807
+        },
+        {
+          "date": "2025-01-31",
+          "equityUsd": 5987.678054070584
+        },
+        {
+          "date": "2025-02-05",
+          "equityUsd": 5993.8988170388975
+        },
+        {
+          "date": "2025-02-10",
+          "equityUsd": 5989.672838503544
+        },
+        {
+          "date": "2025-02-14",
+          "equityUsd": 5994.014730927031
+        },
+        {
+          "date": "2025-02-20",
+          "equityUsd": 5999.745581814409
+        },
+        {
+          "date": "2025-02-25",
+          "equityUsd": 5997.289247582603
+        },
+        {
+          "date": "2025-02-28",
+          "equityUsd": 5999.418381124721
+        },
+        {
+          "date": "2025-03-05",
+          "equityUsd": 5997.817236117114
+        },
+        {
+          "date": "2025-03-10",
+          "equityUsd": 5998.535745833696
+        },
+        {
+          "date": "2025-03-14",
+          "equityUsd": 5997.790638974329
+        },
+        {
+          "date": "2025-03-19",
+          "equityUsd": 5997.02936894418
+        },
+        {
+          "date": "2025-03-25",
+          "equityUsd": 5999.117096026974
+        },
+        {
+          "date": "2025-03-31",
+          "equityUsd": 6002.656292006874
+        },
+        {
+          "date": "2025-04-04",
+          "equityUsd": 5998.147998589602
+        },
+        {
+          "date": "2025-04-10",
+          "equityUsd": 5998.297455155754
+        },
+        {
+          "date": "2025-04-15",
+          "equityUsd": 6003.020512383723
+        },
+        {
+          "date": "2025-04-18",
+          "equityUsd": 6002.130628885714
+        },
+        {
+          "date": "2025-04-25",
+          "equityUsd": 6002.334223995245
+        },
+        {
+          "date": "2025-04-30",
+          "equityUsd": 6005.068869531788
+        },
+        {
+          "date": "2025-05-02",
+          "equityUsd": 6009.588874612704
+        },
+        {
+          "date": "2025-05-09",
+          "equityUsd": 6009.824114681598
+        },
+        {
+          "date": "2025-05-15",
+          "equityUsd": 6010.386030323314
+        },
+        {
+          "date": "2025-05-20",
+          "equityUsd": 6019.802344339114
+        },
+        {
+          "date": "2025-05-23",
+          "equityUsd": 6018.897530858029
+        },
+        {
+          "date": "2025-05-30",
+          "equityUsd": 6024.578250356708
+        },
+        {
+          "date": "2025-06-05",
+          "equityUsd": 6021.357918685466
+        },
+        {
+          "date": "2025-06-10",
+          "equityUsd": 6022.323680182799
+        },
+        {
+          "date": "2025-06-13",
+          "equityUsd": 6020.115456648042
+        },
+        {
+          "date": "2025-06-20",
+          "equityUsd": 6019.670882316182
+        },
+        {
+          "date": "2025-06-25",
+          "equityUsd": 6024.822751775348
+        },
+        {
+          "date": "2025-06-30",
+          "equityUsd": 6028.695213527782
+        },
+        {
+          "date": "2025-07-04",
+          "equityUsd": 6027.6276211400855
+        },
+        {
+          "date": "2025-07-10",
+          "equityUsd": 6025.66198264533
+        },
+        {
+          "date": "2025-07-15",
+          "equityUsd": 6024.813354554217
+        },
+        {
+          "date": "2025-07-18",
+          "equityUsd": 6024.53354583293
+        },
+        {
+          "date": "2025-07-25",
+          "equityUsd": 6022.09685167187
+        },
+        {
+          "date": "2025-07-31",
+          "equityUsd": 6023.324715075521
+        },
+        {
+          "date": "2025-08-05",
+          "equityUsd": 6021.800075323715
+        },
+        {
+          "date": "2025-08-08",
+          "equityUsd": 6018.729898181749
+        },
+        {
+          "date": "2025-08-15",
+          "equityUsd": 6021.686100229086
+        },
+        {
+          "date": "2025-08-20",
+          "equityUsd": 6022.117629124477
+        },
+        {
+          "date": "2025-08-25",
+          "equityUsd": 6024.40460867308
+        },
+        {
+          "date": "2025-08-29",
+          "equityUsd": 6022.470944295812
+        },
+        {
+          "date": "2025-09-05",
+          "equityUsd": 6020.653340086989
+        },
+        {
+          "date": "2025-09-10",
+          "equityUsd": 6020.170237101733
+        },
+        {
+          "date": "2025-09-12",
+          "equityUsd": 6017.8541217554975
+        },
+        {
+          "date": "2025-09-19",
+          "equityUsd": 6014.920499173872
+        },
+        {
+          "date": "2025-09-25",
+          "equityUsd": 6014.095914302092
+        },
+        {
+          "date": "2025-09-30",
+          "equityUsd": 6016.600746415737
+        },
+        {
+          "date": "2025-10-03",
+          "equityUsd": 6011.582838021792
+        },
+        {
+          "date": "2025-10-10",
+          "equityUsd": 6013.186117417974
+        },
+        {
+          "date": "2025-10-15",
+          "equityUsd": 6017.920638907188
+        },
+        {
+          "date": "2025-10-20",
+          "equityUsd": 6014.4439137137715
+        },
+        {
+          "date": "2025-10-24",
+          "equityUsd": 6011.060565105533
+        },
+        {
+          "date": "2025-10-31",
+          "equityUsd": 6016.8316613516035
+        },
+        {
+          "date": "2025-11-05",
+          "equityUsd": 6023.547692394601
+        },
+        {
+          "date": "2025-11-10",
+          "equityUsd": 6023.813192960101
+        },
+        {
+          "date": "2025-11-14",
+          "equityUsd": 6025.104828462631
+        },
+        {
+          "date": "2025-11-20",
+          "equityUsd": 6026.332469212449
+        },
+        {
+          "date": "2025-11-25",
+          "equityUsd": 6030.285342775667
+        },
+        {
+          "date": "2025-11-28",
+          "equityUsd": 6033.170117251427
+        },
+        {
+          "date": "2025-12-05",
+          "equityUsd": 6034.515575785871
+        },
+        {
+          "date": "2025-12-10",
+          "equityUsd": 6036.359663591372
+        },
+        {
+          "date": "2025-12-15",
+          "equityUsd": 6038.350166026234
+        },
+        {
+          "date": "2025-12-19",
+          "equityUsd": 6038.396886627215
+        },
+        {
+          "date": "2025-12-30",
+          "equityUsd": 6038.788002587514
+        },
+        {
+          "date": "2026-01-05",
+          "equityUsd": 6041.696987745958
+        },
+        {
+          "date": "2026-01-09",
+          "equityUsd": 6040.461182698977
+        },
+        {
+          "date": "2026-01-15",
+          "equityUsd": 6041.960606883238
+        },
+        {
+          "date": "2026-01-20",
+          "equityUsd": 6043.6159318215405
+        },
+        {
+          "date": "2026-01-23",
+          "equityUsd": 6043.334854729613
+        },
+        {
+          "date": "2026-01-30",
+          "equityUsd": 6039.502848771385
+        },
+        {
+          "date": "2026-02-05",
+          "equityUsd": 6037.366804935838
+        },
+        {
+          "date": "2026-02-10",
+          "equityUsd": 6040.953961923099
+        },
+        {
+          "date": "2026-02-13",
+          "equityUsd": 6036.303039801992
+        },
+        {
+          "date": "2026-02-20",
+          "equityUsd": 6035.906304302644
+        },
+        {
+          "date": "2026-02-25",
+          "equityUsd": 6036.627236625745
+        },
+        {
+          "date": "2026-02-27",
+          "equityUsd": 6034.517711593982
+        },
+        {
+          "date": "2026-03-05",
+          "equityUsd": 6033.432240886293
+        },
+        {
+          "date": "2026-03-10",
+          "equityUsd": 6033.493769199668
+        },
+        {
+          "date": "2026-03-13",
+          "equityUsd": 6034.136400649624
+        },
+        {
+          "date": "2026-03-19",
+          "equityUsd": 6035.489520914123
+        },
+        {
+          "date": "2026-03-25",
+          "equityUsd": 6033.223609317135
+        },
+        {
+          "date": "2026-03-31",
+          "equityUsd": 6033.881134021898
+        },
+        {
+          "date": "2026-04-03",
+          "equityUsd": 6034.013489229898
+        },
+        {
+          "date": "2026-04-10",
+          "equityUsd": 6033.581573053206
+        },
+        {
+          "date": "2026-04-15",
+          "equityUsd": 6032.205485481073
+        },
+        {
+          "date": "2026-04-20",
+          "equityUsd": 6031.52806289988
+        },
+        {
+          "date": "2026-04-24",
+          "equityUsd": 6030.646052648989
+        },
+        {
+          "date": "2026-04-30",
+          "equityUsd": 6030.626874395825
+        },
+        {
+          "date": "2026-05-01",
+          "equityUsd": 6026.453887998974
+        },
+        {
+          "date": "2026-05-15",
+          "equityUsd": 6026.134956971019
+        },
+        {
+          "date": "2026-05-20",
+          "equityUsd": 6024.533454899304
+        },
+        {
+          "date": "2026-05-25",
+          "equityUsd": 6025.85816050013
+        },
+        {
+          "date": "2026-05-29",
+          "equityUsd": 6026.198590467229
+        },
+        {
+          "date": "2026-06-05",
+          "equityUsd": 6026.38628554526
+        },
+        {
+          "date": "2026-06-10",
+          "equityUsd": 6026.984281890914
+        },
+        {
+          "date": "2026-06-15",
+          "equityUsd": 6026.122245570878
+        },
+        {
+          "date": "2026-06-19",
+          "equityUsd": 6025.691882042868
+        },
+        {
+          "date": "2026-06-25",
+          "equityUsd": 6026.115484469719
+        },
+        {
+          "date": "2026-06-30",
+          "equityUsd": 6029.090129099857
+        },
+        {
+          "date": "2026-07-03",
+          "equityUsd": 6034.008201022281
+        },
+        {
+          "date": "2026-07-10",
+          "equityUsd": 6039.791700765711
+        },
+        {
+          "date": "2026-07-15",
+          "equityUsd": 6041.158110270416
+        },
+        {
+          "date": "2026-07-17",
+          "equityUsd": 6040.248631959224
+        },
+        {
+          "date": "2026-07-24",
+          "equityUsd": 6041.798189103215
+        },
+        {
+          "date": "2026-07-31",
+          "equityUsd": 6041.722509133124
+        },
+        {
+          "date": "2026-08-05",
+          "equityUsd": 6041.251123000166
+        },
+        {
+          "date": "2026-08-10",
+          "equityUsd": 6037.137033005353
+        },
+        {
+          "date": "2026-08-14",
+          "equityUsd": 6035.256600267818
+        },
+        {
+          "date": "2026-08-20",
+          "equityUsd": 6034.464241300257
+        },
+        {
+          "date": "2026-08-25",
+          "equityUsd": 6034.465807560018
+        },
+        {
+          "date": "2026-08-31",
+          "equityUsd": 6035.216247431715
+        },
+        {
+          "date": "2026-09-04",
+          "equityUsd": 6030.969714925763
+        },
+        {
+          "date": "2026-09-10",
+          "equityUsd": 6031.685293642879
+        },
+        {
+          "date": "2026-09-15",
+          "equityUsd": 6031.055527388958
+        },
+        {
+          "date": "2026-09-18",
+          "equityUsd": 6029.987566708544
+        },
+        {
+          "date": "2026-09-25",
+          "equityUsd": 6030.179174707889
+        },
+        {
+          "date": "2026-09-30",
+          "equityUsd": 6037.4508281709
+        },
+        {
+          "date": "2026-10-05",
+          "equityUsd": 6042.142223411929
+        },
+        {
+          "date": "2026-10-09",
+          "equityUsd": 6045.471332285195
+        },
+        {
+          "date": "2026-10-15",
+          "equityUsd": 6049.623387079715
+        },
+        {
+          "date": "2026-10-20",
+          "equityUsd": 6049.304466439187
+        },
+        {
+          "date": "2026-10-23",
+          "equityUsd": 6050.0020938765
+        },
+        {
+          "date": "2026-10-30",
+          "equityUsd": 6053.497920374803
+        },
+        {
+          "date": "2026-11-05",
+          "equityUsd": 6057.509902746963
+        },
+        {
+          "date": "2026-11-10",
+          "equityUsd": 6058.918644543421
+        },
+        {
+          "date": "2026-11-13",
+          "equityUsd": 6057.005458939539
+        }
+      ]
+    },
+    "stress": {
+      "trades": 174,
+      "wins": 95,
+      "losses": 79,
+      "netUsd": 87.56224186142663,
+      "profitFactor": 1.6017921678865048,
+      "maxTickEquityDrawdownUsd": 26.522828329484582,
+      "worstTradeUsd": -5.112686557351177,
+      "bestTradeUsd": 10.67305040141257,
+      "commissionUsd": 52.199999999999996,
+      "meanPips": 4.082758620690398,
+      "winRate": 0.5459770114942529,
+      "staticFloorBreached": false,
+      "dailyLossBreached": false,
+      "phaseOneTargetReachedAtClose": false,
+      "profitableTradesClosedWithin30Seconds": 0,
+      "yearly": {
+        "2024": {
+          "trades": 43,
+          "pnlUsd": 38.64725608449713
+        },
+        "2025": {
+          "trades": 70,
+          "pnlUsd": 41.76208871335245
+        },
+        "2026": {
+          "trades": 61,
+          "pnlUsd": 7.15289706357518
+        }
+      },
+      "statusCounts": {
+        "missing_entry_fill": 4,
+        "spread_skip": 23,
+        "trade": 174,
+        "missing_exit_fill": 3,
+        "missing_ticks": 2
+      },
+      "equity": [
+        {
+          "date": "2024-03-19",
+          "equityUsd": 5942.8568239078
+        },
+        {
+          "date": "2024-04-25",
+          "equityUsd": 5941.147711648524
+        },
+        {
+          "date": "2024-05-02",
+          "equityUsd": 5936.580614427904
+        },
+        {
+          "date": "2024-05-10",
+          "equityUsd": 5934.893669687379
+        },
+        {
+          "date": "2024-05-20",
+          "equityUsd": 5933.727529975836
+        },
+        {
+          "date": "2024-05-24",
+          "equityUsd": 5933.48481723324
+        },
+        {
+          "date": "2024-06-14",
+          "equityUsd": 5933.356558755889
+        },
+        {
+          "date": "2024-06-28",
+          "equityUsd": 5934.789811742489
+        },
+        {
+          "date": "2024-07-05",
+          "equityUsd": 5933.669885038968
+        },
+        {
+          "date": "2024-07-10",
+          "equityUsd": 5932.775549796745
+        },
+        {
+          "date": "2024-07-12",
+          "equityUsd": 5931.27044315736
+        },
+        {
+          "date": "2024-07-19",
+          "equityUsd": 5929.941558163839
+        },
+        {
+          "date": "2024-07-25",
+          "equityUsd": 5932.97993178676
+        },
+        {
+          "date": "2024-07-31",
+          "equityUsd": 5932.995012329224
+        },
+        {
+          "date": "2024-08-05",
+          "equityUsd": 5930.532189536505
+        },
+        {
+          "date": "2024-08-09",
+          "equityUsd": 5933.591424038219
+        },
+        {
+          "date": "2024-08-15",
+          "equityUsd": 5930.848510184862
+        },
+        {
+          "date": "2024-08-20",
+          "equityUsd": 5934.201315799512
+        },
+        {
+          "date": "2024-08-23",
+          "equityUsd": 5938.85628927704
+        },
+        {
+          "date": "2024-08-30",
+          "equityUsd": 5936.73294634353
+        },
+        {
+          "date": "2024-09-05",
+          "equityUsd": 5940.40462894338
+        },
+        {
+          "date": "2024-09-10",
+          "equityUsd": 5940.878584974311
+        },
+        {
+          "date": "2024-09-13",
+          "equityUsd": 5944.147282399751
+        },
+        {
+          "date": "2024-09-20",
+          "equityUsd": 5948.989284549277
+        },
+        {
+          "date": "2024-09-25",
+          "equityUsd": 5951.518959101769
+        },
+        {
+          "date": "2024-09-30",
+          "equityUsd": 5947.669036121793
+        },
+        {
+          "date": "2024-10-04",
+          "equityUsd": 5948.637924480084
+        },
+        {
+          "date": "2024-10-10",
+          "equityUsd": 5951.597394380287
+        },
+        {
+          "date": "2024-10-15",
+          "equityUsd": 5953.264160054206
+        },
+        {
+          "date": "2024-10-18",
+          "equityUsd": 5955.4859252898705
+        },
+        {
+          "date": "2024-10-25",
+          "equityUsd": 5957.239191760425
+        },
+        {
+          "date": "2024-10-31",
+          "equityUsd": 5957.48651930338
+        },
+        {
+          "date": "2024-11-05",
+          "equityUsd": 5956.654967434418
+        },
+        {
+          "date": "2024-11-08",
+          "equityUsd": 5952.478796099815
+        },
+        {
+          "date": "2024-11-15",
+          "equityUsd": 5956.626250954314
+        },
+        {
+          "date": "2024-11-20",
+          "equityUsd": 5954.332097888546
+        },
+        {
+          "date": "2024-11-25",
+          "equityUsd": 5957.772746267598
+        },
+        {
+          "date": "2024-11-29",
+          "equityUsd": 5968.445796669011
+        },
+        {
+          "date": "2024-12-05",
+          "equityUsd": 5969.523408807971
+        },
+        {
+          "date": "2024-12-10",
+          "equityUsd": 5969.104565549024
+        },
+        {
+          "date": "2024-12-13",
+          "equityUsd": 5970.335728644069
+        },
+        {
+          "date": "2024-12-20",
+          "equityUsd": 5977.867979987557
+        },
+        {
+          "date": "2024-12-30",
+          "equityUsd": 5980.4572560845
+        },
+        {
+          "date": "2025-01-10",
+          "equityUsd": 5982.113076073107
+        },
+        {
+          "date": "2025-01-15",
+          "equityUsd": 5982.6486936388
+        },
+        {
+          "date": "2025-01-20",
+          "equityUsd": 5983.656671018485
+        },
+        {
+          "date": "2025-01-24",
+          "equityUsd": 5984.067362117559
+        },
+        {
+          "date": "2025-01-31",
+          "equityUsd": 5987.193041738658
+        },
+        {
+          "date": "2025-02-05",
+          "equityUsd": 5993.570034098513
+        },
+        {
+          "date": "2025-02-10",
+          "equityUsd": 5988.457347541162
+        },
+        {
+          "date": "2025-02-14",
+          "equityUsd": 5992.838670113136
+        },
+        {
+          "date": "2025-02-20",
+          "equityUsd": 5998.251098127254
+        },
+        {
+          "date": "2025-02-25",
+          "equityUsd": 5995.3954257325095
+        },
+        {
+          "date": "2025-02-28",
+          "equityUsd": 5997.645046300788
+        },
+        {
+          "date": "2025-03-05",
+          "equityUsd": 5995.7036346868
+        },
+        {
+          "date": "2025-03-10",
+          "equityUsd": 5996.381483690616
+        },
+        {
+          "date": "2025-03-14",
+          "equityUsd": 5995.454291891318
+        },
+        {
+          "date": "2025-03-19",
+          "equityUsd": 5994.753190198669
+        },
+        {
+          "date": "2025-03-25",
+          "equityUsd": 5996.482798603635
+        },
+        {
+          "date": "2025-03-31",
+          "equityUsd": 5999.720510749111
+        },
+        {
+          "date": "2025-04-04",
+          "equityUsd": 5994.986436806822
+        },
+        {
+          "date": "2025-04-10",
+          "equityUsd": 5994.952026586383
+        },
+        {
+          "date": "2025-04-15",
+          "equityUsd": 5999.151817293792
+        },
+        {
+          "date": "2025-04-18",
+          "equityUsd": 5998.009120664579
+        },
+        {
+          "date": "2025-04-25",
+          "equityUsd": 5998.170762430569
+        },
+        {
+          "date": "2025-04-30",
+          "equityUsd": 6000.273207023313
+        },
+        {
+          "date": "2025-05-02",
+          "equityUsd": 6004.587260661687
+        },
+        {
+          "date": "2025-05-09",
+          "equityUsd": 6004.966608487774
+        },
+        {
+          "date": "2025-05-15",
+          "equityUsd": 6005.466958726511
+        },
+        {
+          "date": "2025-05-20",
+          "equityUsd": 6014.696950577677
+        },
+        {
+          "date": "2025-05-23",
+          "equityUsd": 6013.187323615509
+        },
+        {
+          "date": "2025-05-30",
+          "equityUsd": 6018.491634194691
+        },
+        {
+          "date": "2025-06-05",
+          "equityUsd": 6015.208211101875
+        },
+        {
+          "date": "2025-06-10",
+          "equityUsd": 6015.821238340521
+        },
+        {
+          "date": "2025-06-13",
+          "equityUsd": 6013.445258890621
+        },
+        {
+          "date": "2025-06-20",
+          "equityUsd": 6012.401764466828
+        },
+        {
+          "date": "2025-06-25",
+          "equityUsd": 6018.031027938972
+        },
+        {
+          "date": "2025-06-30",
+          "equityUsd": 6021.613085360207
+        },
+        {
+          "date": "2025-07-04",
+          "equityUsd": 6020.483250013371
+        },
+        {
+          "date": "2025-07-10",
+          "equityUsd": 6018.270850260132
+        },
+        {
+          "date": "2025-07-15",
+          "equityUsd": 6017.097121061999
+        },
+        {
+          "date": "2025-07-18",
+          "equityUsd": 6016.413466109148
+        },
+        {
+          "date": "2025-07-25",
+          "equityUsd": 6013.284928402095
+        },
+        {
+          "date": "2025-07-31",
+          "equityUsd": 6014.452471573999
+        },
+        {
+          "date": "2025-08-05",
+          "equityUsd": 6012.784957184482
+        },
+        {
+          "date": "2025-08-08",
+          "equityUsd": 6009.3481389501985
+        },
+        {
+          "date": "2025-08-15",
+          "equityUsd": 6012.03977458119
+        },
+        {
+          "date": "2025-08-20",
+          "equityUsd": 6012.044578287603
+        },
+        {
+          "date": "2025-08-25",
+          "equityUsd": 6013.822253464138
+        },
+        {
+          "date": "2025-08-29",
+          "equityUsd": 6011.60268475447
+        },
+        {
+          "date": "2025-09-05",
+          "equityUsd": 6009.805315268432
+        },
+        {
+          "date": "2025-09-10",
+          "equityUsd": 6008.894967845116
+        },
+        {
+          "date": "2025-09-12",
+          "equityUsd": 6006.456663690018
+        },
+        {
+          "date": "2025-09-19",
+          "equityUsd": 6003.280015188104
+        },
+        {
+          "date": "2025-09-25",
+          "equityUsd": 6001.991381117218
+        },
+        {
+          "date": "2025-09-30",
+          "equityUsd": 6004.092559510649
+        },
+        {
+          "date": "2025-10-03",
+          "equityUsd": 5999.094668477316
+        },
+        {
+          "date": "2025-10-10",
+          "equityUsd": 6000.697848291838
+        },
+        {
+          "date": "2025-10-15",
+          "equityUsd": 6004.81792030796
+        },
+        {
+          "date": "2025-10-20",
+          "equityUsd": 6001.638936886934
+        },
+        {
+          "date": "2025-10-24",
+          "equityUsd": 5998.196670789367
+        },
+        {
+          "date": "2025-10-31",
+          "equityUsd": 6003.7725549374945
+        },
+        {
+          "date": "2025-11-05",
+          "equityUsd": 6010.214304133972
+        },
+        {
+          "date": "2025-11-10",
+          "equityUsd": 6010.031304250972
+        },
+        {
+          "date": "2025-11-14",
+          "equityUsd": 6011.128828820878
+        },
+        {
+          "date": "2025-11-20",
+          "equityUsd": 6012.012720259307
+        },
+        {
+          "date": "2025-11-25",
+          "equityUsd": 6015.505799486132
+        },
+        {
+          "date": "2025-11-28",
+          "equityUsd": 6018.198720077809
+        },
+        {
+          "date": "2025-12-05",
+          "equityUsd": 6019.137637573648
+        },
+        {
+          "date": "2025-12-10",
+          "equityUsd": 6020.579708915618
+        },
+        {
+          "date": "2025-12-15",
+          "equityUsd": 6022.339275957412
+        },
+        {
+          "date": "2025-12-19",
+          "equityUsd": 6022.077798489883
+        },
+        {
+          "date": "2025-12-30",
+          "equityUsd": 6022.2193447978525
+        },
+        {
+          "date": "2026-01-05",
+          "equityUsd": 6024.7081412220805
+        },
+        {
+          "date": "2026-01-09",
+          "equityUsd": 6023.281377072278
+        },
+        {
+          "date": "2026-01-15",
+          "equityUsd": 6024.723988337376
+        },
+        {
+          "date": "2026-01-20",
+          "equityUsd": 6026.056589742173
+        },
+        {
+          "date": "2026-01-23",
+          "equityUsd": 6025.340277886747
+        },
+        {
+          "date": "2026-01-30",
+          "equityUsd": 6021.332623205995
+        },
+        {
+          "date": "2026-02-05",
+          "equityUsd": 6019.024450260866
+        },
+        {
+          "date": "2026-02-10",
+          "equityUsd": 6022.342200328218
+        },
+        {
+          "date": "2026-02-13",
+          "equityUsd": 6017.573714909591
+        },
+        {
+          "date": "2026-02-20",
+          "equityUsd": 6017.099592133687
+        },
+        {
+          "date": "2026-02-25",
+          "equityUsd": 6017.377459801991
+        },
+        {
+          "date": "2026-02-27",
+          "equityUsd": 6014.979248094354
+        },
+        {
+          "date": "2026-03-05",
+          "equityUsd": 6014.047031889185
+        },
+        {
+          "date": "2026-03-10",
+          "equityUsd": 6013.88022568616
+        },
+        {
+          "date": "2026-03-13",
+          "equityUsd": 6013.900716351084
+        },
+        {
+          "date": "2026-03-19",
+          "equityUsd": 6015.084767497623
+        },
+        {
+          "date": "2026-03-25",
+          "equityUsd": 6012.93226220475
+        },
+        {
+          "date": "2026-03-31",
+          "equityUsd": 6013.514686932669
+        },
+        {
+          "date": "2026-04-03",
+          "equityUsd": 6013.553062479396
+        },
+        {
+          "date": "2026-04-10",
+          "equityUsd": 6012.83846878122
+        },
+        {
+          "date": "2026-04-15",
+          "equityUsd": 6010.914887841306
+        },
+        {
+          "date": "2026-04-20",
+          "equityUsd": 6009.992136664998
+        },
+        {
+          "date": "2026-04-30",
+          "equityUsd": 6009.9916686462775
+        },
+        {
+          "date": "2026-05-01",
+          "equityUsd": 6005.666077844721
+        },
+        {
+          "date": "2026-05-15",
+          "equityUsd": 6005.498589187061
+        },
+        {
+          "date": "2026-05-20",
+          "equityUsd": 6003.670719716157
+        },
+        {
+          "date": "2026-05-25",
+          "equityUsd": 6004.863181837846
+        },
+        {
+          "date": "2026-05-29",
+          "equityUsd": 6005.034083268759
+        },
+        {
+          "date": "2026-06-05",
+          "equityUsd": 6005.071718322781
+        },
+        {
+          "date": "2026-06-10",
+          "equityUsd": 6005.520043944202
+        },
+        {
+          "date": "2026-06-15",
+          "equityUsd": 6004.583069448162
+        },
+        {
+          "date": "2026-06-19",
+          "equityUsd": 6004.059587727104
+        },
+        {
+          "date": "2026-06-25",
+          "equityUsd": 6004.2048842822405
+        },
+        {
+          "date": "2026-06-30",
+          "equityUsd": 6007.975064048514
+        },
+        {
+          "date": "2026-07-03",
+          "equityUsd": 6012.6880468664685
+        },
+        {
+          "date": "2026-07-10",
+          "equityUsd": 6018.397431893703
+        },
+        {
+          "date": "2026-07-15",
+          "equityUsd": 6019.726810076082
+        },
+        {
+          "date": "2026-07-17",
+          "equityUsd": 6018.669584108772
+        },
+        {
+          "date": "2026-07-24",
+          "equityUsd": 6019.962728096028
+        },
+        {
+          "date": "2026-07-31",
+          "equityUsd": 6019.7561947751565
+        },
+        {
+          "date": "2026-08-05",
+          "equityUsd": 6019.07533911945
+        },
+        {
+          "date": "2026-08-10",
+          "equityUsd": 6014.6958749523255
+        },
+        {
+          "date": "2026-08-14",
+          "equityUsd": 6012.702543542282
+        },
+        {
+          "date": "2026-08-20",
+          "equityUsd": 6011.645053863079
+        },
+        {
+          "date": "2026-08-25",
+          "equityUsd": 6011.307356185884
+        },
+        {
+          "date": "2026-08-31",
+          "equityUsd": 6011.888975363915
+        },
+        {
+          "date": "2026-09-04",
+          "equityUsd": 6007.892734492219
+        },
+        {
+          "date": "2026-09-10",
+          "equityUsd": 6008.510649458139
+        },
+        {
+          "date": "2026-09-15",
+          "equityUsd": 6007.570519104321
+        },
+        {
+          "date": "2026-09-18",
+          "equityUsd": 6006.425756949665
+        },
+        {
+          "date": "2026-09-25",
+          "equityUsd": 6006.485008949186
+        },
+        {
+          "date": "2026-09-30",
+          "equityUsd": 6012.781525223779
+        },
+        {
+          "date": "2026-10-05",
+          "equityUsd": 6017.244337187963
+        },
+        {
+          "date": "2026-10-09",
+          "equityUsd": 6019.984178102955
+        },
+        {
+          "date": "2026-10-15",
+          "equityUsd": 6023.92681373729
+        },
+        {
+          "date": "2026-10-20",
+          "equityUsd": 6023.418685378855
+        },
+        {
+          "date": "2026-10-23",
+          "equityUsd": 6023.828531131292
+        },
+        {
+          "date": "2026-10-30",
+          "equityUsd": 6026.961636438618
+        },
+        {
+          "date": "2026-11-05",
+          "equityUsd": 6030.878667927053
+        },
+        {
+          "date": "2026-11-10",
+          "equityUsd": 6031.641804305935
+        },
+        {
+          "date": "2026-11-13",
+          "equityUsd": 6029.372241861427
+        }
+      ]
+    }
+  },
+  "commonDateResults": {
+    "lower_fee": {
+      "trades": 174,
+      "wins": 105,
+      "losses": 69,
+      "netUsd": 142.17746919042384,
+      "profitFactor": 2.1225650846535715,
+      "maxTickEquityDrawdownUsd": 18.963705842937088,
+      "worstTradeUsd": -8.65932316884745,
+      "bestTradeUsd": 11.363398984581472,
+      "commissionUsd": 26.099999999999998,
+      "meanPips": 4.924137931033362,
+      "winRate": 0.603448275862069,
+      "staticFloorBreached": false,
+      "dailyLossBreached": false,
+      "phaseOneTargetReachedAtClose": false,
+      "profitableTradesClosedWithin30Seconds": 0,
+      "yearly": {
+        "2024": {
+          "trades": 43,
+          "pnlUsd": 44.73849750375773
+        },
+        "2025": {
+          "trades": 70,
+          "pnlUsd": 69.18950508375482
+        },
+        "2026": {
+          "trades": 61,
+          "pnlUsd": 28.249466602913273
+        }
+      },
+      "statusCounts": {
+        "trade": 174
+      },
+      "equity": [
+        {
+          "date": "2024-03-19",
+          "equityUsd": 5943.167638702761
+        },
+        {
+          "date": "2024-04-25",
+          "equityUsd": 5941.762949704775
+        },
+        {
+          "date": "2024-05-02",
+          "equityUsd": 5937.480400594714
+        },
+        {
+          "date": "2024-05-10",
+          "equityUsd": 5936.116823946754
+        },
+        {
+          "date": "2024-05-20",
+          "equityUsd": 5935.177674431792
+        },
+        {
+          "date": "2024-05-24",
+          "equityUsd": 5935.237727708942
+        },
+        {
+          "date": "2024-06-14",
+          "equityUsd": 5935.412128362832
+        },
+        {
+          "date": "2024-06-28",
+          "equityUsd": 5937.181740712959
+        },
+        {
+          "date": "2024-07-05",
+          "equityUsd": 5936.286357430664
+        },
+        {
+          "date": "2024-07-10",
+          "equityUsd": 5935.709176330641
+        },
+        {
+          "date": "2024-07-12",
+          "equityUsd": 5934.50471463961
+        },
+        {
+          "date": "2024-07-19",
+          "equityUsd": 5933.4592036267295
+        },
+        {
+          "date": "2024-07-25",
+          "equityUsd": 5936.7457872044415
+        },
+        {
+          "date": "2024-07-31",
+          "equityUsd": 5936.969957629223
+        },
+        {
+          "date": "2024-08-05",
+          "equityUsd": 5928.310634460376
+        },
+        {
+          "date": "2024-08-09",
+          "equityUsd": 5931.438343999664
+        },
+        {
+          "date": "2024-08-15",
+          "equityUsd": 5929.680081466073
+        },
+        {
+          "date": "2024-08-20",
+          "equityUsd": 5933.429143639013
+        },
+        {
+          "date": "2024-08-23",
+          "equityUsd": 5938.193535885651
+        },
+        {
+          "date": "2024-08-30",
+          "equityUsd": 5936.448099799787
+        },
+        {
+          "date": "2024-09-05",
+          "equityUsd": 5940.060195984046
+        },
+        {
+          "date": "2024-09-10",
+          "equityUsd": 5940.956111683241
+        },
+        {
+          "date": "2024-09-13",
+          "equityUsd": 5945.288225711621
+        },
+        {
+          "date": "2024-09-20",
+          "equityUsd": 5950.5541869920635
+        },
+        {
+          "date": "2024-09-25",
+          "equityUsd": 5953.401608790097
+        },
+        {
+          "date": "2024-09-30",
+          "equityUsd": 5948.9875001218425
+        },
+        {
+          "date": "2024-10-04",
+          "equityUsd": 5950.556697829578
+        },
+        {
+          "date": "2024-10-10",
+          "equityUsd": 5953.827175086758
+        },
+        {
+          "date": "2024-10-15",
+          "equityUsd": 5955.944961152249
+        },
+        {
+          "date": "2024-10-18",
+          "equityUsd": 5958.676997791474
+        },
+        {
+          "date": "2024-10-25",
+          "equityUsd": 5960.659236049356
+        },
+        {
+          "date": "2024-10-31",
+          "equityUsd": 5961.11521372592
+        },
+        {
+          "date": "2024-11-05",
+          "equityUsd": 5960.453342245036
+        },
+        {
+          "date": "2024-11-08",
+          "equityUsd": 5956.407619709227
+        },
+        {
+          "date": "2024-11-15",
+          "equityUsd": 5960.74330003741
+        },
+        {
+          "date": "2024-11-20",
+          "equityUsd": 5958.541091331656
+        },
+        {
+          "date": "2024-11-25",
+          "equityUsd": 5962.073029056907
+        },
+        {
+          "date": "2024-11-29",
+          "equityUsd": 5973.436428041488
+        },
+        {
+          "date": "2024-12-05",
+          "equityUsd": 5974.204891146559
+        },
+        {
+          "date": "2024-12-10",
+          "equityUsd": 5974.371793949828
+        },
+        {
+          "date": "2024-12-13",
+          "equityUsd": 5976.165205979352
+        },
+        {
+          "date": "2024-12-20",
+          "equityUsd": 5983.866264538339
+        },
+        {
+          "date": "2024-12-30",
+          "equityUsd": 5986.548497503757
+        },
+        {
+          "date": "2025-01-10",
+          "equityUsd": 5988.677122733202
+        },
+        {
+          "date": "2025-01-15",
+          "equityUsd": 5989.419714223829
+        },
+        {
+          "date": "2025-01-20",
+          "equityUsd": 5990.923920909901
+        },
+        {
+          "date": "2025-01-24",
+          "equityUsd": 5991.407780538805
+        },
+        {
+          "date": "2025-01-31",
+          "equityUsd": 5994.878054070583
+        },
+        {
+          "date": "2025-02-05",
+          "equityUsd": 6001.248817038896
+        },
+        {
+          "date": "2025-02-10",
+          "equityUsd": 5997.172838503542
+        },
+        {
+          "date": "2025-02-14",
+          "equityUsd": 6001.664730927029
+        },
+        {
+          "date": "2025-02-20",
+          "equityUsd": 6007.545581814407
+        },
+        {
+          "date": "2025-02-25",
+          "equityUsd": 6005.239247582601
+        },
+        {
+          "date": "2025-02-28",
+          "equityUsd": 6007.518381124719
+        },
+        {
+          "date": "2025-03-05",
+          "equityUsd": 6006.067236117112
+        },
+        {
+          "date": "2025-03-10",
+          "equityUsd": 6006.935745833694
+        },
+        {
+          "date": "2025-03-14",
+          "equityUsd": 6006.340638974329
+        },
+        {
+          "date": "2025-03-19",
+          "equityUsd": 6005.7293689441785
+        },
+        {
+          "date": "2025-03-25",
+          "equityUsd": 6007.967096026973
+        },
+        {
+          "date": "2025-03-31",
+          "equityUsd": 6011.656292006873
+        },
+        {
+          "date": "2025-04-04",
+          "equityUsd": 6007.297998589602
+        },
+        {
+          "date": "2025-04-10",
+          "equityUsd": 6007.597455155754
+        },
+        {
+          "date": "2025-04-15",
+          "equityUsd": 6012.470512383724
+        },
+        {
+          "date": "2025-04-18",
+          "equityUsd": 6011.730628885714
+        },
+        {
+          "date": "2025-04-25",
+          "equityUsd": 6012.084223995245
+        },
+        {
+          "date": "2025-04-30",
+          "equityUsd": 6014.968869531787
+        },
+        {
+          "date": "2025-05-02",
+          "equityUsd": 6019.638874612704
+        },
+        {
+          "date": "2025-05-09",
+          "equityUsd": 6020.024114681599
+        },
+        {
+          "date": "2025-05-15",
+          "equityUsd": 6020.736030323315
+        },
+        {
+          "date": "2025-05-20",
+          "equityUsd": 6030.302344339116
+        },
+        {
+          "date": "2025-05-23",
+          "equityUsd": 6029.547530858032
+        },
+        {
+          "date": "2025-05-30",
+          "equityUsd": 6035.37825035671
+        },
+        {
+          "date": "2025-06-05",
+          "equityUsd": 6032.3079186854675
+        },
+        {
+          "date": "2025-06-10",
+          "equityUsd": 6033.423680182801
+        },
+        {
+          "date": "2025-06-13",
+          "equityUsd": 6031.365456648044
+        },
+        {
+          "date": "2025-06-20",
+          "equityUsd": 6031.070882316183
+        },
+        {
+          "date": "2025-06-25",
+          "equityUsd": 6036.372751775349
+        },
+        {
+          "date": "2025-06-30",
+          "equityUsd": 6040.395213527782
+        },
+        {
+          "date": "2025-07-04",
+          "equityUsd": 6039.477621140086
+        },
+        {
+          "date": "2025-07-10",
+          "equityUsd": 6037.66198264533
+        },
+        {
+          "date": "2025-07-15",
+          "equityUsd": 6036.9633545542165
+        },
+        {
+          "date": "2025-07-18",
+          "equityUsd": 6036.833545832929
+        },
+        {
+          "date": "2025-07-25",
+          "equityUsd": 6034.546851671869
+        },
+        {
+          "date": "2025-07-31",
+          "equityUsd": 6035.92471507552
+        },
+        {
+          "date": "2025-08-05",
+          "equityUsd": 6034.550075323714
+        },
+        {
+          "date": "2025-08-08",
+          "equityUsd": 6031.629898181748
+        },
+        {
+          "date": "2025-08-15",
+          "equityUsd": 6034.736100229085
+        },
+        {
+          "date": "2025-08-20",
+          "equityUsd": 6035.317629124477
+        },
+        {
+          "date": "2025-08-25",
+          "equityUsd": 6037.754608673079
+        },
+        {
+          "date": "2025-08-29",
+          "equityUsd": 6035.970944295811
+        },
+        {
+          "date": "2025-09-05",
+          "equityUsd": 6034.303340086988
+        },
+        {
+          "date": "2025-09-10",
+          "equityUsd": 6033.970237101731
+        },
+        {
+          "date": "2025-09-12",
+          "equityUsd": 6031.8041217554955
+        },
+        {
+          "date": "2025-09-19",
+          "equityUsd": 6029.020499173869
+        },
+        {
+          "date": "2025-09-25",
+          "equityUsd": 6028.34591430209
+        },
+        {
+          "date": "2025-09-30",
+          "equityUsd": 6031.000746415736
+        },
+        {
+          "date": "2025-10-03",
+          "equityUsd": 6026.132838021791
+        },
+        {
+          "date": "2025-10-10",
+          "equityUsd": 6027.886117417974
+        },
+        {
+          "date": "2025-10-15",
+          "equityUsd": 6032.770638907187
+        },
+        {
+          "date": "2025-10-20",
+          "equityUsd": 6029.443913713771
+        },
+        {
+          "date": "2025-10-24",
+          "equityUsd": 6026.210565105533
+        },
+        {
+          "date": "2025-10-31",
+          "equityUsd": 6032.131661351604
+        },
+        {
+          "date": "2025-11-05",
+          "equityUsd": 6038.997692394601
+        },
+        {
+          "date": "2025-11-10",
+          "equityUsd": 6039.413192960101
+        },
+        {
+          "date": "2025-11-14",
+          "equityUsd": 6040.85482846263
+        },
+        {
+          "date": "2025-11-20",
+          "equityUsd": 6042.2324692124475
+        },
+        {
+          "date": "2025-11-25",
+          "equityUsd": 6046.3353427756665
+        },
+        {
+          "date": "2025-11-28",
+          "equityUsd": 6049.370117251426
+        },
+        {
+          "date": "2025-12-05",
+          "equityUsd": 6050.8655757858705
+        },
+        {
+          "date": "2025-12-10",
+          "equityUsd": 6052.859663591371
+        },
+        {
+          "date": "2025-12-15",
+          "equityUsd": 6055.000166026232
+        },
+        {
+          "date": "2025-12-19",
+          "equityUsd": 6055.196886627215
+        },
+        {
+          "date": "2025-12-30",
+          "equityUsd": 6055.738002587514
+        },
+        {
+          "date": "2026-01-05",
+          "equityUsd": 6058.796987745957
+        },
+        {
+          "date": "2026-01-09",
+          "equityUsd": 6057.711182698976
+        },
+        {
+          "date": "2026-01-15",
+          "equityUsd": 6059.360606883237
+        },
+        {
+          "date": "2026-01-20",
+          "equityUsd": 6061.16593182154
+        },
+        {
+          "date": "2026-01-23",
+          "equityUsd": 6061.034854729612
+        },
+        {
+          "date": "2026-01-30",
+          "equityUsd": 6057.352848771384
+        },
+        {
+          "date": "2026-02-05",
+          "equityUsd": 6055.366804935837
+        },
+        {
+          "date": "2026-02-10",
+          "equityUsd": 6059.103961923098
+        },
+        {
+          "date": "2026-02-13",
+          "equityUsd": 6054.60303980199
+        },
+        {
+          "date": "2026-02-20",
+          "equityUsd": 6054.356304302642
+        },
+        {
+          "date": "2026-02-25",
+          "equityUsd": 6055.227236625744
+        },
+        {
+          "date": "2026-02-27",
+          "equityUsd": 6053.267711593981
+        },
+        {
+          "date": "2026-03-05",
+          "equityUsd": 6052.332240886291
+        },
+        {
+          "date": "2026-03-10",
+          "equityUsd": 6052.543769199667
+        },
+        {
+          "date": "2026-03-13",
+          "equityUsd": 6053.336400649622
+        },
+        {
+          "date": "2026-03-19",
+          "equityUsd": 6054.839520914122
+        },
+        {
+          "date": "2026-03-25",
+          "equityUsd": 6052.723609317134
+        },
+        {
+          "date": "2026-03-31",
+          "equityUsd": 6053.531134021897
+        },
+        {
+          "date": "2026-04-03",
+          "equityUsd": 6053.813489229898
+        },
+        {
+          "date": "2026-04-10",
+          "equityUsd": 6053.531573053205
+        },
+        {
+          "date": "2026-04-15",
+          "equityUsd": 6052.305485481072
+        },
+        {
+          "date": "2026-04-20",
+          "equityUsd": 6051.778062899878
+        },
+        {
+          "date": "2026-04-30",
+          "equityUsd": 6051.908884646714
+        },
+        {
+          "date": "2026-05-01",
+          "equityUsd": 6047.885898249863
+        },
+        {
+          "date": "2026-05-15",
+          "equityUsd": 6047.716967221908
+        },
+        {
+          "date": "2026-05-20",
+          "equityUsd": 6046.2654651501925
+        },
+        {
+          "date": "2026-05-25",
+          "equityUsd": 6047.740170751018
+        },
+        {
+          "date": "2026-05-29",
+          "equityUsd": 6048.230600718118
+        },
+        {
+          "date": "2026-06-05",
+          "equityUsd": 6048.568295796149
+        },
+        {
+          "date": "2026-06-10",
+          "equityUsd": 6049.3162921418025
+        },
+        {
+          "date": "2026-06-15",
+          "equityUsd": 6048.604255821766
+        },
+        {
+          "date": "2026-06-19",
+          "equityUsd": 6048.323892293756
+        },
+        {
+          "date": "2026-06-25",
+          "equityUsd": 6048.897494720607
+        },
+        {
+          "date": "2026-06-30",
+          "equityUsd": 6052.0221393507445
+        },
+        {
+          "date": "2026-07-03",
+          "equityUsd": 6057.090211273168
+        },
+        {
+          "date": "2026-07-10",
+          "equityUsd": 6063.023711016598
+        },
+        {
+          "date": "2026-07-15",
+          "equityUsd": 6064.540120521304
+        },
+        {
+          "date": "2026-07-17",
+          "equityUsd": 6063.780642210112
+        },
+        {
+          "date": "2026-07-24",
+          "equityUsd": 6065.480199354102
+        },
+        {
+          "date": "2026-07-31",
+          "equityUsd": 6065.554519384011
+        },
+        {
+          "date": "2026-08-05",
+          "equityUsd": 6065.233133251053
+        },
+        {
+          "date": "2026-08-10",
+          "equityUsd": 6061.2690432562395
+        },
+        {
+          "date": "2026-08-14",
+          "equityUsd": 6059.538610518704
+        },
+        {
+          "date": "2026-08-20",
+          "equityUsd": 6058.896251551143
+        },
+        {
+          "date": "2026-08-25",
+          "equityUsd": 6059.047817810904
+        },
+        {
+          "date": "2026-08-31",
+          "equityUsd": 6059.9482576826
+        },
+        {
+          "date": "2026-09-04",
+          "equityUsd": 6055.851725176648
+        },
+        {
+          "date": "2026-09-10",
+          "equityUsd": 6056.7173038937635
+        },
+        {
+          "date": "2026-09-15",
+          "equityUsd": 6056.237537639843
+        },
+        {
+          "date": "2026-09-18",
+          "equityUsd": 6055.31957695943
+        },
+        {
+          "date": "2026-09-25",
+          "equityUsd": 6055.661184958774
+        },
+        {
+          "date": "2026-09-30",
+          "equityUsd": 6063.082838421786
+        },
+        {
+          "date": "2026-10-05",
+          "equityUsd": 6067.924233662814
+        },
+        {
+          "date": "2026-10-09",
+          "equityUsd": 6071.40334253608
+        },
+        {
+          "date": "2026-10-15",
+          "equityUsd": 6075.7053973306
+        },
+        {
+          "date": "2026-10-20",
+          "equityUsd": 6075.536476690073
+        },
+        {
+          "date": "2026-10-23",
+          "equityUsd": 6076.384104127385
+        },
+        {
+          "date": "2026-10-30",
+          "equityUsd": 6080.029930625688
+        },
+        {
+          "date": "2026-11-05",
+          "equityUsd": 6084.191912997849
+        },
+        {
+          "date": "2026-11-10",
+          "equityUsd": 6085.750654794306
+        },
+        {
+          "date": "2026-11-13",
+          "equityUsd": 6083.987469190424
+        }
+      ]
+    },
+    "higher_fee": {
+      "trades": 174,
+      "wins": 102,
+      "losses": 72,
+      "netUsd": 116.07746919042893,
+      "profitFactor": 1.846114124274246,
+      "maxTickEquityDrawdownUsd": 22.205612197601113,
+      "worstTradeUsd": -8.80932316884745,
+      "bestTradeUsd": 11.213398984581472,
+      "commissionUsd": 52.199999999999996,
+      "meanPips": 4.924137931033362,
+      "winRate": 0.5862068965517241,
+      "staticFloorBreached": false,
+      "dailyLossBreached": false,
+      "phaseOneTargetReachedAtClose": false,
+      "profitableTradesClosedWithin30Seconds": 0,
+      "yearly": {
+        "2024": {
+          "trades": 43,
+          "pnlUsd": 38.28849750375773
+        },
+        "2025": {
+          "trades": 70,
+          "pnlUsd": 58.6895050837548
+        },
+        "2026": {
+          "trades": 61,
+          "pnlUsd": 19.099466602913278
+        }
+      },
+      "statusCounts": {
+        "trade": 174
+      },
+      "equity": [
+        {
+          "date": "2024-03-19",
+          "equityUsd": 5943.01763870276
+        },
+        {
+          "date": "2024-04-25",
+          "equityUsd": 5941.4629497047745
+        },
+        {
+          "date": "2024-05-02",
+          "equityUsd": 5937.030400594714
+        },
+        {
+          "date": "2024-05-10",
+          "equityUsd": 5935.516823946754
+        },
+        {
+          "date": "2024-05-20",
+          "equityUsd": 5934.427674431791
+        },
+        {
+          "date": "2024-05-24",
+          "equityUsd": 5934.33772770894
+        },
+        {
+          "date": "2024-06-14",
+          "equityUsd": 5934.36212836283
+        },
+        {
+          "date": "2024-06-28",
+          "equityUsd": 5935.981740712957
+        },
+        {
+          "date": "2024-07-05",
+          "equityUsd": 5934.936357430661
+        },
+        {
+          "date": "2024-07-10",
+          "equityUsd": 5934.209176330638
+        },
+        {
+          "date": "2024-07-12",
+          "equityUsd": 5932.854714639608
+        },
+        {
+          "date": "2024-07-19",
+          "equityUsd": 5931.6592036267275
+        },
+        {
+          "date": "2024-07-25",
+          "equityUsd": 5934.79578720444
+        },
+        {
+          "date": "2024-07-31",
+          "equityUsd": 5934.869957629222
+        },
+        {
+          "date": "2024-08-05",
+          "equityUsd": 5926.060634460375
+        },
+        {
+          "date": "2024-08-09",
+          "equityUsd": 5929.038343999663
+        },
+        {
+          "date": "2024-08-15",
+          "equityUsd": 5927.130081466073
+        },
+        {
+          "date": "2024-08-20",
+          "equityUsd": 5930.729143639013
+        },
+        {
+          "date": "2024-08-23",
+          "equityUsd": 5935.343535885651
+        },
+        {
+          "date": "2024-08-30",
+          "equityUsd": 5933.448099799788
+        },
+        {
+          "date": "2024-09-05",
+          "equityUsd": 5936.910195984046
+        },
+        {
+          "date": "2024-09-10",
+          "equityUsd": 5937.656111683241
+        },
+        {
+          "date": "2024-09-13",
+          "equityUsd": 5941.83822571162
+        },
+        {
+          "date": "2024-09-20",
+          "equityUsd": 5946.954186992063
+        },
+        {
+          "date": "2024-09-25",
+          "equityUsd": 5949.651608790097
+        },
+        {
+          "date": "2024-09-30",
+          "equityUsd": 5945.087500121843
+        },
+        {
+          "date": "2024-10-04",
+          "equityUsd": 5946.506697829579
+        },
+        {
+          "date": "2024-10-10",
+          "equityUsd": 5949.627175086758
+        },
+        {
+          "date": "2024-10-15",
+          "equityUsd": 5951.594961152249
+        },
+        {
+          "date": "2024-10-18",
+          "equityUsd": 5954.176997791474
+        },
+        {
+          "date": "2024-10-25",
+          "equityUsd": 5956.009236049355
+        },
+        {
+          "date": "2024-10-31",
+          "equityUsd": 5956.315213725919
+        },
+        {
+          "date": "2024-11-05",
+          "equityUsd": 5955.503342245036
+        },
+        {
+          "date": "2024-11-08",
+          "equityUsd": 5951.307619709227
+        },
+        {
+          "date": "2024-11-15",
+          "equityUsd": 5955.49330003741
+        },
+        {
+          "date": "2024-11-20",
+          "equityUsd": 5953.141091331657
+        },
+        {
+          "date": "2024-11-25",
+          "equityUsd": 5956.523029056907
+        },
+        {
+          "date": "2024-11-29",
+          "equityUsd": 5967.736428041489
+        },
+        {
+          "date": "2024-12-05",
+          "equityUsd": 5968.35489114656
+        },
+        {
+          "date": "2024-12-10",
+          "equityUsd": 5968.371793949829
+        },
+        {
+          "date": "2024-12-13",
+          "equityUsd": 5970.015205979354
+        },
+        {
+          "date": "2024-12-20",
+          "equityUsd": 5977.566264538341
+        },
+        {
+          "date": "2024-12-30",
+          "equityUsd": 5980.098497503758
+        },
+        {
+          "date": "2025-01-10",
+          "equityUsd": 5982.0771227332025
+        },
+        {
+          "date": "2025-01-15",
+          "equityUsd": 5982.66971422383
+        },
+        {
+          "date": "2025-01-20",
+          "equityUsd": 5984.023920909903
+        },
+        {
+          "date": "2025-01-24",
+          "equityUsd": 5984.357780538807
+        },
+        {
+          "date": "2025-01-31",
+          "equityUsd": 5987.678054070584
+        },
+        {
+          "date": "2025-02-05",
+          "equityUsd": 5993.8988170388975
+        },
+        {
+          "date": "2025-02-10",
+          "equityUsd": 5989.672838503544
+        },
+        {
+          "date": "2025-02-14",
+          "equityUsd": 5994.014730927031
+        },
+        {
+          "date": "2025-02-20",
+          "equityUsd": 5999.745581814409
+        },
+        {
+          "date": "2025-02-25",
+          "equityUsd": 5997.289247582603
+        },
+        {
+          "date": "2025-02-28",
+          "equityUsd": 5999.418381124721
+        },
+        {
+          "date": "2025-03-05",
+          "equityUsd": 5997.817236117114
+        },
+        {
+          "date": "2025-03-10",
+          "equityUsd": 5998.535745833696
+        },
+        {
+          "date": "2025-03-14",
+          "equityUsd": 5997.790638974329
+        },
+        {
+          "date": "2025-03-19",
+          "equityUsd": 5997.02936894418
+        },
+        {
+          "date": "2025-03-25",
+          "equityUsd": 5999.117096026974
+        },
+        {
+          "date": "2025-03-31",
+          "equityUsd": 6002.656292006874
+        },
+        {
+          "date": "2025-04-04",
+          "equityUsd": 5998.147998589602
+        },
+        {
+          "date": "2025-04-10",
+          "equityUsd": 5998.297455155754
+        },
+        {
+          "date": "2025-04-15",
+          "equityUsd": 6003.020512383723
+        },
+        {
+          "date": "2025-04-18",
+          "equityUsd": 6002.130628885714
+        },
+        {
+          "date": "2025-04-25",
+          "equityUsd": 6002.334223995245
+        },
+        {
+          "date": "2025-04-30",
+          "equityUsd": 6005.068869531788
+        },
+        {
+          "date": "2025-05-02",
+          "equityUsd": 6009.588874612704
+        },
+        {
+          "date": "2025-05-09",
+          "equityUsd": 6009.824114681598
+        },
+        {
+          "date": "2025-05-15",
+          "equityUsd": 6010.386030323314
+        },
+        {
+          "date": "2025-05-20",
+          "equityUsd": 6019.802344339114
+        },
+        {
+          "date": "2025-05-23",
+          "equityUsd": 6018.897530858029
+        },
+        {
+          "date": "2025-05-30",
+          "equityUsd": 6024.578250356708
+        },
+        {
+          "date": "2025-06-05",
+          "equityUsd": 6021.357918685466
+        },
+        {
+          "date": "2025-06-10",
+          "equityUsd": 6022.323680182799
+        },
+        {
+          "date": "2025-06-13",
+          "equityUsd": 6020.115456648042
+        },
+        {
+          "date": "2025-06-20",
+          "equityUsd": 6019.670882316182
+        },
+        {
+          "date": "2025-06-25",
+          "equityUsd": 6024.822751775348
+        },
+        {
+          "date": "2025-06-30",
+          "equityUsd": 6028.695213527782
+        },
+        {
+          "date": "2025-07-04",
+          "equityUsd": 6027.6276211400855
+        },
+        {
+          "date": "2025-07-10",
+          "equityUsd": 6025.66198264533
+        },
+        {
+          "date": "2025-07-15",
+          "equityUsd": 6024.813354554217
+        },
+        {
+          "date": "2025-07-18",
+          "equityUsd": 6024.53354583293
+        },
+        {
+          "date": "2025-07-25",
+          "equityUsd": 6022.09685167187
+        },
+        {
+          "date": "2025-07-31",
+          "equityUsd": 6023.324715075521
+        },
+        {
+          "date": "2025-08-05",
+          "equityUsd": 6021.800075323715
+        },
+        {
+          "date": "2025-08-08",
+          "equityUsd": 6018.729898181749
+        },
+        {
+          "date": "2025-08-15",
+          "equityUsd": 6021.686100229086
+        },
+        {
+          "date": "2025-08-20",
+          "equityUsd": 6022.117629124477
+        },
+        {
+          "date": "2025-08-25",
+          "equityUsd": 6024.40460867308
+        },
+        {
+          "date": "2025-08-29",
+          "equityUsd": 6022.470944295812
+        },
+        {
+          "date": "2025-09-05",
+          "equityUsd": 6020.653340086989
+        },
+        {
+          "date": "2025-09-10",
+          "equityUsd": 6020.170237101733
+        },
+        {
+          "date": "2025-09-12",
+          "equityUsd": 6017.8541217554975
+        },
+        {
+          "date": "2025-09-19",
+          "equityUsd": 6014.920499173872
+        },
+        {
+          "date": "2025-09-25",
+          "equityUsd": 6014.095914302092
+        },
+        {
+          "date": "2025-09-30",
+          "equityUsd": 6016.600746415737
+        },
+        {
+          "date": "2025-10-03",
+          "equityUsd": 6011.582838021792
+        },
+        {
+          "date": "2025-10-10",
+          "equityUsd": 6013.186117417974
+        },
+        {
+          "date": "2025-10-15",
+          "equityUsd": 6017.920638907188
+        },
+        {
+          "date": "2025-10-20",
+          "equityUsd": 6014.4439137137715
+        },
+        {
+          "date": "2025-10-24",
+          "equityUsd": 6011.060565105533
+        },
+        {
+          "date": "2025-10-31",
+          "equityUsd": 6016.8316613516035
+        },
+        {
+          "date": "2025-11-05",
+          "equityUsd": 6023.547692394601
+        },
+        {
+          "date": "2025-11-10",
+          "equityUsd": 6023.813192960101
+        },
+        {
+          "date": "2025-11-14",
+          "equityUsd": 6025.104828462631
+        },
+        {
+          "date": "2025-11-20",
+          "equityUsd": 6026.332469212449
+        },
+        {
+          "date": "2025-11-25",
+          "equityUsd": 6030.285342775667
+        },
+        {
+          "date": "2025-11-28",
+          "equityUsd": 6033.170117251427
+        },
+        {
+          "date": "2025-12-05",
+          "equityUsd": 6034.515575785871
+        },
+        {
+          "date": "2025-12-10",
+          "equityUsd": 6036.359663591372
+        },
+        {
+          "date": "2025-12-15",
+          "equityUsd": 6038.350166026234
+        },
+        {
+          "date": "2025-12-19",
+          "equityUsd": 6038.396886627215
+        },
+        {
+          "date": "2025-12-30",
+          "equityUsd": 6038.788002587514
+        },
+        {
+          "date": "2026-01-05",
+          "equityUsd": 6041.696987745958
+        },
+        {
+          "date": "2026-01-09",
+          "equityUsd": 6040.461182698977
+        },
+        {
+          "date": "2026-01-15",
+          "equityUsd": 6041.960606883238
+        },
+        {
+          "date": "2026-01-20",
+          "equityUsd": 6043.6159318215405
+        },
+        {
+          "date": "2026-01-23",
+          "equityUsd": 6043.334854729613
+        },
+        {
+          "date": "2026-01-30",
+          "equityUsd": 6039.502848771385
+        },
+        {
+          "date": "2026-02-05",
+          "equityUsd": 6037.366804935838
+        },
+        {
+          "date": "2026-02-10",
+          "equityUsd": 6040.953961923099
+        },
+        {
+          "date": "2026-02-13",
+          "equityUsd": 6036.303039801992
+        },
+        {
+          "date": "2026-02-20",
+          "equityUsd": 6035.906304302644
+        },
+        {
+          "date": "2026-02-25",
+          "equityUsd": 6036.627236625745
+        },
+        {
+          "date": "2026-02-27",
+          "equityUsd": 6034.517711593982
+        },
+        {
+          "date": "2026-03-05",
+          "equityUsd": 6033.432240886293
+        },
+        {
+          "date": "2026-03-10",
+          "equityUsd": 6033.493769199668
+        },
+        {
+          "date": "2026-03-13",
+          "equityUsd": 6034.136400649624
+        },
+        {
+          "date": "2026-03-19",
+          "equityUsd": 6035.489520914123
+        },
+        {
+          "date": "2026-03-25",
+          "equityUsd": 6033.223609317135
+        },
+        {
+          "date": "2026-03-31",
+          "equityUsd": 6033.881134021898
+        },
+        {
+          "date": "2026-04-03",
+          "equityUsd": 6034.013489229898
+        },
+        {
+          "date": "2026-04-10",
+          "equityUsd": 6033.581573053206
+        },
+        {
+          "date": "2026-04-15",
+          "equityUsd": 6032.205485481073
+        },
+        {
+          "date": "2026-04-20",
+          "equityUsd": 6031.52806289988
+        },
+        {
+          "date": "2026-04-30",
+          "equityUsd": 6031.508884646716
+        },
+        {
+          "date": "2026-05-01",
+          "equityUsd": 6027.335898249865
+        },
+        {
+          "date": "2026-05-15",
+          "equityUsd": 6027.01696722191
+        },
+        {
+          "date": "2026-05-20",
+          "equityUsd": 6025.415465150195
+        },
+        {
+          "date": "2026-05-25",
+          "equityUsd": 6026.740170751021
+        },
+        {
+          "date": "2026-05-29",
+          "equityUsd": 6027.08060071812
+        },
+        {
+          "date": "2026-06-05",
+          "equityUsd": 6027.268295796151
+        },
+        {
+          "date": "2026-06-10",
+          "equityUsd": 6027.8662921418045
+        },
+        {
+          "date": "2026-06-15",
+          "equityUsd": 6027.004255821768
+        },
+        {
+          "date": "2026-06-19",
+          "equityUsd": 6026.573892293759
+        },
+        {
+          "date": "2026-06-25",
+          "equityUsd": 6026.99749472061
+        },
+        {
+          "date": "2026-06-30",
+          "equityUsd": 6029.972139350748
+        },
+        {
+          "date": "2026-07-03",
+          "equityUsd": 6034.890211273172
+        },
+        {
+          "date": "2026-07-10",
+          "equityUsd": 6040.673711016601
+        },
+        {
+          "date": "2026-07-15",
+          "equityUsd": 6042.040120521307
+        },
+        {
+          "date": "2026-07-17",
+          "equityUsd": 6041.130642210115
+        },
+        {
+          "date": "2026-07-24",
+          "equityUsd": 6042.680199354106
+        },
+        {
+          "date": "2026-07-31",
+          "equityUsd": 6042.604519384015
+        },
+        {
+          "date": "2026-08-05",
+          "equityUsd": 6042.133133251057
+        },
+        {
+          "date": "2026-08-10",
+          "equityUsd": 6038.019043256244
+        },
+        {
+          "date": "2026-08-14",
+          "equityUsd": 6036.138610518708
+        },
+        {
+          "date": "2026-08-20",
+          "equityUsd": 6035.346251551147
+        },
+        {
+          "date": "2026-08-25",
+          "equityUsd": 6035.347817810909
+        },
+        {
+          "date": "2026-08-31",
+          "equityUsd": 6036.098257682605
+        },
+        {
+          "date": "2026-09-04",
+          "equityUsd": 6031.851725176653
+        },
+        {
+          "date": "2026-09-10",
+          "equityUsd": 6032.567303893769
+        },
+        {
+          "date": "2026-09-15",
+          "equityUsd": 6031.937537639848
+        },
+        {
+          "date": "2026-09-18",
+          "equityUsd": 6030.869576959435
+        },
+        {
+          "date": "2026-09-25",
+          "equityUsd": 6031.061184958779
+        },
+        {
+          "date": "2026-09-30",
+          "equityUsd": 6038.332838421791
+        },
+        {
+          "date": "2026-10-05",
+          "equityUsd": 6043.02423366282
+        },
+        {
+          "date": "2026-10-09",
+          "equityUsd": 6046.353342536086
+        },
+        {
+          "date": "2026-10-15",
+          "equityUsd": 6050.505397330606
+        },
+        {
+          "date": "2026-10-20",
+          "equityUsd": 6050.186476690078
+        },
+        {
+          "date": "2026-10-23",
+          "equityUsd": 6050.884104127391
+        },
+        {
+          "date": "2026-10-30",
+          "equityUsd": 6054.379930625693
+        },
+        {
+          "date": "2026-11-05",
+          "equityUsd": 6058.391912997854
+        },
+        {
+          "date": "2026-11-10",
+          "equityUsd": 6059.800654794311
+        },
+        {
+          "date": "2026-11-13",
+          "equityUsd": 6057.887469190429
+        }
+      ]
+    },
+    "stress": {
+      "trades": 174,
+      "wins": 95,
+      "losses": 79,
+      "netUsd": 87.56224186142663,
+      "profitFactor": 1.6017921678865048,
+      "maxTickEquityDrawdownUsd": 26.522828329484582,
+      "worstTradeUsd": -5.112686557351177,
+      "bestTradeUsd": 10.67305040141257,
+      "commissionUsd": 52.199999999999996,
+      "meanPips": 4.082758620690398,
+      "winRate": 0.5459770114942529,
+      "staticFloorBreached": false,
+      "dailyLossBreached": false,
+      "phaseOneTargetReachedAtClose": false,
+      "profitableTradesClosedWithin30Seconds": 0,
+      "yearly": {
+        "2024": {
+          "trades": 43,
+          "pnlUsd": 38.64725608449713
+        },
+        "2025": {
+          "trades": 70,
+          "pnlUsd": 41.76208871335245
+        },
+        "2026": {
+          "trades": 61,
+          "pnlUsd": 7.15289706357518
+        }
+      },
+      "statusCounts": {
+        "trade": 174
+      },
+      "equity": [
+        {
+          "date": "2024-03-19",
+          "equityUsd": 5942.8568239078
+        },
+        {
+          "date": "2024-04-25",
+          "equityUsd": 5941.147711648524
+        },
+        {
+          "date": "2024-05-02",
+          "equityUsd": 5936.580614427904
+        },
+        {
+          "date": "2024-05-10",
+          "equityUsd": 5934.893669687379
+        },
+        {
+          "date": "2024-05-20",
+          "equityUsd": 5933.727529975836
+        },
+        {
+          "date": "2024-05-24",
+          "equityUsd": 5933.48481723324
+        },
+        {
+          "date": "2024-06-14",
+          "equityUsd": 5933.356558755889
+        },
+        {
+          "date": "2024-06-28",
+          "equityUsd": 5934.789811742489
+        },
+        {
+          "date": "2024-07-05",
+          "equityUsd": 5933.669885038968
+        },
+        {
+          "date": "2024-07-10",
+          "equityUsd": 5932.775549796745
+        },
+        {
+          "date": "2024-07-12",
+          "equityUsd": 5931.27044315736
+        },
+        {
+          "date": "2024-07-19",
+          "equityUsd": 5929.941558163839
+        },
+        {
+          "date": "2024-07-25",
+          "equityUsd": 5932.97993178676
+        },
+        {
+          "date": "2024-07-31",
+          "equityUsd": 5932.995012329224
+        },
+        {
+          "date": "2024-08-05",
+          "equityUsd": 5930.532189536505
+        },
+        {
+          "date": "2024-08-09",
+          "equityUsd": 5933.591424038219
+        },
+        {
+          "date": "2024-08-15",
+          "equityUsd": 5930.848510184862
+        },
+        {
+          "date": "2024-08-20",
+          "equityUsd": 5934.201315799512
+        },
+        {
+          "date": "2024-08-23",
+          "equityUsd": 5938.85628927704
+        },
+        {
+          "date": "2024-08-30",
+          "equityUsd": 5936.73294634353
+        },
+        {
+          "date": "2024-09-05",
+          "equityUsd": 5940.40462894338
+        },
+        {
+          "date": "2024-09-10",
+          "equityUsd": 5940.878584974311
+        },
+        {
+          "date": "2024-09-13",
+          "equityUsd": 5944.147282399751
+        },
+        {
+          "date": "2024-09-20",
+          "equityUsd": 5948.989284549277
+        },
+        {
+          "date": "2024-09-25",
+          "equityUsd": 5951.518959101769
+        },
+        {
+          "date": "2024-09-30",
+          "equityUsd": 5947.669036121793
+        },
+        {
+          "date": "2024-10-04",
+          "equityUsd": 5948.637924480084
+        },
+        {
+          "date": "2024-10-10",
+          "equityUsd": 5951.597394380287
+        },
+        {
+          "date": "2024-10-15",
+          "equityUsd": 5953.264160054206
+        },
+        {
+          "date": "2024-10-18",
+          "equityUsd": 5955.4859252898705
+        },
+        {
+          "date": "2024-10-25",
+          "equityUsd": 5957.239191760425
+        },
+        {
+          "date": "2024-10-31",
+          "equityUsd": 5957.48651930338
+        },
+        {
+          "date": "2024-11-05",
+          "equityUsd": 5956.654967434418
+        },
+        {
+          "date": "2024-11-08",
+          "equityUsd": 5952.478796099815
+        },
+        {
+          "date": "2024-11-15",
+          "equityUsd": 5956.626250954314
+        },
+        {
+          "date": "2024-11-20",
+          "equityUsd": 5954.332097888546
+        },
+        {
+          "date": "2024-11-25",
+          "equityUsd": 5957.772746267598
+        },
+        {
+          "date": "2024-11-29",
+          "equityUsd": 5968.445796669011
+        },
+        {
+          "date": "2024-12-05",
+          "equityUsd": 5969.523408807971
+        },
+        {
+          "date": "2024-12-10",
+          "equityUsd": 5969.104565549024
+        },
+        {
+          "date": "2024-12-13",
+          "equityUsd": 5970.335728644069
+        },
+        {
+          "date": "2024-12-20",
+          "equityUsd": 5977.867979987557
+        },
+        {
+          "date": "2024-12-30",
+          "equityUsd": 5980.4572560845
+        },
+        {
+          "date": "2025-01-10",
+          "equityUsd": 5982.113076073107
+        },
+        {
+          "date": "2025-01-15",
+          "equityUsd": 5982.6486936388
+        },
+        {
+          "date": "2025-01-20",
+          "equityUsd": 5983.656671018485
+        },
+        {
+          "date": "2025-01-24",
+          "equityUsd": 5984.067362117559
+        },
+        {
+          "date": "2025-01-31",
+          "equityUsd": 5987.193041738658
+        },
+        {
+          "date": "2025-02-05",
+          "equityUsd": 5993.570034098513
+        },
+        {
+          "date": "2025-02-10",
+          "equityUsd": 5988.457347541162
+        },
+        {
+          "date": "2025-02-14",
+          "equityUsd": 5992.838670113136
+        },
+        {
+          "date": "2025-02-20",
+          "equityUsd": 5998.251098127254
+        },
+        {
+          "date": "2025-02-25",
+          "equityUsd": 5995.3954257325095
+        },
+        {
+          "date": "2025-02-28",
+          "equityUsd": 5997.645046300788
+        },
+        {
+          "date": "2025-03-05",
+          "equityUsd": 5995.7036346868
+        },
+        {
+          "date": "2025-03-10",
+          "equityUsd": 5996.381483690616
+        },
+        {
+          "date": "2025-03-14",
+          "equityUsd": 5995.454291891318
+        },
+        {
+          "date": "2025-03-19",
+          "equityUsd": 5994.753190198669
+        },
+        {
+          "date": "2025-03-25",
+          "equityUsd": 5996.482798603635
+        },
+        {
+          "date": "2025-03-31",
+          "equityUsd": 5999.720510749111
+        },
+        {
+          "date": "2025-04-04",
+          "equityUsd": 5994.986436806822
+        },
+        {
+          "date": "2025-04-10",
+          "equityUsd": 5994.952026586383
+        },
+        {
+          "date": "2025-04-15",
+          "equityUsd": 5999.151817293792
+        },
+        {
+          "date": "2025-04-18",
+          "equityUsd": 5998.009120664579
+        },
+        {
+          "date": "2025-04-25",
+          "equityUsd": 5998.170762430569
+        },
+        {
+          "date": "2025-04-30",
+          "equityUsd": 6000.273207023313
+        },
+        {
+          "date": "2025-05-02",
+          "equityUsd": 6004.587260661687
+        },
+        {
+          "date": "2025-05-09",
+          "equityUsd": 6004.966608487774
+        },
+        {
+          "date": "2025-05-15",
+          "equityUsd": 6005.466958726511
+        },
+        {
+          "date": "2025-05-20",
+          "equityUsd": 6014.696950577677
+        },
+        {
+          "date": "2025-05-23",
+          "equityUsd": 6013.187323615509
+        },
+        {
+          "date": "2025-05-30",
+          "equityUsd": 6018.491634194691
+        },
+        {
+          "date": "2025-06-05",
+          "equityUsd": 6015.208211101875
+        },
+        {
+          "date": "2025-06-10",
+          "equityUsd": 6015.821238340521
+        },
+        {
+          "date": "2025-06-13",
+          "equityUsd": 6013.445258890621
+        },
+        {
+          "date": "2025-06-20",
+          "equityUsd": 6012.401764466828
+        },
+        {
+          "date": "2025-06-25",
+          "equityUsd": 6018.031027938972
+        },
+        {
+          "date": "2025-06-30",
+          "equityUsd": 6021.613085360207
+        },
+        {
+          "date": "2025-07-04",
+          "equityUsd": 6020.483250013371
+        },
+        {
+          "date": "2025-07-10",
+          "equityUsd": 6018.270850260132
+        },
+        {
+          "date": "2025-07-15",
+          "equityUsd": 6017.097121061999
+        },
+        {
+          "date": "2025-07-18",
+          "equityUsd": 6016.413466109148
+        },
+        {
+          "date": "2025-07-25",
+          "equityUsd": 6013.284928402095
+        },
+        {
+          "date": "2025-07-31",
+          "equityUsd": 6014.452471573999
+        },
+        {
+          "date": "2025-08-05",
+          "equityUsd": 6012.784957184482
+        },
+        {
+          "date": "2025-08-08",
+          "equityUsd": 6009.3481389501985
+        },
+        {
+          "date": "2025-08-15",
+          "equityUsd": 6012.03977458119
+        },
+        {
+          "date": "2025-08-20",
+          "equityUsd": 6012.044578287603
+        },
+        {
+          "date": "2025-08-25",
+          "equityUsd": 6013.822253464138
+        },
+        {
+          "date": "2025-08-29",
+          "equityUsd": 6011.60268475447
+        },
+        {
+          "date": "2025-09-05",
+          "equityUsd": 6009.805315268432
+        },
+        {
+          "date": "2025-09-10",
+          "equityUsd": 6008.894967845116
+        },
+        {
+          "date": "2025-09-12",
+          "equityUsd": 6006.456663690018
+        },
+        {
+          "date": "2025-09-19",
+          "equityUsd": 6003.280015188104
+        },
+        {
+          "date": "2025-09-25",
+          "equityUsd": 6001.991381117218
+        },
+        {
+          "date": "2025-09-30",
+          "equityUsd": 6004.092559510649
+        },
+        {
+          "date": "2025-10-03",
+          "equityUsd": 5999.094668477316
+        },
+        {
+          "date": "2025-10-10",
+          "equityUsd": 6000.697848291838
+        },
+        {
+          "date": "2025-10-15",
+          "equityUsd": 6004.81792030796
+        },
+        {
+          "date": "2025-10-20",
+          "equityUsd": 6001.638936886934
+        },
+        {
+          "date": "2025-10-24",
+          "equityUsd": 5998.196670789367
+        },
+        {
+          "date": "2025-10-31",
+          "equityUsd": 6003.7725549374945
+        },
+        {
+          "date": "2025-11-05",
+          "equityUsd": 6010.214304133972
+        },
+        {
+          "date": "2025-11-10",
+          "equityUsd": 6010.031304250972
+        },
+        {
+          "date": "2025-11-14",
+          "equityUsd": 6011.128828820878
+        },
+        {
+          "date": "2025-11-20",
+          "equityUsd": 6012.012720259307
+        },
+        {
+          "date": "2025-11-25",
+          "equityUsd": 6015.505799486132
+        },
+        {
+          "date": "2025-11-28",
+          "equityUsd": 6018.198720077809
+        },
+        {
+          "date": "2025-12-05",
+          "equityUsd": 6019.137637573648
+        },
+        {
+          "date": "2025-12-10",
+          "equityUsd": 6020.579708915618
+        },
+        {
+          "date": "2025-12-15",
+          "equityUsd": 6022.339275957412
+        },
+        {
+          "date": "2025-12-19",
+          "equityUsd": 6022.077798489883
+        },
+        {
+          "date": "2025-12-30",
+          "equityUsd": 6022.2193447978525
+        },
+        {
+          "date": "2026-01-05",
+          "equityUsd": 6024.7081412220805
+        },
+        {
+          "date": "2026-01-09",
+          "equityUsd": 6023.281377072278
+        },
+        {
+          "date": "2026-01-15",
+          "equityUsd": 6024.723988337376
+        },
+        {
+          "date": "2026-01-20",
+          "equityUsd": 6026.056589742173
+        },
+        {
+          "date": "2026-01-23",
+          "equityUsd": 6025.340277886747
+        },
+        {
+          "date": "2026-01-30",
+          "equityUsd": 6021.332623205995
+        },
+        {
+          "date": "2026-02-05",
+          "equityUsd": 6019.024450260866
+        },
+        {
+          "date": "2026-02-10",
+          "equityUsd": 6022.342200328218
+        },
+        {
+          "date": "2026-02-13",
+          "equityUsd": 6017.573714909591
+        },
+        {
+          "date": "2026-02-20",
+          "equityUsd": 6017.099592133687
+        },
+        {
+          "date": "2026-02-25",
+          "equityUsd": 6017.377459801991
+        },
+        {
+          "date": "2026-02-27",
+          "equityUsd": 6014.979248094354
+        },
+        {
+          "date": "2026-03-05",
+          "equityUsd": 6014.047031889185
+        },
+        {
+          "date": "2026-03-10",
+          "equityUsd": 6013.88022568616
+        },
+        {
+          "date": "2026-03-13",
+          "equityUsd": 6013.900716351084
+        },
+        {
+          "date": "2026-03-19",
+          "equityUsd": 6015.084767497623
+        },
+        {
+          "date": "2026-03-25",
+          "equityUsd": 6012.93226220475
+        },
+        {
+          "date": "2026-03-31",
+          "equityUsd": 6013.514686932669
+        },
+        {
+          "date": "2026-04-03",
+          "equityUsd": 6013.553062479396
+        },
+        {
+          "date": "2026-04-10",
+          "equityUsd": 6012.83846878122
+        },
+        {
+          "date": "2026-04-15",
+          "equityUsd": 6010.914887841306
+        },
+        {
+          "date": "2026-04-20",
+          "equityUsd": 6009.992136664998
+        },
+        {
+          "date": "2026-04-30",
+          "equityUsd": 6009.9916686462775
+        },
+        {
+          "date": "2026-05-01",
+          "equityUsd": 6005.666077844721
+        },
+        {
+          "date": "2026-05-15",
+          "equityUsd": 6005.498589187061
+        },
+        {
+          "date": "2026-05-20",
+          "equityUsd": 6003.670719716157
+        },
+        {
+          "date": "2026-05-25",
+          "equityUsd": 6004.863181837846
+        },
+        {
+          "date": "2026-05-29",
+          "equityUsd": 6005.034083268759
+        },
+        {
+          "date": "2026-06-05",
+          "equityUsd": 6005.071718322781
+        },
+        {
+          "date": "2026-06-10",
+          "equityUsd": 6005.520043944202
+        },
+        {
+          "date": "2026-06-15",
+          "equityUsd": 6004.583069448162
+        },
+        {
+          "date": "2026-06-19",
+          "equityUsd": 6004.059587727104
+        },
+        {
+          "date": "2026-06-25",
+          "equityUsd": 6004.2048842822405
+        },
+        {
+          "date": "2026-06-30",
+          "equityUsd": 6007.975064048514
+        },
+        {
+          "date": "2026-07-03",
+          "equityUsd": 6012.6880468664685
+        },
+        {
+          "date": "2026-07-10",
+          "equityUsd": 6018.397431893703
+        },
+        {
+          "date": "2026-07-15",
+          "equityUsd": 6019.726810076082
+        },
+        {
+          "date": "2026-07-17",
+          "equityUsd": 6018.669584108772
+        },
+        {
+          "date": "2026-07-24",
+          "equityUsd": 6019.962728096028
+        },
+        {
+          "date": "2026-07-31",
+          "equityUsd": 6019.7561947751565
+        },
+        {
+          "date": "2026-08-05",
+          "equityUsd": 6019.07533911945
+        },
+        {
+          "date": "2026-08-10",
+          "equityUsd": 6014.6958749523255
+        },
+        {
+          "date": "2026-08-14",
+          "equityUsd": 6012.702543542282
+        },
+        {
+          "date": "2026-08-20",
+          "equityUsd": 6011.645053863079
+        },
+        {
+          "date": "2026-08-25",
+          "equityUsd": 6011.307356185884
+        },
+        {
+          "date": "2026-08-31",
+          "equityUsd": 6011.888975363915
+        },
+        {
+          "date": "2026-09-04",
+          "equityUsd": 6007.892734492219
+        },
+        {
+          "date": "2026-09-10",
+          "equityUsd": 6008.510649458139
+        },
+        {
+          "date": "2026-09-15",
+          "equityUsd": 6007.570519104321
+        },
+        {
+          "date": "2026-09-18",
+          "equityUsd": 6006.425756949665
+        },
+        {
+          "date": "2026-09-25",
+          "equityUsd": 6006.485008949186
+        },
+        {
+          "date": "2026-09-30",
+          "equityUsd": 6012.781525223779
+        },
+        {
+          "date": "2026-10-05",
+          "equityUsd": 6017.244337187963
+        },
+        {
+          "date": "2026-10-09",
+          "equityUsd": 6019.984178102955
+        },
+        {
+          "date": "2026-10-15",
+          "equityUsd": 6023.92681373729
+        },
+        {
+          "date": "2026-10-20",
+          "equityUsd": 6023.418685378855
+        },
+        {
+          "date": "2026-10-23",
+          "equityUsd": 6023.828531131292
+        },
+        {
+          "date": "2026-10-30",
+          "equityUsd": 6026.961636438618
+        },
+        {
+          "date": "2026-11-05",
+          "equityUsd": 6030.878667927053
+        },
+        {
+          "date": "2026-11-10",
+          "equityUsd": 6031.641804305935
+        },
+        {
+          "date": "2026-11-13",
+          "equityUsd": 6029.372241861427
+        }
+      ]
+    }
+  },
+  "allSessionsAccountedFor": false,
+  "terminalSafety": {
+    "checkedAt": "2026-11-16T18:58:07.474587+00:00",
+    "connected": true,
+    "algoTradingEnabled": false,
+    "openPositions": 0,
+    "pendingOrders": 0
+  },
+  "verdict": "Positive historical replay in all declared scenarios. Research candidate only: unresolved session exclusions, historical clock mapping, USDJPY commission and forward evidence prevent deployment.",
+  "limitations": [
+    "This tests the documented economic rule, not exact execution of the original MQL5 binary. Source and published preset version identifiers differ.",
+    "Published favorable backtests were mostly generated ticks (7% real ticks in one window, 0% in the older window). Only five publisher-reported live trades; not independently audited.",
+    "Original EA loses its scheduled exit on restart. Daily risk accounting omits entry-side commissions and uses realized loss in one guard. Daily trade counters reset on restart. Not safe to attach as supplied.",
+    "Default upstream telemetry is enabled. No upstream executable or tracking helper is run or installed here.",
+    "Raw MT5 timestamps interpreted as NY-local plus 7 hours; seasonal GMT+2/+3 documented by provider and US DST switch documented for March 2025. Full historical mapping not independently verified; all results conditional on this mapping.",
+    "USDJPY fee is NOT observed. Both $5 and $10 per lot round trip are assumptions. $5 has only been confirmed for EURUSD.",
+    "Historical quote data do not establish executable fills, queue priority, broker liquidity, latency or requote rates. Simulated stops may exceed 20 pips when prices gap. No exact FundedNext EA compliance certification.",
+    "Selection used published historical outcomes. These dates are an independent broker-data replay, not an untouched holdout. No parameter tuning was performed.",
+    "Fixed 0.03 lot matches the published preset size; it is not a promise of growth or a passing time. No other strategies or positions share the simulated account.",
+    "Eight sessions excluded in lower/higher-fee scenarios; nine in stress. Two have no quotes (Christmas dates); other exclusions exceed the frozen 5-second fill-wait limit. A delay exclusion is not proof quotes are missing. Stress excludes one additional session, so use the same-date comparison too. No excluded day is treated as zero profit.",
+    "2026 results were weaker than 2024/2025 at the same fixed lot. The worst higher-fee trade lost $8.81 on 2024-08-05 despite a 20-pip stop; gaps/latency can exceed a nominal stop. Do not scale risk to force a challenge target.",
+    "Tick API records are supplied by the broker. Their historical provenance and whether every record originated as a contemporaneous quote were not independently audited.",
+    "USDJPY P/L conversion uses historical bid/ask estimates without an extra conversion fee. Intraday only: no swap rollover is crossed."
+  ]
+}

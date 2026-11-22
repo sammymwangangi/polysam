@@ -1,0 +1,782 @@
+[
+  {
+    "event_id": "540071",
+    "event_key": "daily high|London|2026-06-01",
+    "city": "London",
+    "date": "2026-06-01",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EGLC",
+    "station_coordinates": [
+      51.505,
+      0.055
+    ],
+    "entry_window_start_UTC": "2026-05-31T18:00:27+00:00",
+    "entry_window_start_local": "2026-05-31T19:00:27+01:00",
+    "run_initialized_UTC": "2026-05-31T06:00:00+00:00",
+    "run_age_at_entry_hours": 12.0075,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 22.0,
+      "gfs_global": 22.3
+    },
+    "initial_selections": [
+      {
+        "token_id": "59497040111225484127517260790508650460439515560912046718168981972103399090911",
+        "title": "Will the highest temperature in London be 23°C on June 1?",
+        "outcome": "Yes",
+        "cash": 11.132646999999999,
+        "weighted_price": 0.15000000134562866,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 23,
+          "lower": 22.5,
+          "upper": 23.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      51.493847,
+      0.0
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "596343",
+    "event_key": "daily high|London|2026-06-17",
+    "city": "London",
+    "date": "2026-06-17",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EGLC",
+    "station_coordinates": [
+      51.505,
+      0.055
+    ],
+    "entry_window_start_UTC": "2026-06-17T01:10:22+00:00",
+    "entry_window_start_local": "2026-06-17T02:10:22+01:00",
+    "run_initialized_UTC": "2026-06-16T12:00:00+00:00",
+    "run_age_at_entry_hours": 13.172777777777778,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 24.4,
+      "gfs_global": 26.1
+    },
+    "initial_selections": [
+      {
+        "token_id": "91141724606469263772116268918233426038743725353184347839622405552857397516313",
+        "title": "Will the highest temperature in London be 22°C or below on June 17?",
+        "outcome": "Yes",
+        "cash": 10.3,
+        "weighted_price": 0.02,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 22,
+          "lower": null,
+          "upper": 22.5,
+          "tail": "below"
+        }
+      },
+      {
+        "token_id": "50114777450094243943323718999813738962459475242167831903851478408223789000106",
+        "title": "Will the highest temperature in London be 23°C on June 17?",
+        "outcome": "Yes",
+        "cash": 2.05,
+        "weighted_price": 0.09999999999999999,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 23,
+          "lower": 22.5,
+          "upper": 23.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      51.493847,
+      0.0
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "646482",
+    "event_key": "daily high|London|2026-07-01",
+    "city": "London",
+    "date": "2026-07-01",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EGLC",
+    "station_coordinates": [
+      51.505,
+      0.055
+    ],
+    "entry_window_start_UTC": "2026-06-30T19:04:11+00:00",
+    "entry_window_start_local": "2026-06-30T20:04:11+01:00",
+    "run_initialized_UTC": "2026-06-30T06:00:00+00:00",
+    "run_age_at_entry_hours": 13.069722222222222,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 24.5,
+      "gfs_global": 28.0
+    },
+    "initial_selections": [
+      {
+        "token_id": "1876487156461390087614084468096446077368777732032702724705236471940580403855",
+        "title": "Will the highest temperature in London be 26°C on July 1?",
+        "outcome": "Yes",
+        "cash": 257.121459,
+        "weighted_price": 0.4302830044,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 26,
+          "lower": 25.5,
+          "upper": 26.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "53600987334351912275360792442663377051440184739730246673086738168939235451972",
+        "title": "Will the highest temperature in London be 27°C on July 1?",
+        "outcome": "Yes",
+        "cash": 106.32264,
+        "weighted_price": 0.1524223669,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 27,
+          "lower": 26.5,
+          "upper": 27.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      51.493847,
+      0.0
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "701547",
+    "event_key": "daily high|London|2026-07-16",
+    "city": "London",
+    "date": "2026-07-16",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EGLC",
+    "station_coordinates": [
+      51.505,
+      0.055
+    ],
+    "entry_window_start_UTC": "2026-07-15T14:22:40+00:00",
+    "entry_window_start_local": "2026-07-15T15:22:40+01:00",
+    "run_initialized_UTC": "2026-07-15T06:00:00+00:00",
+    "run_age_at_entry_hours": 8.377777777777778,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 29.1,
+      "gfs_global": 30.3
+    },
+    "initial_selections": [
+      {
+        "token_id": "21392349861821607577966510028052759662946857510808127158072199062675118645957",
+        "title": "Will the highest temperature in London be 27°C on July 16?",
+        "outcome": "Yes",
+        "cash": 207.791669,
+        "weighted_price": 0.2208325764,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 27,
+          "lower": 26.5,
+          "upper": 27.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      51.493847,
+      0.0
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "771068",
+    "event_key": "daily high|London|2026-08-01",
+    "city": "London",
+    "date": "2026-08-01",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EGLC",
+    "station_coordinates": [
+      51.505,
+      0.055
+    ],
+    "entry_window_start_UTC": "2026-07-31T22:28:50+00:00",
+    "entry_window_start_local": "2026-07-31T23:28:50+01:00",
+    "run_initialized_UTC": "2026-07-31T12:00:00+00:00",
+    "run_age_at_entry_hours": 10.480555555555556,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 26.0,
+      "gfs_global": 26.7
+    },
+    "initial_selections": [
+      {
+        "token_id": "3879261295476422555125463943329968000524890142303321919690291108754964310753",
+        "title": "Will the highest temperature in London be 25°C on August 1?",
+        "outcome": "Yes",
+        "cash": 88.12426,
+        "weighted_price": 0.2641961954,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 25,
+          "lower": 24.5,
+          "upper": 25.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      51.493847,
+      0.0
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "819137",
+    "event_key": "daily high|London|2026-08-11",
+    "city": "London",
+    "date": "2026-08-11",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EGLC",
+    "station_coordinates": [
+      51.505,
+      0.055
+    ],
+    "entry_window_start_UTC": "2026-08-09T22:56:49+00:00",
+    "entry_window_start_local": "2026-08-09T23:56:49+01:00",
+    "run_initialized_UTC": "2026-08-09T12:00:00+00:00",
+    "run_age_at_entry_hours": 10.946944444444444,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 25.0,
+      "gfs_global": 25.0
+    },
+    "initial_selections": [
+      {
+        "token_id": "32757646869726090962528616594949579700642961578189186050146177774007035199303",
+        "title": "Will the highest temperature in London be 24°C on August 11?",
+        "outcome": "Yes",
+        "cash": 186.719259,
+        "weighted_price": 0.2534153708,
+        "metadata_token_match": true,
+        "clean_position": false,
+        "bucket": {
+          "center": 24,
+          "lower": 23.5,
+          "upper": 24.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "7437407582407982993556238989294712567031894344427510100945004012141884215012",
+        "title": "Will the highest temperature in London be 23°C on August 11?",
+        "outcome": "Yes",
+        "cash": 10.292967,
+        "weighted_price": 0.02970194668236233,
+        "metadata_token_match": true,
+        "clean_position": false,
+        "bucket": {
+          "center": 23,
+          "lower": 22.5,
+          "upper": 23.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": false,
+    "model_response_coordinates": [
+      51.493847,
+      0.0
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "543479",
+    "event_key": "daily high|Munich|2026-06-02",
+    "city": "Munich",
+    "date": "2026-06-02",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EDDM",
+    "station_coordinates": [
+      48.348,
+      11.813
+    ],
+    "entry_window_start_UTC": "2026-05-31T22:18:45+00:00",
+    "entry_window_start_local": "2026-06-01T00:18:45+02:00",
+    "run_initialized_UTC": "2026-05-31T12:00:00+00:00",
+    "run_age_at_entry_hours": 10.3125,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 23.4,
+      "gfs_global": 23.6
+    },
+    "initial_selections": [
+      {
+        "token_id": "104952266691530712219667030871752959225997598051122788876156515809101418709528",
+        "title": "Will the highest temperature in Munich be 28°C on June 2?",
+        "outcome": "Yes",
+        "cash": 12.58779,
+        "weighted_price": 0.0203374789,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 28,
+          "lower": 27.5,
+          "upper": 28.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "465370609270205432582479266287263851755055850491456420567626268843846981184",
+        "title": "Will the highest temperature in Munich be 27°C on June 2?",
+        "outcome": "Yes",
+        "cash": 1.62624,
+        "weighted_price": 0.05,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 27,
+          "lower": 26.5,
+          "upper": 27.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "8042635782601299895181927611004139473572182582183427636869794340991749042561",
+        "title": "Will the highest temperature in Munich be 29°C or higher on June 2?",
+        "outcome": "Yes",
+        "cash": 0.229276,
+        "weighted_price": 0.005,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 29,
+          "lower": 28.5,
+          "upper": null,
+          "tail": "above"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      48.330402,
+      11.758794
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "596348",
+    "event_key": "daily high|Munich|2026-06-17",
+    "city": "Munich",
+    "date": "2026-06-17",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EDDM",
+    "station_coordinates": [
+      48.348,
+      11.813
+    ],
+    "entry_window_start_UTC": "2026-06-17T00:43:23+00:00",
+    "entry_window_start_local": "2026-06-17T02:43:23+02:00",
+    "run_initialized_UTC": "2026-06-16T12:00:00+00:00",
+    "run_age_at_entry_hours": 12.723055555555556,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 25.5,
+      "gfs_global": 25.8
+    },
+    "initial_selections": [
+      {
+        "token_id": "99019810494284075717509209548696317881101504861133349314112499518693124246677",
+        "title": "Will the highest temperature in Munich be 25°C on June 17?",
+        "outcome": "Yes",
+        "cash": 42.85026,
+        "weighted_price": 0.0974309132,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 25,
+          "lower": 24.5,
+          "upper": 25.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "33159316511103199262209646332416640702615408253591991606330326190209528745301",
+        "title": "Will the highest temperature in Munich be 24°C on June 17?",
+        "outcome": "Yes",
+        "cash": 0.36171,
+        "weighted_price": 0.009,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 24,
+          "lower": 23.5,
+          "upper": 24.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      48.330402,
+      11.758794
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "646487",
+    "event_key": "daily high|Munich|2026-07-01",
+    "city": "Munich",
+    "date": "2026-07-01",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EDDM",
+    "station_coordinates": [
+      48.348,
+      11.813
+    ],
+    "entry_window_start_UTC": "2026-07-01T00:57:17+00:00",
+    "entry_window_start_local": "2026-07-01T02:57:17+02:00",
+    "run_initialized_UTC": "2026-06-30T12:00:00+00:00",
+    "run_age_at_entry_hours": 12.954722222222221,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 20.7,
+      "gfs_global": 18.3
+    },
+    "initial_selections": [
+      {
+        "token_id": "7799899357488301097173120417596737182842278760437561945593420102875379736977",
+        "title": "Will the highest temperature in Munich be 21°C on July 1?",
+        "outcome": "Yes",
+        "cash": 606.449338,
+        "weighted_price": 0.7850219142,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 21,
+          "lower": 20.5,
+          "upper": 21.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "62979186546812900116694990993070069177393100687264064473467019323537386701267",
+        "title": "Will the highest temperature in Munich be 23°C on July 1?",
+        "outcome": "Yes",
+        "cash": 2.2572,
+        "weighted_price": 0.017996619944715582,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 23,
+          "lower": 22.5,
+          "upper": 23.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      48.330402,
+      11.758794
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "712621",
+    "event_key": "daily high|Munich|2026-07-19",
+    "city": "Munich",
+    "date": "2026-07-19",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EDDM",
+    "station_coordinates": [
+      48.348,
+      11.813
+    ],
+    "entry_window_start_UTC": "2026-07-19T00:17:49+00:00",
+    "entry_window_start_local": "2026-07-19T02:17:49+02:00",
+    "run_initialized_UTC": "2026-07-18T12:00:00+00:00",
+    "run_age_at_entry_hours": 12.296944444444444,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 21.0,
+      "gfs_global": 20.6
+    },
+    "initial_selections": [
+      {
+        "token_id": "31858608595264727770576515308418841003312300049777600713521325815086348717687",
+        "title": "Will the highest temperature in Munich be 21°C on July 19?",
+        "outcome": "Yes",
+        "cash": 58.27782,
+        "weighted_price": 0.1864910543,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 21,
+          "lower": 20.5,
+          "upper": 21.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      48.330402,
+      11.758794
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "771081",
+    "event_key": "daily high|Munich|2026-08-01",
+    "city": "Munich",
+    "date": "2026-08-01",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EDDM",
+    "station_coordinates": [
+      48.348,
+      11.813
+    ],
+    "entry_window_start_UTC": "2026-07-31T16:12:38+00:00",
+    "entry_window_start_local": "2026-07-31T18:12:38+02:00",
+    "run_initialized_UTC": "2026-07-31T06:00:00+00:00",
+    "run_age_at_entry_hours": 10.210555555555555,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 27.2,
+      "gfs_global": 30.1
+    },
+    "initial_selections": [
+      {
+        "token_id": "6368874017592018847072513085674822297013900678101920974550488924216482102567",
+        "title": "Will the highest temperature in Munich be 28°C on August 1?",
+        "outcome": "Yes",
+        "cash": 103.973329,
+        "weighted_price": 0.2053326748,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 28,
+          "lower": 27.5,
+          "upper": 28.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      48.330402,
+      11.758794
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "814307",
+    "event_key": "daily high|Munich|2026-08-10",
+    "city": "Munich",
+    "date": "2026-08-10",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "EDDM",
+    "station_coordinates": [
+      48.348,
+      11.813
+    ],
+    "entry_window_start_UTC": "2026-08-09T21:28:46+00:00",
+    "entry_window_start_local": "2026-08-09T23:28:46+02:00",
+    "run_initialized_UTC": "2026-08-09T12:00:00+00:00",
+    "run_age_at_entry_hours": 9.479444444444445,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 31.4,
+      "gfs_global": 32.6
+    },
+    "initial_selections": [
+      {
+        "token_id": "95927231936637419135376011409153086577455940473706598510924335319892771658907",
+        "title": "Will the highest temperature in Munich be 30°C or below on August 10?",
+        "outcome": "Yes",
+        "cash": 44.10099,
+        "weighted_price": 0.009,
+        "metadata_token_match": true,
+        "clean_position": false,
+        "bucket": {
+          "center": 30,
+          "lower": null,
+          "upper": 30.5,
+          "tail": "below"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": false,
+    "model_response_coordinates": [
+      48.330402,
+      11.758794
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "540072",
+    "event_key": "daily high|Paris|2026-06-01",
+    "city": "Paris",
+    "date": "2026-06-01",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "LFPB",
+    "station_coordinates": [
+      48.967,
+      2.428
+    ],
+    "entry_window_start_UTC": "2026-06-01T13:57:58+00:00",
+    "entry_window_start_local": "2026-06-01T15:57:58+02:00",
+    "run_initialized_UTC": "2026-05-31T18:00:00+00:00",
+    "run_age_at_entry_hours": 19.96611111111111,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 27.2,
+      "gfs_global": 26.0
+    },
+    "initial_selections": [
+      {
+        "token_id": "76773743979125522008198708363664848092567825616618330032281982021494111853162",
+        "title": "Will the highest temperature in Paris be 25°C on June 1?",
+        "outcome": "Yes",
+        "cash": 22.29458,
+        "weighted_price": 0.22,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 25,
+          "lower": 24.5,
+          "upper": 25.5,
+          "tail": "exact"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      48.963093,
+      2.4489796
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  },
+  {
+    "event_id": "646483",
+    "event_key": "daily high|Paris|2026-07-01",
+    "city": "Paris",
+    "date": "2026-07-01",
+    "selection_reason": "first/middle chronological eligible city-month; P&L not used",
+    "station": "LFPB",
+    "station_coordinates": [
+      48.967,
+      2.428
+    ],
+    "entry_window_start_UTC": "2026-06-30T23:05:34+00:00",
+    "entry_window_start_local": "2026-07-01T01:05:34+02:00",
+    "run_initialized_UTC": "2026-06-30T12:00:00+00:00",
+    "run_age_at_entry_hours": 11.092777777777778,
+    "target_hours": 24,
+    "model_maxima": {
+      "ecmwf_ifs": 24.4,
+      "gfs_global": 29.9
+    },
+    "initial_selections": [
+      {
+        "token_id": "90922979704707003598530685335677031970991753679743752720953912468462625669861",
+        "title": "Will the highest temperature in Paris be 26°C on July 1?",
+        "outcome": "Yes",
+        "cash": 206.0,
+        "weighted_price": 0.4,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 26,
+          "lower": 25.5,
+          "upper": 26.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "61021411711052442333399466240640871957191982967254259233124622762380922845143",
+        "title": "Will the highest temperature in Paris be 24°C on July 1?",
+        "outcome": "Yes",
+        "cash": 18.881569,
+        "weighted_price": 0.0204685425,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 24,
+          "lower": 23.5,
+          "upper": 24.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "105223410529973636462546117063553975459144571182603360928664151778611223472947",
+        "title": "Will the highest temperature in Paris be 23°C on July 1?",
+        "outcome": "Yes",
+        "cash": 0.28835,
+        "weighted_price": 0.004212121212121212,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 23,
+          "lower": 22.5,
+          "upper": 23.5,
+          "tail": "exact"
+        }
+      },
+      {
+        "token_id": "19890494975475930787079440693579769121042139889402161016238356244127173663148",
+        "title": "Will the highest temperature in Paris be 22°C or below on July 1?",
+        "outcome": "Yes",
+        "cash": 0.16166,
+        "weighted_price": 0.002,
+        "metadata_token_match": true,
+        "clean_position": true,
+        "bucket": {
+          "center": 22,
+          "lower": null,
+          "upper": 22.5,
+          "tail": "below"
+        }
+      }
+    ],
+    "all_initial_tokens_match": true,
+    "all_initial_positions_clean": true,
+    "model_response_coordinates": [
+      48.963093,
+      2.4489796
+    ],
+    "models_are_point_estimates_not_probabilities": true
+  }
+]

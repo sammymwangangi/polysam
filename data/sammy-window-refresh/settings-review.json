@@ -1,0 +1,27 @@
+{
+  "status": "REVIEW ONLY \u2014 no settings sent",
+  "snapshotAt": "2026-11-17T11:24:13.214210+00:00",
+  "warning": "This complete body preserves snapshot settings. Re-read current settings before any manual application; do not overwrite newer user changes. No window is statistically established by this retrospective screen.",
+  "expectedPriorWindows": "11:05-11:30, 12:20-12:50, 13:25-14:00, 21:00-21:30, 22:05-22:30, 22:30-23:00",
+  "changes": {
+    "liveWindows": {
+      "before": "11:05-11:30, 12:20-12:50, 13:25-14:00, 21:00-21:30, 22:05-22:30, 22:30-23:00",
+      "after": "12:25-12:40, 22:10-22:20, 22:30-22:45"
+    }
+  },
+  "settingsBody": {
+    "liveStakeUsd": 25,
+    "liveMaxDailyLossUsd": 70,
+    "livePilotMaxTrades": 500,
+    "paperStakeUsd": 150,
+    "holdToSettlement": true,
+    "liveWindows": [
+      "12:25-12:40",
+      "22:10-22:20",
+      "22:30-22:45"
+    ],
+    "liveSkipDays": []
+  },
+  "preserveLiveArming": true,
+  "preserveOpenPositions": true
+}

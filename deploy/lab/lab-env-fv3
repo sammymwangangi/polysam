@@ -1,0 +1,11 @@
+MM_LABEL=fair value 3c
+MM_ASSETS=eth,btc
+MM_PORT=8495
+MM_PAPER_BANKROLL_USD=10000
+MM_DAILY_LOSS_LIMIT_USD=1000
+REAL_ACCOUNT_MODE=off
+# Bid each side at our Binance model's chance of winning minus a margin, instead of copying the order book.
+# margin = 3c + 1 x (how much the chance moves on a typical 1-second Binance move).
+MM_FAIR_VALUE=true
+MM_FV_EDGE=0.03
+MM_FV_RISK_MULT=1

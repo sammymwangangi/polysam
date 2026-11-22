@@ -1,0 +1,12 @@
+{
+  "status": "PAPER CANDIDATE ONLY \u2014 live configuration unchanged",
+  "windowsEat": [
+    "12:25-12:40",
+    "22:10-22:20",
+    "22:30-22:45"
+  ],
+  "liveDeploymentQualified": false,
+  "permittedScopeForUserReview": "liveWindows only; retain all stake, exit, side and arming controls",
+  "emptyScheduleWarning": "An empty LIVE_WINDOWS_EAT means unrestricted trading. Never use an empty window list as a way to stop trading; removal of all live windows requires disarming live entries.",
+  "checkpoint": "Independent forward evidence required; retrospective no-loss screen is not validation."
+}

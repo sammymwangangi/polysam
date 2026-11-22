@@ -1,0 +1,96 @@
+{
+  "url": "https://aviationweather.gov/api/data/stationinfo?ids=EGLC,LFPB,EDDM,LIML,LIMC&format=json",
+  "fetched_at": "2026-11-11T18:48:46.818800+00:00",
+  "response": [
+    {
+      "id": "EDDM",
+      "icaoId": "EDDM",
+      "iataId": "MUC",
+      "faaId": null,
+      "wmoId": "10866",
+      "site": "Munich Intl",
+      "lat": 48.348,
+      "lon": 11.813,
+      "elev": 445,
+      "state": "BY",
+      "country": "DE",
+      "priority": 2,
+      "siteType": [
+        "METAR",
+        "TAF"
+      ]
+    },
+    {
+      "id": "EGLC",
+      "icaoId": "EGLC",
+      "iataId": "LCY",
+      "faaId": null,
+      "wmoId": null,
+      "site": "London City Arpt",
+      "lat": 51.505,
+      "lon": 0.055,
+      "elev": 10,
+      "state": "EN",
+      "country": "GB",
+      "priority": 6,
+      "siteType": [
+        "METAR",
+        "TAF"
+      ]
+    },
+    {
+      "id": "LFPB",
+      "icaoId": "LFPB",
+      "iataId": "LBG",
+      "faaId": null,
+      "wmoId": "07150",
+      "site": "Paris/Le Bourge Arpt",
+      "lat": 48.967,
+      "lon": 2.428,
+      "elev": 50,
+      "state": "ID",
+      "country": "FR",
+      "priority": 6,
+      "siteType": [
+        "METAR",
+        "TAF"
+      ]
+    },
+    {
+      "id": "LIMC",
+      "icaoId": "LIMC",
+      "iataId": "MXP",
+      "faaId": null,
+      "wmoId": "16066",
+      "site": "Milan/Malpensa Arpt",
+      "lat": 45.631,
+      "lon": 8.728,
+      "elev": 221,
+      "state": "MI",
+      "country": "IT",
+      "priority": 2,
+      "siteType": [
+        "METAR",
+        "TAF"
+      ]
+    },
+    {
+      "id": "LIML",
+      "icaoId": "LIML",
+      "iataId": "LIN",
+      "faaId": null,
+      "wmoId": "16080",
+      "site": "Milan/Linate Arpt",
+      "lat": 45.461,
+      "lon": 9.263,
+      "elev": 109,
+      "state": "MI",
+      "country": "IT",
+      "priority": 4,
+      "siteType": [
+        "METAR",
+        "TAF"
+      ]
+    }
+  ]
+}

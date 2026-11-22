@@ -1,4 +1,6 @@
 export type SideName = "Up" | "Down";
+/** Which side LIVE may buy (LIVE_SIDES). Paper always trades both. */
+export type LiveSides = "Both" | SideName;
 export type SessionBucket = "04:00-07:00" | "07:00-10:00" | "10:00-13:00" | "13:00-16:00" | "16:00-19:00" | "19:00-22:00" | "22:00-04:00";
 export type TwapSide = SideName | "Flat";
 export type QuoteSource = "book" | "best_bid_ask" | "price_change";
@@ -139,6 +141,21 @@ export interface ExecutionSimulation {
   snapshotTimestampMs: number;
   bookAssetId?: string;
   bookConditionId?: string;
+  /** Ask liquidity in the same REST book (capacity research: how many copy-traders a market could fill). */
+  depth?: AskDepth;
+}
+
+/** USD of asks for sale at or below each price: the top ask, +1c, +2c, +3c, the entry cap, and 99c. */
+export interface AskDepth {
+  topAsk: number;
+  usdAtTop: number;
+  usdPlus1c: number;
+  usdPlus2c: number;
+  usdPlus3c: number;
+  usdToCap: number;
+  usdTo99c: number;
+  cap: number;
+  levels: number;
 }
 
 export interface SellSimulation {
@@ -177,6 +194,7 @@ export interface VolGuardTag {
 }
 
 export interface PaperPosition {
+  settlementEntry?: import("./settlementEntryModel.js").SettlementEntryAssessment;
   id: string;
   market: string;
   conditionId: string;
@@ -198,6 +216,8 @@ export interface PaperPosition {
   volGuard?: VolGuardTag;
   /** Set when the entry happened inside a news blackout (live was blocked; paper trades on to measure it). */
   newsBlackout?: string;
+  /** Market-watch level at entry (GREEN / AMBER / RED), so warnings can be checked against results later. */
+  watchLevel?: import("./marketWatch.js").WatchLevel;
   chartBrain: ChartBrain;
   llmOpinion?: LlmOpinion;
   status: "OPEN" | "PENDING_RESOLUTION" | "CLOSED";
@@ -344,6 +364,7 @@ export interface LivePilotPosition {
   entryMode?: "normal_late" | "early_lock";
   safetyRatio?: number;
   volGuard?: VolGuardTag;
+  watchLevel?: import("./marketWatch.js").WatchLevel;
   orderId?: string;
   orderStatus?: string;
   status: LivePositionStatus;
@@ -366,6 +387,8 @@ export interface LivePilotState {
   armed: boolean;
   /** LIVE_WINDOWS_EAT schedule: whether new live entries are allowed right now. */
   window?: import("./liveWindows.js").LiveWindowStatus;
+  /** LIVE_SIDES: which side live may buy right now. */
+  sides?: LiveSides;
   killSwitch: boolean;
   stakeUsd: number;
   maxDailyLossUsd: number;
@@ -419,10 +442,13 @@ export interface TimeSyncHealth {
 }
 
 export interface DashboardSnapshot {
+  settlementEntry?: import("./settlementEntryModel.js").SettlementEntryAssessment;
   version: 9;
   mode: "paper";
   running: boolean;
   paused: boolean;
+  /** New paper entries stopped (live unaffected). */
+  paperPaused: boolean;
   now: string;
   market?: MarketInfo;
   remainingSeconds?: number;
@@ -452,6 +478,8 @@ export interface DashboardSnapshot {
     pendingSettlementUsd: number;
     equityUsd: number;
     realizedPnlUsd: number;
+    /** Realized P/L of paper positions closed today (LIVE_DAILY_TIMEZONE day, like live Today P/L). */
+    dailyRealizedPnlUsd: number;
     wins: number;
     losses: number;
     trades: number;
@@ -471,6 +499,7 @@ export interface DashboardSnapshot {
   liveReadiness: LiveReadiness;
   livePilot: LivePilotState;
   news?: import("./newsCalendar.js").NewsStatus;
+  marketWatch?: import("./marketWatch.js").MarketWatchStatus;
   alertsEnabled?: boolean;
   sessionPerformance: {
     timeZone: string;

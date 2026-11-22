@@ -1,0 +1,49 @@
+{
+  "version": "forex-first-screen-v1",
+  "status": "Frozen before downloading/analysing the full dataset; no parameter selection from results",
+  "executionEnabled": false,
+  "symbols": ["EURUSD", "GBPUSD"],
+  "data": {
+    "provider": "Dukascopy Bank public historical bid/ask minute candles",
+    "baseUrl": "https://www.dukascopy.com/datafeed",
+    "source": "https://www.dukascopy.com/swiss/english/marketwatch/historical/",
+    "start": "2024-01-02",
+    "endInclusive": "2026-11-13",
+    "developmentEnd": "2025-01-01",
+    "validationEnd": "2025-07-01",
+    "testStart": "2025-07-01",
+    "note": "Reference broker data, not FundedNext quotes or verified executable fills. Historical holdout, not forward trading."
+  },
+  "strategies": {
+    "momentum_proxy": "SAMMY-inspired proxy, NOT a port: completed M5 strong body >=60% of range; last three closes and highs/lows agree; close beyond close 3 bars ago; 1.5x M5 ATR14 stop, 5-40 pips; 2R target; enter 08:30-12:00 London, 90 minute maximum hold.",
+    "london_orb": "08:00-08:30 Europe/London mid-price opening range; completed M5 close crosses beyond range plus 0.5 pip; stop at opposite range boundary, distance 5-40 pips; 2R target; new entries 08:30-11:00 London.",
+    "trend_breakout": "Completed M15 close crosses beyond the prior 20 M15 highs/lows; direction agrees with EMA50; 1.5x M15 ATR14 stop, 5-40 pips; 2R target; new entries 08:30-14:00 London. This intraday candidate does NOT reproduce AQR's long-horizon research."
+  },
+  "execution": {
+    "signalUsesCompletedBarsOnly": true,
+    "entry": "Next minute open after the signal bar closes; buy ask, sell bid",
+    "exit": "Long exits bid, short exits ask; stops filled at worse opening price on gaps; stop first when stop and target share a minute; no price improvement on target gaps",
+    "forceFlat": "16:00 Europe/London, hence no overnight swaps modelled",
+    "maxOpenPositions": 1,
+    "maxTradesPerLondonDay": 2,
+    "riskBudgetUsdPerTrade": 15,
+    "riskIncludes": "Stop distance, assumed exit slippage and round-trip commission; round volume down to 0.01 lots; reference contract 100,000 units/lot",
+    "internalDailyLossStopUsd": 60,
+    "base": {"minimumSpreadPips": 0.8, "observedSpreadMultiplier": 1, "adverseSlippagePipsPerFill": 0.2, "commissionUsdPerLotRoundTrip": 10},
+    "stress": {"minimumSpreadPips": 1.6, "observedSpreadMultiplier": 2, "adverseSlippagePipsPerFill": 0.5, "commissionUsdPerLotRoundTrip": 10},
+    "commissionSource": "https://fundednext.com/general-rules/cfds/symbols-and-conditions",
+    "commissionUncertainty": "General rules say $5 per side. Use $10 round trip conservatively; actual account deal statement/specifications must resolve the charge before deployment.",
+    "margin": "Reference 1:100 leverage; reject if opening notional margin exceeds 20% of simulated equity; broker specifications remain unverified",
+    "scope": "Each strategy/pair tested separately. Do not sum these runs as a tradable portfolio. No news filter yet."
+  },
+  "accountReplay": {
+    "initialEquityUsd": 5941.81,
+    "staticLossFloorUsd": 5400,
+    "dailyLossAllowanceUsd": 300,
+    "phaseOneTargetEquityUsd": 6480,
+    "dailyClock": "Europe/Athens UTC+2/+3 approximation to broker reset. All positions close well before reset.",
+    "note": "Replay is historical, starting every split afresh at screenshot equity. Intraminute adverse equity is conservatively checked before favorable fills. This is not a prediction of passing."
+  },
+  "promotionGate": "No challenge deployment from this first screen. Require positive held-out net expectancy, robustness under cost stress and independent periods/pairs, tolerable drawdown and verification on FundedNext reference/demo data. Failed candidates remain failed; do not retune using the same holdout.",
+  "limitations": ["M1 bars cannot establish tick ordering or sub-30-second Quick Strike compliance", "No broker-specific slippage, rejection, stop-level or liquidity model", "No economic-calendar filter; results include news days", "Finite historical sample, two correlated FX pairs, historical selection and survivorship bias in commercial examples"]
+}

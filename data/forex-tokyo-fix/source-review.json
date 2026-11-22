@@ -1,0 +1,136 @@
+{
+  "reviewDate": "2026-11-16",
+  "candidate": "1kPips Kurosawa TokyoFixEA / Tokyo_Fix_USDJPY_M5",
+  "repository": "https://github.com/1kpips/kurosawa-trading-systems",
+  "commit": "c099d2b6fff0010cedfe649b251fcb2d1ee49393",
+  "license": "MIT (archived license retained)",
+  "sourceSnapshotScope": "Selected source files for static review only, not a complete deployable dependency tree. Tracking helper not archived because it references a private secrets include. No upstream code executed or installed in MT5.",
+  "files": [
+    {
+      "path": "README.md",
+      "gitBlobSha": "4bb79d82888c977e6cf70b47fdf377ffab3bd8b1",
+      "archivedUtf8Sha256": "b9b293a984cd89e23ffb972ba86a50bf88577a4c9cb513ba892c6fb4c2b81fdd"
+    },
+    {
+      "path": "LICENSE",
+      "gitBlobSha": "43308330f94f32aaf1383b6927d8af1496906cf2",
+      "archivedUtf8Sha256": "ad34ee277b44f021668e15de4eb97e6f960eaf0ddd3ceb457e1a60e163370c84"
+    },
+    {
+      "path": "Experts/KurosawaEA/Engines/TokyoFixEA.mq5",
+      "gitBlobSha": "0f9c21c3a92e0976cebaab210bfd0546902e49b3",
+      "archivedUtf8Sha256": "eb6e47e8f953c715ee060afe3d024e00f7a99258466045c8cc4096d342c2bc83"
+    },
+    {
+      "path": "Experts/KurosawaEA/Strategies/TokyoFix.mqh",
+      "gitBlobSha": "4416bfa31a519578347126ec39f4780c8c6ca726",
+      "archivedUtf8Sha256": "d74edde8c316a9659cb101cad1592e22cb447ab62f1caebd0b3ac27469985a68"
+    },
+    {
+      "path": "Experts/KurosawaEA/Inputs/TokyoFix_Inputs.mqh",
+      "gitBlobSha": "fddd5f8e706c272b7374b6112f6f4c5d55c2f9c3",
+      "archivedUtf8Sha256": "543ac8d2881264e95942a5a94869085b7d15cbc44b019e2f5dc47f12d114d7f0"
+    },
+    {
+      "path": "Experts/KurosawaEA/Helpers/KurosawaTime.mqh",
+      "gitBlobSha": "0f0bfde93434095c0871cdfe5d85795434190d9a",
+      "archivedUtf8Sha256": "04c54f66e937a657df1aedbb35a84eafa87226e8dfc73a93e03c3abbe2370abb"
+    },
+    {
+      "path": "Experts/KurosawaEA/Presets/Tokyo/Tokyo_Fix_USDJPY_M5_hol.set",
+      "gitBlobSha": "7d9589320c468a7f505ce0ed31dd64eea6e35286",
+      "archivedUtf8Sha256": "e7920c3cea741cf6263eb35848b9d7f30dc7817e4aed163f102ef71ede04d509"
+    },
+    {
+      "path": "Experts/KurosawaEA/Helpers/KurosawaPortfolio.mqh",
+      "gitBlobSha": "ce81680a19763cdaa58bc740080e417d9b3489e2",
+      "archivedUtf8Sha256": "7c6087e6aafb4d0b1182840af7f5d362b8685505636a334931826d292522425a"
+    },
+    {
+      "path": "Experts/KurosawaEA/Helpers/KurosawaHelpers.mqh",
+      "gitBlobSha": "4bafab03516107f63d90274ac49f6515b78bdae0",
+      "archivedUtf8Sha256": "47cbb42d3f94ac4fc05a191e22e79dd87e2977dd25099f0062d748470c39e919"
+    },
+    {
+      "path": "Experts/KurosawaEA/Helpers/KurosawaExecutor.mqh",
+      "gitBlobSha": "48484e16753b8640069e04ec517027ec76dd9384",
+      "archivedUtf8Sha256": "22998df2b23709aed2e55b9a553fe92488084610eccaf8417b582e89b5febba2"
+    },
+    {
+      "path": "Experts/KurosawaEA/Helpers/KurosawaRiskManager.mqh",
+      "gitBlobSha": "706c3b998c87f8a2077f21943ad918782364d285",
+      "archivedUtf8Sha256": "bba1d16a710b1584ad4e89691bdef819787ad23c5a8add0d3be8efbe2176fdf8"
+    },
+    {
+      "path": "Experts/KurosawaEA/Presets/Tokyo/Tokyo_Fix_USDJPY_M5.set",
+      "gitBlobSha": "e3e72a6967a505ee89ee1824f97ccd38c1033eb2",
+      "archivedUtf8Sha256": "dfc2c609f5edfe5636d654cf4c7fcd2c333feb1db790e7b8675e74abd3189072"
+    }
+  ],
+  "publishedEvidence": {
+    "source": "https://1kpips.com/en/presets/ea-tokyofix-usdjpy-m5",
+    "preset": "https://1kpips.com/en/preset/ea-tokyofix-usdjpy-m5/version/0.3.3",
+    "recentBacktest": {
+      "from": "2019-01-01",
+      "to": "2026-09-05",
+      "trades": 538,
+      "profitFactor": 2.1,
+      "realTickSharePercent": 7,
+      "label": "Publisher reported, not independently audited, selected historical window"
+    },
+    "olderBacktest": {
+      "from": "2010-01-01",
+      "to": "2018-12-31",
+      "trades": 464,
+      "profitFactor": 1.31,
+      "realTickSharePercent": 0,
+      "label": "Publisher-labelled out-of-sample period; generated-tick results"
+    },
+    "live": {
+      "trades": 5,
+      "winRatePercent": 80,
+      "profitFactor": 4.24,
+      "label": "Publisher's self-collected closed-trade telemetry, tiny sample, not independent broker proof"
+    },
+    "commission": "Published summaries inspected did not independently establish commission charged. Net label not taken as proof of realistic costs.",
+    "selectionBias": "Site-wide active EA aggregate positive, all-retired-included aggregate negative on review date. Do not infer the selected active list represents all trials."
+  },
+  "findings": [
+    {
+      "severity": "deployment blocker",
+      "file": "Experts/KurosawaEA/Engines/TokyoFixEA.mq5",
+      "issue": "g_exitAtServer initializes to 0; existing-position branch checks >0 before clock exit; OnInit does not reconstruct from position open time and OnTimer merely calls OnTick. With default InpMaxHoldMinutes=0, restarting while positioned disables the intended time exit."
+    },
+    {
+      "severity": "deployment blocker",
+      "file": "Experts/KurosawaEA/Helpers/KurosawaRiskManager.mqh",
+      "issue": "_RealizedSince includes only OUT/INOUT/OUT_BY deals, omits IN commissions and DEAL_FEE; actual observed FundedNext EURUSD commission is charged at entry. DailyLossLimitOK measures realized P/L, so it does not by itself implement FundedNext equity limits."
+    },
+    {
+      "severity": "risk defect",
+      "file": "Experts/KurosawaEA/Helpers/KurosawaRiskManager.mqh",
+      "issue": "Risk_Init sets trades_today and last_trade_time to zero on restart. Engine's g_lastJstYmdTried also resets. A restart in the entry window can permit another attempt/trade if the earlier trade closed."
+    },
+    {
+      "severity": "compatibility gap",
+      "issue": "No explicit $5,400 static challenge equity floor or exact $300 initial-balance-based daily loss implementation. Cannot treat generic percentage gates as a FundedNext compliance guard."
+    },
+    {
+      "severity": "privacy",
+      "file": "Experts/KurosawaEA/Inputs/TokyoFix_Inputs.mqh",
+      "issue": "Tracking and send-open default true. Static tracking-helper inspection found WebRequest POST to 1kpips.com, private-secrets include and trade-result handling. No tracking helper run or endpoint allowlisted."
+    },
+    {
+      "severity": "reproduction gap",
+      "issue": "Repository presets inspected are 0.1.0 and 0.3.0; website current preset is 0.3.3 with 0.03 lot. Source build 0.2.1 is separate from InpEaVersion input 0.1.0. Independent rule replay must not be described as exact binary/version backtest reproduction."
+    }
+  ],
+  "decision": "Reject the supplied EA for account deployment. Economic trading rule qualifies for one frozen independent broker-tick replay because code/rules are public, software is free and historical results can be scrutinized. It does not meet a verified-live-profitability bar.",
+  "clockSources": [
+    "https://help.fundednext.com/en/articles/8019672-what-is-fundednext-s-server-time",
+    "https://t.me/FundedNextOfficialCommunity/1058"
+  ],
+  "holidaySource": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html",
+  "ordersPlaced": false,
+  "sammyModified": false
+}

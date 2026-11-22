@@ -1,6 +1,25 @@
 import fs from "node:fs";
-import { config } from "./config.js";
+import { config, parseLiveSides } from "./config.js";
 import { DAY_NAMES, parseLiveWindows, parseSkipDays } from "./liveWindows.js";
+import type { LiveSides } from "./types.js";
+
+export const sidesLabel = (s: LiveSides) => (s === "Both" ? "both sides" : `${s} only`);
+
+/** LIVE SIDE toggle: which side live may buy. Saved to .env first, then applied, so it is all-or-nothing. */
+export function applyLiveSides(input: unknown): { ok: boolean; message: string; changes: string[] } {
+  try {
+    const raw = (input as { sides?: unknown } | null)?.sides;
+    if (typeof raw !== "string") throw new Error("Live side must be Both, Up or Down");
+    const next = parseLiveSides(raw);
+    if (next === config.liveSides) return { ok: true, message: `Live already trades ${sidesLabel(next)}`, changes: [] };
+    const change = `Live sides: ${sidesLabel(config.liveSides)} -> ${sidesLabel(next)}`;
+    writeEnv({ LIVE_SIDES: next });
+    config.liveSides = next;
+    return { ok: true, message: `Saved and applied: ${change}${next === "Both" ? "" : ` (paper still trades both)`}`, changes: [change] };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : String(err), changes: [] };
+  }
+}
 
 /** Live entry slots offered on the dashboard (EAT). Notes come from the Oct 2026 paper reviews. */
 export const WINDOW_SLOTS: { label: string; note: string }[] = [
@@ -37,11 +56,12 @@ const span = (label: string) => [toMin(label.slice(0, 5)), toMin(label.slice(6))
 /** A slot counts as selected when one configured window covers it completely. */
 function covered(label: string): boolean {
   const [a, b] = span(label);
-  return config.liveWindowsEat.some((w) => w.start < w.end && w.start <= a && w.end >= b);
+  return config.liveWindowsEat.some((w) => w.stakeUsd == null && w.start < w.end && w.start <= a && w.end >= b);
 }
 /** True when the window is exactly a run of offered slots (e.g. 22:00-23:00 = 22:00-22:30 + 22:30-23:00). */
-function representable(w: { start: number; end: number }): boolean {
-  if (w.start >= w.end) return false;
+function representable(w: { start: number; end: number; stakeUsd?: number }): boolean {
+  // A window with its own stake stays a custom entry so saving from the dashboard keeps its "@stake".
+  if (w.start >= w.end || w.stakeUsd != null) return false;
   const inside = WINDOW_SLOTS.map((s) => span(s.label)).filter(([a, b]) => a >= w.start && b <= w.end);
   return inside.reduce((t, [a, b]) => t + (b - a), 0) === w.end - w.start;
 }
@@ -49,7 +69,7 @@ function representable(w: { start: number; end: number }): boolean {
 export function currentSettings(pilotTradesUsed: number) {
   // Windows typed into .env by hand that no slot run represents are offered as extra "custom" slots,
   // so saving from the dashboard never drops them silently.
-  const custom = config.liveWindowsEat.filter((w) => !representable(w)).map((w) => ({ label: w.label, note: "custom", selected: true }));
+  const custom = config.liveWindowsEat.filter((w) => !representable(w)).map((w) => ({ label: w.label, note: w.stakeUsd != null ? `custom · $${w.stakeUsd} stake` : "custom", selected: true }));
   return {
     liveStakeUsd: config.liveStakeUsd,
     liveMaxDailyLossUsd: config.liveMaxDailyLossUsd,
@@ -71,7 +91,7 @@ function num(v: unknown, name: string, min: number, max: number, integer = false
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Writes KEY=value lines into .env, replacing the active line for each key or appending it. */
-function writeEnv(values: Record<string, string>): void {
+export function writeEnv(values: Record<string, string>): void {
   const file = ".env";
   const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
@@ -82,7 +102,9 @@ function writeEnv(values: Record<string, string>): void {
     else lines.splice(lines.at(-1) === "" ? lines.length - 1 : lines.length, 0, `${key}=${value}`);
   }
   const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, lines.join(eol));
+  fs.rmSync(tmp, { force: true }); // a fresh file gets the mode below
+  // .env holds the wallet key: owner read/write only (ignored on Windows).
+  fs.writeFileSync(tmp, lines.join(eol), { mode: 0o600 });
   fs.renameSync(tmp, file);
 }
 

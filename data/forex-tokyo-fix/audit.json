@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-16T18:58:07.477482+00:00",
+  "status": "passed",
+  "frozenPlanSha256": "9f6b7e35c605cef99204348b3dcbfd925f4c3904ee56f6312109451907f14b4c",
+  "scenarios": [
+    {
+      "scenario": "lower_fee",
+      "reconciledTrades": 175,
+      "netUsd": 141.44545893953364
+    },
+    {
+      "scenario": "higher_fee",
+      "reconciledTrades": 175,
+      "netUsd": 115.19545893953818
+    },
+    {
+      "scenario": "stress",
+      "reconciledTrades": 174,
+      "netUsd": 87.56224186142663
+    }
+  ],
+  "nonemptySessionCaches": 204,
+  "totalQuoteRecords": 1449081,
+  "terminalSafety": {
+    "checkedAt": "2026-11-16T18:58:07.474587+00:00",
+    "connected": true,
+    "algoTradingEnabled": false,
+    "openPositions": 0,
+    "pendingOrders": 0
+  },
+  "ordersPlaced": false,
+  "limitations": "Reconciliation validates implementation arithmetic and cached-record consistency, not historical quote provenance, actual fills or profitability outside the simulated sample."
+}

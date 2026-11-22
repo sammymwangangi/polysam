@@ -1,0 +1,44 @@
+; Tokyo_Fix_USDJPY_M5_hol.set   pv 0.3.0 (pv 0.1.0 + Japanese holiday calendar)
+; TokyoFixEA USDJPY M5: SELL at the 09:55 JST Tokyo fix on gotobi (5/10/15/20/25, rolled back) and
+; month-end days; pv 0.3.0 skips Japanese holidays (no banks, no fix) and rolls gotobi flows back past them; exit on the clock 25 minutes later, 20-pip protective stop, no take-profit.
+; Source: fix-time study 2026-09-10 on 2019-2026 M5 bars (see the site). Attach to the M5 chart.
+
+InpZone=Tokyo
+InpEaName=Tokyo_Fix_USDJPY_M5
+InpMagic=2026091004||2026091004||0||2026091004||N
+InpEaId=ea-tokyofix-usdjpy-m5
+InpEaVersion=0.1.0
+InpPresetVersion=0.3.0
+InpTargetPair=USDJPY
+InpTargetTf=5||0||0||49153||N
+InpStrictChartMatch=true||false||0||true||N
+InpTrackEnable=true||false||0||true||N
+InpTrackSendOpen=true||false||0||true||N
+InpStartHour=0||0||0||0||N
+InpEndHour=24||24||0||24||N
+InpUtcOffset=0||0||0||0||N
+InpFixHour=9||9||0||9||N
+InpFixMinute=55||55||0||55||N
+InpEntryDelayMin=0||0||0||0||N
+InpEntryWindowMin=10||10||0||10||N
+InpHoldMinutes=25||25||0||25||N
+InpDayFilter=1||0||0||3||N
+InpSide=-1||-1||0||-1||N
+InpStopPips=20.0||20.0||0||20.0||N
+InpDeviationPoints=20||20||0||20||N
+InpUseRiskSizing=false||false||0||true||N
+InpRiskPercent=0.25||0.25||0||0.25||N
+InpFixedLot=0.01||0.01||0||0.01||N
+InpMaxLotCap=0.0||0.0||0||0.0||N
+InpMaxTradesPerDay=1||1||0||1||N
+InpMaxSpreadPoints=15||15||0||15||N
+InpMaxConsecLosses=0||0||0||0||N
+InpResetConsecLossDaily=true||false||0||true||N
+InpDailyLossLimitPercent=3.0||3.0||0||3.0||N
+InpCooldownMinutes=0||0||0||0||N
+InpMaxHoldMinutes=0||0||0||0||N
+InpUseTrailing=false||false||0||true||N
+InpTrailStartR=0.0||0.0||0||0.0||N
+InpTrailStepAtrMult=0.0||0.0||0||0.0||N
+InpSkipJpHolidays=true||false||0||true||N
+

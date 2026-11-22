@@ -1,0 +1,10 @@
+MM_LABEL=fair value 6c
+MM_ASSETS=eth,btc
+MM_PORT=8496
+MM_PAPER_BANKROLL_USD=10000
+MM_DAILY_LOSS_LIMIT_USD=1000
+REAL_ACCOUNT_MODE=off
+# Same as fv3 with a wider margin: 6c + 2 x (how much the chance moves on a typical 1-second Binance move).
+MM_FAIR_VALUE=true
+MM_FV_EDGE=0.06
+MM_FV_RISK_MULT=2

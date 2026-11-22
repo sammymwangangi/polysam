@@ -1,0 +1,28 @@
+{
+  "name": "open",
+  "path": "/v2/positions",
+  "params": {
+    "user": "0x6ff2cb14da8be7eb57541d250a0196c5f295f140",
+    "status": "OPEN",
+    "include_archived": "true",
+    "filter_amount": 0,
+    "sort_by": "TIMESTAMP",
+    "sort_direction": "ASC"
+  },
+  "rows": 1507,
+  "pages": [
+    {
+      "page": 1,
+      "rows": 1000,
+      "fetched_at": "2026-11-11T18:13:16.494560+00:00",
+      "sha256": "86ca671bfc364d4766f501cd3185ca24f47ebe58a79207bc071933e589918536"
+    },
+    {
+      "page": 2,
+      "rows": 507,
+      "fetched_at": "2026-11-11T18:13:17.424946+00:00",
+      "sha256": "55b9d315ba94c84ee702392ee7424f488010c5ac945d547ef20376059fd05ec0"
+    }
+  ],
+  "exhausted": true
+}

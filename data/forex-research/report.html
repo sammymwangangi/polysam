@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Forex research — first screen</title><style>body{font:16px system-ui;margin:35px auto;max-width:1200px;padding:0 20px;color:#18212b}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px;border-bottom:1px solid #ccd;text-align:left}img{width:100%}pre{white-space:pre-wrap;background:#f4f6f8;padding:16px}.note{background:#fff3c8;padding:14px}</style></head><body><p id="broker-cost-correction" style="padding:16px;background:#fff0bd;border:1px solid #c89525"><strong>Cost correction, 16 November 2026:</strong> subsequent account inspection established $5/lot round-trip commission for four observed EURUSD positions; this study assumed $10/lot. Current broker spreads and direction-specific swaps also differ from some modelling assumptions. These are assumption-based scenarios, not final FundedNext account-specific verdicts. Results have not been recalculated. <a href="../forex-broker-review/report.html">Read the measured-cost audit and its limitations.</a></p><h1>Forex research: first historical screen</h1><p id="verdict"><strong>Verdict: none of the three fixed intraday candidates merits challenge deployment.</strong> All six normal-cost strategy/pair combinations lost in the historical holdout, five crossed the challenge loss floor, and none reached the target. Higher-cost runs also lost. This conclusion applies to these rules and assumptions, not to every forex strategy.</p><p class="note">SIMULATION. No challenge account connected and no orders placed. Each row is a separate one-pair experiment, not a combined portfolio. Reference broker data and assumed execution costs are not FundedNext fills.</p><p>Frozen rules: forex-first-screen-v1. Development: 2024; validation: January–June 2025; historical holdout: July 2025–13 November 2026. No parameter search or strategy selection was performed on these results. $15 maximum planned stop risk including estimated costs, volume rounded down. No grid, averaging down or Martingale.</p><img src="holdout-equity.png" alt="Held-out cumulative simulated P&L"><h2>Held-out results after costs</h2><table><tr><th>Pair</th><th>Strategy</th><th>Cost</th><th>Trades</th><th>Win rate</th><th>Net</th><th>Profit factor</th><th>Closed daily drawdown</th><th>First rule breach</th></tr><tr><td>EURUSD</td><td>momentum_proxy</td><td>base</td><td>442</td><td>30.8%</td><td>$-1776.48</td><td>0.56</td><td>$1822.71</td><td>2025-09-30 08:10:00+00:00</td></tr><tr><td>EURUSD</td><td>momentum_proxy</td><td>stress</td><td>445</td><td>23.8%</td><td>$-2849.11</td><td>0.37</td><td>$2857.80</td><td>2025-09-03 07:35:00+00:00</td></tr><tr><td>EURUSD</td><td>london_orb</td><td>base</td><td>410</td><td>36.8%</td><td>$-609.69</td><td>0.83</td><td>$810.35</td><td>2026-02-17 11:49:00+00:00</td></tr><tr><td>EURUSD</td><td>london_orb</td><td>stress</td><td>413</td><td>33.9%</td><td>$-1142.27</td><td>0.69</td><td>$1256.62</td><td>2026-01-13 08:35:00+00:00</td></tr><tr><td>EURUSD</td><td>trend_breakout</td><td>base</td><td>466</td><td>31.3%</td><td>$-1288.20</td><td>0.71</td><td>$1393.54</td><td>2025-11-25 11:10:00+00:00</td></tr><tr><td>EURUSD</td><td>trend_breakout</td><td>stress</td><td>469</td><td>26.9%</td><td>$-2080.80</td><td>0.57</td><td>$2126.65</td><td>2025-10-27 13:40:00+00:00</td></tr><tr><td>GBPUSD</td><td>momentum_proxy</td><td>base</td><td>601</td><td>33.4%</td><td>$-1987.22</td><td>0.63</td><td>$2066.27</td><td>2025-09-25 10:16:00+00:00</td></tr><tr><td>GBPUSD</td><td>momentum_proxy</td><td>stress</td><td>605</td><td>27.9%</td><td>$-3226.77</td><td>0.46</td><td>$3248.26</td><td>2025-08-26 07:38:00+00:00</td></tr><tr><td>GBPUSD</td><td>london_orb</td><td>base</td><td>400</td><td>37.8%</td><td>$-341.99</td><td>0.90</td><td>$500.08</td><td>none in replay</td></tr><tr><td>GBPUSD</td><td>london_orb</td><td>stress</td><td>405</td><td>35.6%</td><td>$-737.35</td><td>0.79</td><td>$865.64</td><td>2026-02-17 11:50:00+00:00</td></tr><tr><td>GBPUSD</td><td>trend_breakout</td><td>base</td><td>461</td><td>31.5%</td><td>$-1265.84</td><td>0.71</td><td>$1401.25</td><td>2025-11-21 09:09:00+00:00</td></tr><tr><td>GBPUSD</td><td>trend_breakout</td><td>stress</td><td>463</td><td>30.5%</td><td>$-1589.91</td><td>0.65</td><td>$1713.70</td><td>2025-11-13 09:00:00+00:00</td></tr></table><p>Research curves deliberately continue after a hypothetical breach so the full strategy can be assessed; a real challenge would have ended at the first breach. These curves must not be presented as achievable account growth. First target/breach checks are reported separately in report.json.</p><h2>Frozen entry and exit rules</h2><ul><li><strong>momentum_proxy</strong>: SAMMY-inspired proxy, NOT a port: completed M5 strong body &gt;=60% of range; last three closes and highs/lows agree; close beyond close 3 bars ago; 1.5x M5 ATR14 stop, 5-40 pips; 2R target; enter 08:30-12:00 London, 90 minute maximum hold.</li><li><strong>london_orb</strong>: 08:00-08:30 Europe/London mid-price opening range; completed M5 close crosses beyond range plus 0.5 pip; stop at opposite range boundary, distance 5-40 pips; 2R target; new entries 08:30-11:00 London.</li><li><strong>trend_breakout</strong>: Completed M15 close crosses beyond the prior 20 M15 highs/lows; direction agrees with EMA50; 1.5x M15 ATR14 stop, 5-40 pips; 2R target; new entries 08:30-14:00 London. This intraday candidate does NOT reproduce AQR&#x27;s long-horizon research.</li></ul><h2>Costs and execution</h2><pre>{
+  &quot;signalUsesCompletedBarsOnly&quot;: true,
+  &quot;entry&quot;: &quot;Next minute open after the signal bar closes; buy ask, sell bid&quot;,
+  &quot;exit&quot;: &quot;Long exits bid, short exits ask; stops filled at worse opening price on gaps; stop first when stop and target share a minute; no price improvement on target gaps&quot;,
+  &quot;forceFlat&quot;: &quot;16:00 Europe/London, hence no overnight swaps modelled&quot;,
+  &quot;maxOpenPositions&quot;: 1,
+  &quot;maxTradesPerLondonDay&quot;: 2,
+  &quot;riskBudgetUsdPerTrade&quot;: 15,
+  &quot;riskIncludes&quot;: &quot;Stop distance, assumed exit slippage and round-trip commission; round volume down to 0.01 lots; reference contract 100,000 units/lot&quot;,
+  &quot;internalDailyLossStopUsd&quot;: 60,
+  &quot;base&quot;: {
+    &quot;minimumSpreadPips&quot;: 0.8,
+    &quot;observedSpreadMultiplier&quot;: 1,
+    &quot;adverseSlippagePipsPerFill&quot;: 0.2,
+    &quot;commissionUsdPerLotRoundTrip&quot;: 10
+  },
+  &quot;stress&quot;: {
+    &quot;minimumSpreadPips&quot;: 1.6,
+    &quot;observedSpreadMultiplier&quot;: 2,
+    &quot;adverseSlippagePipsPerFill&quot;: 0.5,
+    &quot;commissionUsdPerLotRoundTrip&quot;: 10
+  },
+  &quot;commissionSource&quot;: &quot;https://fundednext.com/general-rules/cfds/symbols-and-conditions&quot;,
+  &quot;commissionUncertainty&quot;: &quot;General rules say $5 per side. Use $10 round trip conservatively; actual account deal statement/specifications must resolve the charge before deployment.&quot;,
+  &quot;margin&quot;: &quot;Reference 1:100 leverage; reject if opening notional margin exceeds 20% of simulated equity; broker specifications remain unverified&quot;,
+  &quot;scope&quot;: &quot;Each strategy/pair tested separately. Do not sum these runs as a tradable portfolio. No news filter yet.&quot;
+}</pre><h2>Data quality</h2><pre>[
+  {
+    &quot;symbol&quot;: &quot;EURUSD&quot;,
+    &quot;validLondonSessions&quot;: 745,
+    &quot;excludedSessions&quot;: [
+      {
+        &quot;date&quot;: &quot;2024-12-25&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2025-01-01&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2025-12-25&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2026-01-01&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      }
+    ],
+    &quot;weekdayDatesWithNoSessionRows&quot;: []
+  },
+  {
+    &quot;symbol&quot;: &quot;GBPUSD&quot;,
+    &quot;validLondonSessions&quot;: 745,
+    &quot;excludedSessions&quot;: [
+      {
+        &quot;date&quot;: &quot;2024-12-25&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2025-01-01&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2025-12-25&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      },
+      {
+        &quot;date&quot;: &quot;2026-01-01&quot;,
+        &quot;reason&quot;: &quot;no positive quoted volume&quot;
+      }
+    ],
+    &quot;weekdayDatesWithNoSessionRows&quot;: []
+  }
+]</pre><h2>Limits and next evidence</h2><p>No challenge deployment from this first screen. Require positive held-out net expectancy, robustness under cost stress and independent periods/pairs, tolerable drawdown and verification on FundedNext reference/demo data. Failed candidates remain failed; do not retune using the same holdout.</p><ul><li>M1 bars cannot establish tick ordering or sub-30-second Quick Strike compliance</li><li>No broker-specific slippage, rejection, stop-level or liquidity model</li><li>No economic-calendar filter; results include news days</li><li>Finite historical sample, two correlated FX pairs, historical selection and survivorship bias in commercial examples</li><li>Mid-price highs/lows used for indicators are averages of separate bid/ask candle extremes; they are not reconstructed simultaneous tick midpoints.</li><li>Missing session days are excluded and listed; no prices are filled across outages. Excluding these days may bias results.</li><li>Intrabar equity drawdown checks use conservative ordering, including possible favorable price before adverse price. Closed daily drawdown uses end-of-day equity only.</li><li>Bootstrap intervals resample four-week blocks; they quantify sample uncertainty, not a guarantee or probability of future profits.</li></ul><p>See comparison.csv for all periods, trades.csv for every simulated fill, report.json for machine-readable evidence, and frozen-plan.json/data-manifest.json for rules, source URLs and hashes.</p><h2>Research sources and commercial bot review</h2><p>Commercial performance figures are vendor disclosures, not an independent audit or a purchase recommendation. Exact proprietary rules were unavailable and were not replicated.</p><ul><li><a href="https://www.aqr.com/insights/research/journal-article/time-series-momentum">Time Series Momentum â€” Moskowitz, Ooi, Pedersen / AQR</a>: Long-horizon, diversified institutional research does not prove a five-minute single-pair forex strategy. The M15 trend candidate is an independent first screen, not a replication of this paper.</li><li><a href="https://www.valerytrading.com/products/night-hunter">Night Hunter Pro</a>: Worth studying as an execution-sensitive strategy class. Do not buy, reproduce unknown rules, assume the account is representative, or claim compatibility at the published risk level with a 10% static challenge limit.</li><li><a href="https://www.valerytrading.com/products/waka-waka">Waka Waka</a>: Reject as a template for this account and the user&#x27;s no-Martingale preference: grid averaging introduces basket tail risk; published drawdown far exceeds 10%. A grid is not automatically Martingale, but unknown loss-recovery sizing is unsuitable here.</li><li><a href="https://help.darwinex.com/risk-manager">Darwinex Risk Engine</a>: Investor DARWIN risk is scaled independently of the underlying trader. A DARWIN curve is not the unmodified EA&#x27;s account curve; portfolio/risk overlays matter when comparing performance.</li><li><a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/">Dukascopy historical data</a>: Reference bid/ask data for the reproducible backtest, not the user&#x27;s execution feed. Raw downloaded files are cached and hashed.</li><li><a href="https://fundednext.com/general-rules/cfds/trading-objectives">FundedNext account model</a>: Stellar 2-Step: 8% Phase 1 target, 5% daily allowance, 10% static overall floor, minimum 5 days; MT5 EA permission below $50k with add-on and distinct strategy rules. Simulated evaluation, not $6,000 withdrawable personal funds.</li></ul><h2>Reproduce on this Windows workspace</h2><pre>python -m venv .venv-forex
+.venv-forex/Scripts/python.exe -m pip install -r scripts/forex-requirements.txt
+npm run test:forex
+npm run forex:data
+npm run forex:report</pre><p>Files: <a href="comparison.csv">all-period comparison CSV</a> · <a href="trades.csv">simulated fills CSV</a> · <a href="report.json">complete results JSON</a> · <a href="frozen-plan.json">frozen rules</a> · <a href="data-manifest.json">data provenance</a> · <a href="source-review.json">source review</a></p><p><a href="audit.json">Independent fill audit</a> · <a href="verdict.json">Decision record</a></p></body></html>

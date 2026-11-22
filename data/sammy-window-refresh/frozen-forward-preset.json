@@ -1,0 +1,22 @@
+{
+  "frozenAt": "2026-11-17T11:38:09.792526+00:00",
+  "status": "PAPER COMPARISON ONLY \u2014 no live configuration change",
+  "windowsEat": [
+    "12:25-12:40",
+    "22:10-22:20",
+    "22:30-22:45"
+  ],
+  "baselineWindowsEat": [
+    "11:05-11:30",
+    "12:20-12:50",
+    "13:25-14:00",
+    "21:00-21:30",
+    "22:05-22:30",
+    "22:30-23:00"
+  ],
+  "sourceReportSha256": "8f75514a30a9fa9d347b7b835cee6619c4fbb74f9fadc0a10e2acdd70abdd3e6",
+  "selection": "All intervals selected retrospectively. Evaluate only new entries opened after frozenAt; never move the start date backward.",
+  "dataSource": "Existing SAMMY cloud paper ledger continues observing all entries; no extra bot or real orders required.",
+  "reviewCheckpoint": "30 new selected paper entries with coverage, actual and hold-normalized P/L, rejected baselines and loss clusters disclosed. No automatic live qualification.",
+  "liveSettingsChanged": false
+}

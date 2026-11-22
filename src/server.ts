@@ -6,19 +6,16 @@ import { fileURLToPath } from "node:url";
 import { config } from "./config.js";
 import { RuntimeStore } from "./runtimeStore.js";
 import { SammyEngine } from "./engine.js";
+import { writeEnv } from "./settings.js";
+import { DashboardStream, sendDashboardSnapshot } from "./dashboardStream.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, "../public");
 const store = new RuntimeStore();
 const engine = new SammyEngine(store);
 
-const clients = new Set<ServerResponse>();
-store.subscribe((snapshot) => {
-  const payload = `data: ${JSON.stringify(snapshot)}\n\n`;
-  for (const client of clients) {
-    try { client.write(payload); } catch { clients.delete(client); }
-  }
-});
+const dashboardStream = new DashboardStream(() => store.snapshot());
+store.subscribe(() => dashboardStream.changed());
 
 function sendJson(res: ServerResponse, status: number, data: unknown) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -44,12 +41,10 @@ function serveFile(res: ServerResponse, filename: string, type: string) {
 
 const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
-  if (url.pathname === "/api/snapshot" && req.method === "GET") return sendJson(res, 200, store.snapshot());
+  if (url.pathname === "/api/snapshot" && req.method === "GET") return sendDashboardSnapshot(req, res, store.snapshot());
   if (url.pathname === "/api/account" && req.method === "GET") return sendJson(res, 200, store.snapshot().realAccount);
   if (url.pathname === "/api/events" && req.method === "GET") {
-    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", connection: "keep-alive", "x-accel-buffering": "no" });
-    res.write(`data: ${JSON.stringify(store.snapshot())}\n\n`);
-    clients.add(res); req.on("close", () => clients.delete(res)); return;
+    dashboardStream.add(req, res, { patches: url.searchParams.get("patches") === "1" }); return;
   }
   if (url.pathname === "/api/control/pause" && req.method === "POST") {
     store.setPaused(true); store.log({ action: "PAUSE", reason: "operator paused new entries", gate: "operator" });
@@ -59,6 +54,15 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
     store.setPaused(false); store.log({ action: "RESUME", reason: "operator resumed new entries", gate: "operator" });
     return sendJson(res, 200, { ok: true, paused: false });
   }
+  // Paper-only pause: saved to .env (PAPER_PAUSED) so it survives a restart. Live is not affected.
+  if ((url.pathname === "/api/control/paper-pause" || url.pathname === "/api/control/paper-resume") && req.method === "POST") {
+    const paperPaused = url.pathname.endsWith("paper-pause");
+    try { writeEnv({ PAPER_PAUSED: String(paperPaused) }); } catch (err) { console.error("[settings] could not save PAPER_PAUSED", err); }
+    config.paperPaused = paperPaused;
+    store.setPaperPaused(paperPaused);
+    store.log({ action: paperPaused ? "PAPER_PAUSE" : "PAPER_RESUME", reason: paperPaused ? "operator paused new PAPER entries (live unaffected)" : "operator resumed paper entries", gate: "operator" });
+    return sendJson(res, 200, { ok: true, paperPaused });
+  }
   if (url.pathname === "/api/live/arm" && req.method === "POST") {
     void engine.armLive().then((out) => sendJson(res, out.ok ? 200 : 409, out)); return;
   }
@@ -67,6 +71,16 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
   if (url.pathname === "/api/live/reset-kill" && req.method === "POST") return sendJson(res, 200, engine.resetLiveKill());
   if (url.pathname === "/api/live/flatten" && req.method === "POST") {
     void engine.flattenLive().then((out) => sendJson(res, out.ok ? 200 : 409, out)); return;
+  }
+  if (url.pathname === "/api/live/sides" && req.method === "POST") {
+    void readSettingsBody(req).then((body) => { const out = engine.updateLiveSides(body); sendJson(res, out.ok ? 200 : 400, out); })
+      .catch((err) => sendJson(res, 400, { ok: false, message: err instanceof Error ? err.message : String(err), changes: [] }));
+    return;
+  }
+  if (url.pathname === "/api/watch/refresh" && req.method === "POST") {
+    void readSettingsBody(req).then(() => { const out = engine.refreshWatchBrief(); sendJson(res, out.ok ? 200 : 409, out); })
+      .catch((err) => sendJson(res, 400, { ok: false, message: err instanceof Error ? err.message : String(err) }));
+    return;
   }
   if (url.pathname === "/api/settings" && req.method === "GET") return sendJson(res, 200, engine.getSettings());
   if (url.pathname === "/api/settings" && req.method === "POST") {
@@ -89,6 +103,7 @@ const server = http.createServer((req: IncomingMessage, res: ServerResponse) => 
   }
   if (url.pathname === "/styles.css") return serveFile(res, "styles.css", "text/css; charset=utf-8");
   if (url.pathname === "/app.js") return serveFile(res, "app.js", "text/javascript; charset=utf-8");
+  if (url.pathname === "/dashboard-state.js") return serveFile(res, "dashboard-state.js", "text/javascript; charset=utf-8");
   if (url.pathname === "/" || url.pathname === "/index.html") return serveFile(res, "index.html", "text/html; charset=utf-8");
   res.writeHead(404); res.end("Not found");
 });
@@ -110,5 +125,5 @@ for (const ev of ["uncaughtException", "unhandledRejection"] as const) {
     void alerts.flush(4_000).finally(() => process.exit(1));
   });
 }
-process.on("SIGINT", () => { alerts.send("⏹ Stopped (Ctrl+C)."); engine.stop(); void alerts.flush(2_000).finally(() => server.close(() => process.exit(0))); });
-process.on("SIGTERM", () => { engine.stop(); server.close(() => process.exit(0)); });
+process.on("SIGINT", () => { alerts.send("⏹ Stopped (Ctrl+C)."); dashboardStream.close(); engine.stop(); void alerts.flush(2_000).finally(() => server.close(() => process.exit(0))); });
+process.on("SIGTERM", () => { dashboardStream.close(); engine.stop(); server.close(() => process.exit(0)); });

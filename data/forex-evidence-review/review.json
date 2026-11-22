@@ -1,0 +1,97 @@
+{
+  "reviewDate": "2026-11-16",
+  "purpose": "Select from demonstrated strategies before coding another generic hypothesis",
+  "ordersPlaced": false,
+  "sammyModified": false,
+  "conclusion": "The Tokyo-fix candidate retains positive 2024-2026 results after execution corrections, but failed the 2018-2023 broker-history extension. Combined higher-fee result: 439 simulated trades, minus USD90.53, PF0.78. No candidate currently meets the deployment evidence standard.",
+  "selectionRequirements": [
+    "Public broker/platform-linked performance with deposit-aware returns, equity drawdown, costs and loss sizes; distinguish live, simulated and vendor-only claims",
+    "A documented complete algorithm, source code, or the exact legitimately available EA and matching version/settings; do not call a generic proxy a replication",
+    "Feasible access and deployment cost for the user's limited resources",
+    "Compatibility with the specific FundedNext account rules, including EA permissions and prohibited copying/exploitation methods",
+    "Replay the equity path against the account's static floor and daily allowance; peak-to-trough drawdown percentages alone do not establish a static-floor breach",
+    "Verify broker-specific spreads, slippage, fees and swaps before making an account-specific profitability claim"
+  ],
+  "candidates": [
+    {
+      "name": "Finbou Thales / DARWIN THA",
+      "sources": [
+        "https://www.darwinex.com/invest/THA",
+        "https://www.finbou.com/",
+        "https://blog.thales.darwinex.com/hubfs/Thales/Investor%20Letter/H1_2022.pdf"
+      ],
+      "evidence": "Darwinex states strategy trading there since 15 January 2017. Its DARWIN risk is independently scaled. Manager's H1 2022 letter reports +24.36% net of fees for the 9% VaR variant; this is a historical half-year result, not current profitability or the identical DARWIN risk setting.",
+      "importantLimit": "Current return/drawdown chart values did not render in the accessible page. No independent calculation of its full current performance was completed.",
+      "reproducibility": "Proprietary strategy; operator states professional/institutional clients only. No complete public rules or EA verified.",
+      "decision": "Credible lead for studying documented professional trading, not a reproducible bot recommendation for this account. Do not invent a news-trading proxy and claim it is Thales."
+    },
+    {
+      "name": "Night Hunter Pro",
+      "sources": [
+        "https://www.mql5.com/en/signals/856907",
+        "https://www.mql5.com/en/market/product/68327",
+        "https://www.valerytrading.com/products/night-hunter"
+      ],
+      "evidence": "The accessible MQL5 signal showed 2185 trades, 67.55% profitable, profit factor 1.22, average profit A$0.64, average loss A$1.10, worst trade -A$22.78, relative balance drawdown 13.91%. Platform also flagged concentration of growth in a small number of days. Snapshot values are time dependent.",
+      "reproducibility": "Exact commercial MT5 EA exists; public performance account uses MT4 at IC Markets, not the user's MT5 evaluation. Seller says no grid/martingale and a stop on each trade. Proprietary internals not audited.",
+      "access": "MQL5 MT5 listing: $2800. Vendor portfolio subscription page: $1497/year. Official MetaTrader help permits free Market demo evaluation in Strategy Tester only; not automatic permission for free forward/live use.",
+      "decision": "A concrete actual-EA research lead, not a purchase recommendation. Narrow performance margin, execution sensitivity, platform/version differences and cost prevent endorsing it for the user's remaining funds. Do not subscribe to its copy signal or claim FundedNext compatibility from marketing."
+    },
+    {
+      "name": "FX fixing-time return reversals",
+      "sources": [
+        "https://onlinelibrary.wiley.com/doi/abs/10.1111/jofi.13306",
+        "https://wrap.warwick.ac.uk/id/eprint/177333/1/WRAP-foreign-exchange-fixings-returns-around-clock-Mueller-2023.pdf"
+      ],
+      "evidence": "Authors document a persistent intraday pattern around benchmark fixes, but explicitly report significantly negative transaction-cost-adjusted returns for the client-market implementation.",
+      "decision": "Reject as a small retail-account test candidate on this evidence. A visible market pattern is insufficient; no new local backtest needed to rediscover the reported cost problem."
+    },
+    {
+      "name": "Robot Wealth New York momentum reversal",
+      "sources": [
+        "https://media.robotwealth.com/wp-content/uploads/2020/06/21161848/Reversal-in-NY-Time-Backtesting-Multiple-Currencies.pdf",
+        "https://robotwealth.com/index-of-strategies/"
+      ],
+      "evidence": "The publisher's own example reports 0.8-0.9 pips average pre-cost profit per trade and failure after its estimated retail costs. Its index marks FX Momentum Reversal as not traded/not updated.",
+      "decision": "Reject before coding another test. Do not promote the attractive pre-cost Sharpe ratio as evidence of retail profitability."
+    },
+    {
+      "name": "TWYG breakout portfolio",
+      "sources": [
+        "https://www.darwinexzero.com/blog/jeffrey-heyliger-twyg-algorithmic-strategy-process"
+      ],
+      "evidence": "Broker-published October 2026 interview describes an algorithmic breakout portfolio, broker-tick testing, parameter stability, multiple markets and retirement rules. Trader says the same systems run on personal capital; that statement is not an independent audit of the personal account.",
+      "reproducibility": "Interview gives development method but not complete executable strategies/settings. Darwinex Zero track record must not be equated automatically to a conventional live-funded brokerage account.",
+      "decision": "Useful primary-source process evidence, insufficient to nominate an exact system for replication."
+    },
+    {
+      "name": "Published long-horizon currency/time-series momentum",
+      "sources": [
+        "https://www.aqr.com/insights/datasets/time-series-momentum-original-paper-data",
+        "https://www.bis.org/publications/working-paper-366-currency-momentum-strategies"
+      ],
+      "evidence": "Documented historical research and rules provide a stronger research foundation than ad hoc intraday indicators. Original AQR factors use 12-month signals and monthly holding, not the H4 proxy screened earlier.",
+      "decision": "Research evidence does not establish current retail CFD profitability. Currency universe, financing and holding periods must be matched; do not relabel an intraday proxy as a replication."
+    },
+    {
+      "name": "Kurosawa TokyoFixEA USDJPY",
+      "sources": [
+        "https://github.com/1kpips/kurosawa-trading-systems",
+        "https://1kpips.com/en/presets/ea-tokyofix-usdjpy-m5"
+      ],
+      "evidence": "Independent fixed-rule replay on 1,449,081 broker quote records, 2024-01-02 to 2026-11-13. Higher-fee scenario: 175 completed simulated trades, net USD115.20, PF1.83. Eight excluded sessions. Stress: 174 trades, net USD87.56, PF1.60, nine exclusions. No untouched-holdout or independently verified live-performance claim.",
+      "decision": "Do not deploy or increase lot size. Positive recent payment-date pattern, negative older replication, material execution sensitivity. No parameter tuning or live orders.",
+      "localReport": "../forex-tokyo-fix/report.html",
+      "audit": "../forex-tokyo-fix/audit.json",
+      "deepReport": "../forex-tokyo-deep/report.html",
+      "deepAudit": "../forex-tokyo-deep/audit.json",
+      "deepEvidence": "9,652,657 quote records across requested original, older and control sessions; 26 weekend-open clock checks; 4303 exported simulated trade rows reconciled. Current USDJPY commission and independent quote provenance still unverified."
+    }
+  ],
+  "platformSources": [
+    "https://fundednext.com/general-rules/cfds/what-is-forbidden",
+    "https://help.fundednext.com/en/articles/8020763-is-ea-allowed-in-fundednext",
+    "https://www.metatrader5.com/en/terminal/help/algotrading/testing"
+  ],
+  "nextWorkStandard": "Before another strategy implementation, provide a named source, demonstrated net performance with limitations, complete accessible rules/software, a feasible cost and a specific validation plan. Do not manufacture a profitable recommendation when these conditions are not met."
+}

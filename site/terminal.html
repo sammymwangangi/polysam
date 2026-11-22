@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAMMY Terminal · Polymarket Up/Down markets live</title>
+  <meta name="description" content="Live view of Polymarket's 5- and 15-minute crypto Up/Down markets: price to beat, live settlement price, odds, depth, Market Watch and news.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="term-body">
+  <div class="tbar">
+    <div class="tbar-in">
+      <a class="logo" href="/"><span class="logo-mark">S</span><span>SAMMY <small>TERMINAL · BETA</small></span></a>
+      <div class="chips" id="coins"></div>
+      <div class="chips" id="windows"></div>
+      <div class="grow"></div>
+      <span id="watch-badge"></span>
+      <span class="status"><span class="dot dot-off" id="live-dot"></span><span id="live-text">connecting…</span></span>
+      <span class="clock" id="clock">--:--:-- EAT</span>
+    </div>
+  </div>
+
+  <main class="term">
+    <div>
+      <div class="mgrid" id="grid"><div class="card mcard"><div class="empty">Loading markets…</div></div></div>
+    </div>
+    <aside class="side">
+      <div class="card panel">
+        <h4>Market Watch <span id="watch-badge-2"></span></h4>
+        <div class="empty" id="watch-text">Price swings, the event calendar and an AI news reader, rolled into one light.</div>
+        <div class="reasons" id="watch-reasons"></div>
+      </div>
+      <div class="card panel brief" id="brief-panel">
+        <h4>AI news brief <span class="pill" id="brief-risk">–</span></h4>
+        <div class="brief-title" id="brief-title"></div>
+        <p id="brief-summary" class="empty">No brief yet.</p>
+      </div>
+      <div class="card panel">
+        <h4>Next events (EAT)</h4>
+        <div class="events" id="events"><div class="empty">No high-impact events listed.</div></div>
+      </div>
+      <div class="card panel">
+        <h4>SAMMY · <span id="season-name">Season 1</span> <a class="pill pill-gold" data-link="channel" href="https://t.me/eth5m_official">Channel ↗</a></h4>
+        <div class="score-big">
+          <div class="stat"><div class="stat-k">Record</div><div class="stat-v" style="font-size:22px" id="s-record">–</div></div>
+          <div class="stat"><div class="stat-k">Result</div><div class="stat-v" style="font-size:22px" id="s-result">–</div></div>
+        </div>
+        <div class="score-curve" style="height:70px" id="s-curve"></div>
+        <div class="mini-trades" id="s-last"></div>
+        <a class="btn btn-sm" style="margin-top:12px;width:100%;justify-content:center" data-link="waitlist" href="https://t.me/eth5m_official">Copy bot waitlist →</a>
+      </div>
+    </aside>
+  </main>
+  <div class="tfoot">Live prices: Chainlink 60-second average via Polymarket (what these markets settle on). Odds and depth: Polymarket order book. "Price to beat" is the average at the start of the market; Up wins if the average at the end is equal or higher. Read-only tool, not financial advice, not affiliated with Polymarket.</div>
+
+  <script type="module" src="/assets/terminal.js"></script>
+</body>
+</html>
