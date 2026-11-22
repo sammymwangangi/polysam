@@ -4,6 +4,11 @@ These instructions assume Ubuntu or Debian and Bash. They use
 `feat/business-phase1`, the branch containing the SAMMY changes pushed on
 22 November 2026. Run SAMMY as your normal Linux user.
 
+If you are moving only your development PC to Linux while SAMMY keeps running
+on GCP, use [Develop in VS Code and deploy to GCP](#develop-in-vs-code-and-deploy-to-gcp).
+The local bot startup and state restoration steps below are for moving the bot
+itself to a new machine; they are not required just to edit code or view GCP.
+
 ## 1. Back up the current Windows installation
 
 Your saved `.env` contains your keys and strategy settings. Also transfer the
@@ -159,3 +164,222 @@ python3 -m venv .venv-forex
 Downloaded price caches and tick data are ignored by Git. Transfer those
 separately if you want to reuse them; otherwise fetch the required research data
 again before generating reports.
+
+## Develop in VS Code and deploy to GCP
+
+The workflow is **edit on your PC -> commit and push to GitHub -> update the GCP
+checkout -> restart the GCP service**. Pushing to GitHub alone does not update the
+running VM. Your existing GCP deployment uses:
+
+| Setting | Value |
+| --- | --- |
+| VM | `sammy-bot` |
+| Zone | `europe-west6-a` |
+| SSH user | `limitlesssoftwares` |
+| App directory | `/home/limitlesssoftwares/sammy` |
+| Trading service | `sammy-a` |
+| Dashboard port | `8484` |
+| Development branch | `feat/business-phase1` |
+
+These values come from the existing deployment scripts. Verify the service
+configuration before updating an existing VM. This section documents commands
+for you to run; adding this guide does not deploy anything to GCP.
+
+### Prepare your Linux PC once
+
+Install Git and Node.js using section 2. Install VS Code and the
+[Google Cloud CLI](https://cloud.google.com/sdk/docs/install-sdk) for your Linux
+distribution, then authenticate and select the GCP project containing the VM:
+
+```bash
+gcloud init
+gcloud config get-value project
+
+git clone --branch feat/business-phase1 \
+  https://github.com/sammymwangangi/polysam.git "$HOME/sammy"
+cd "$HOME/sammy"
+npm ci
+code .
+```
+
+If you already cloned `~/sammy`, use that checkout instead of cloning again.
+GitHub authentication for pushing from your PC is separate from `gcloud init`;
+use your GitHub credential manager or SSH credentials. A private repository also
+requires GitHub read access from the VM for `git fetch`.
+
+### Edit, validate, commit, and push on your PC
+
+Use VS Code's integrated Bash terminal from the project directory. Replace the
+example filenames and commit message with your actual changes:
+
+```bash
+cd "$HOME/sammy"
+git branch --show-current
+git status --short
+
+# Before editing, update this branch if the working tree is clean.
+git pull --ff-only origin feat/business-phase1
+
+# Make and save your edits in VS Code, then validate them.
+npm run typecheck
+npm run build
+npm run test:mm
+npm run test:sammy-entry
+npm run test:settlement-entry
+node --import tsx --test tests/dashboard-stream.test.ts
+
+git diff
+git add -- src/your-changed-file.ts public/your-changed-file.js
+git diff --cached
+git commit -m "Describe your SAMMY change"
+git push origin feat/business-phase1
+git rev-parse HEAD
+```
+
+Confirm the branch is `feat/business-phase1` before pulling or pushing. Stage
+only the files you intend to deploy. Keep `.env`, current ledgers, and backups out
+of commits. Note the commit hash printed by the last command.
+
+### Inspect the existing GCP installation
+
+Connect from a separate PC terminal using
+[`gcloud compute ssh`](https://cloud.google.com/sdk/gcloud/reference/compute/ssh):
+
+```bash
+gcloud compute ssh limitlesssoftwares@sammy-bot --zone europe-west6-a
+```
+
+Run these commands **inside the VM**:
+
+```bash
+cd /home/limitlesssoftwares/sammy
+sudo systemctl show sammy-a -p User -p WorkingDirectory -p ExecStart
+git rev-parse --show-toplevel
+git status --short
+git branch --show-current
+git remote -v
+```
+
+Confirm that `WorkingDirectory` is the app directory above, that the checkout
+belongs to this project, and that `origin` points to
+`sammymwangangi/polysam`. If the server directory is not a Git checkout, stop here:
+the Git update commands below do not apply to a copied-code installation. Do not
+run `git init` over the running installation to force them to work.
+
+If `git status --short` shows changes, review and reconcile them before updating.
+Earlier deployments preserved custom production browser edits, so do not discard
+server changes with `git reset --hard` or `git clean`. If the VM uses another
+branch, review its differences before intentionally switching branches. The
+deployment block below requires a clean checkout on `feat/business-phase1`.
+
+Fetch and review the incoming change without changing the running code:
+
+```bash
+git fetch origin
+git log --oneline HEAD..origin/feat/business-phase1
+git diff --stat HEAD origin/feat/business-phase1
+git diff HEAD origin/feat/business-phase1 -- src public package.json package-lock.json
+```
+
+This deploys everything between the VM's current commit and the branch tip,
+including earlier pending commits. Review that full scope before proceeding.
+
+### Update and restart on GCP
+
+In the dashboard, disarm live trading and wait for open live and paper positions
+to close before stopping the service. Keep it disarmed during deployment.
+
+Run this block **inside the VM**. It checks the branch, fast-forward ancestry,
+and working tree before stopping anything. It then backs up the installation,
+preserving `.env` and runtime data, and updates the existing checkout:
+
+```bash
+(
+  set -e
+  cd /home/limitlesssoftwares/sammy
+
+  test "$(git branch --show-current)" = "feat/business-phase1"
+  test -z "$(git status --porcelain)"
+  git fetch origin
+  git merge-base --is-ancestor HEAD origin/feat/business-phase1
+  previous_commit=$(git rev-parse HEAD)
+
+  # Make Node.js available if this VM installed it through nvm.
+  if [ -s "$HOME/.nvm/nvm.sh" ]; then
+    . "$HOME/.nvm/nvm.sh"
+    nvm use 24
+  fi
+  node -e 'if (Number(process.versions.node.split(".")[0]) < 24) process.exit(1)'
+
+  backup_dir="$HOME/sammy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
+  install -d -m 700 "$backup_dir"
+  printf '%s\n' "$previous_commit" > "$backup_dir/previous-commit.txt"
+  printf 'Backup directory: %s\n' "$backup_dir"
+
+  sudo systemctl stop sammy-a
+  # If a later command fails, SAMMY stays stopped: inspect the error first.
+  tar --exclude='./node_modules' --exclude='./.git' \
+    -czf "$backup_dir/installation.tar.gz" .
+  chmod 600 "$backup_dir/installation.tar.gz"
+
+  git merge --ff-only origin/feat/business-phase1
+  npm ci
+  npm run typecheck
+  npm run build
+  npm run test:mm
+  npm run test:sammy-entry
+  npm run test:settlement-entry
+  node --import tsx --test tests/dashboard-stream.test.ts
+
+  sudo systemctl start sammy-a
+  git rev-parse HEAD
+)
+```
+
+The backup contains secrets; keep it private. The existing `.env`, `data/`,
+systemd configuration, and port 8484 stay in place. `npm run build` supports a
+service that starts compiled files; source-based services pick up the updated
+source when started. No systemd configuration change is needed for a normal code
+update. If the service uses an absolute Node.js path, verify that executable is
+also Node.js 24 or newer; changing your shell's nvm version does not change it.
+
+Verify the deployment **inside the VM**:
+
+```bash
+sudo systemctl is-active sammy-a
+sudo journalctl -u sammy-a -n 80 --no-pager
+curl --fail --show-error http://127.0.0.1:8484/health
+git rev-parse HEAD
+```
+
+Allow startup a few seconds before retrying the health request if needed. Compare
+the VM commit hash with the one you pushed from your PC. Check the dashboard for
+fresh feeds, preserved history, expected settings, and live-disarmed status before
+arming again. The separate website and paper lab services are separate deployments;
+this procedure updates the main `sammy-a` service only.
+
+If validation fails, leave SAMMY stopped and inspect the error. The backup and
+`previous-commit.txt` identify the prior installation. Do not restore old ledger
+files over a running bot or after new trades have occurred.
+
+### View the GCP dashboard from your PC
+
+Run this in a PC terminal, not inside the VM:
+
+```bash
+gcloud compute ssh limitlesssoftwares@sammy-bot \
+  --zone europe-west6-a \
+  -- -N -L 8484:localhost:8484
+```
+
+Open **http://localhost:8484** and leave the tunnel terminal running. Press
+**Ctrl+C** to close the tunnel; the GCP service keeps running. On Windows CMD,
+your equivalent existing command is:
+
+```cmd
+gcloud.cmd compute ssh limitlesssoftwares@sammy-bot --zone europe-west6-a -- -N -L 8484:localhost:8484
+```
+
+You can edit code and push from your Linux PC without starting a second live bot
+locally. GCP continues running SAMMY until you explicitly update and restart its
+service.
